@@ -13,14 +13,13 @@ export const RootLayout = () => {
           <div className="relative isolate min-h-svh">
             <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
               <Grainient
-                colors={["#1c1917", "#451a03", "#a7683a", "#f9e2c9", "#ffffeb"]}
+                colors={["#1c1917", "#451a03", "#c89167", "#fff1e1", "#ffffeb"]}
                 angle={180}
                 flow={0.8}
                 silk={0.4}
-                grainAmount={0.03}
-                scale={0.3}
-                speed={2}
-                grainSize={0.6}
+                grainAmount={0}
+                speed={3}
+                grainSize={0.5}
                 grainAnimated={false}
                 interactive={false}
                 clickSwirl={false}

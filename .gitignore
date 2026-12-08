@@ -27,3 +27,6 @@ pnpm-debug.log*
 # TypeScript Cache
 .tsbuildinfo
 *.tsbuildinfo
+
+# TanStack Cache
+.tanstack
