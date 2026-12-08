@@ -2,8 +2,7 @@ import type { Transition, Variants } from "motion/react";
 
 export type Side = "top" | "bottom" | "left" | "right" | "inline-start" | "inline-end";
 
-export const loadMotionFeatures = () =>
-  import("./motion-features").then((module) => module.default);
+export const loadMotionFeatures = () => import("./features").then((module) => module.default);
 
 export const ease = [0.16, 1, 0.3, 1] as const;
 export const easeIn = [0.7, 0, 0.84, 0] as const;
@@ -108,6 +107,68 @@ export const dropdown: Variants = {
     scale: 0.98,
     ...shift(side),
     transition: dropdownOut,
+  }),
+};
+
+const selectIn: Transition = {
+  opacity: {
+    duration: 0.2,
+    delay: 0.02,
+    ease: "easeOut",
+  },
+  y: {
+    duration: 0.28,
+    ease,
+  },
+  x: {
+    duration: 0.28,
+    ease,
+  },
+  scale: {
+    duration: 0.28,
+    ease,
+  },
+};
+
+const selectOut: Transition = {
+  opacity: {
+    duration: 0.12,
+    ease: "easeIn",
+  },
+  y: {
+    duration: 0.14,
+    ease: easeIn,
+  },
+  x: {
+    duration: 0.14,
+    ease: easeIn,
+  },
+  scale: {
+    duration: 0.14,
+    ease: easeIn,
+  },
+};
+
+export const select: Variants = {
+  hidden: (side: Side) => ({
+    opacity: 0,
+    scale: 0.98,
+    ...shift(side),
+  }),
+
+  visible: {
+    opacity: 1,
+    scale: 1,
+    x: 0,
+    y: 0,
+    transition: selectIn,
+  },
+
+  exit: (side: Side) => ({
+    opacity: 0,
+    scale: 0.98,
+    ...shift(side),
+    transition: selectOut,
   }),
 };
 

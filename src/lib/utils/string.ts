@@ -1,5 +1,10 @@
-import { CAMEL_CASE_BOUNDARY, ACRONYM_BOUNDARY, WORD_SEPARATOR } from "@/constants/string";
-import type { NormalizeOptions } from "@/types/utils/string";
+import {
+  ACRONYM_BOUNDARY,
+  CAMEL_CASE_BOUNDARY,
+  NAME_PREFIX,
+  WORD_SEPARATOR,
+} from "@/constants/string";
+import type { FirstNameOptions, NormalizeOptions } from "@/types/utils/string";
 
 /**
  * @example
@@ -81,4 +86,28 @@ export const toKebabCase = (value: string | null | undefined): string => {
   return normalizeText(value, {
     separator: "-",
   });
+};
+
+/**
+ * @example
+ * getFirstName("Dr. Budi Santoso"); // "Budi"
+ */
+export const getFirstName = (
+  value: string | null | undefined,
+  options: FirstNameOptions = {},
+): string => {
+  const { capitalize = false, skipPrefix = true } = options;
+
+  if (!value) return "";
+
+  const words = value.trim().split(/\s+/).filter(Boolean);
+
+  if (words.length === 0) return "";
+
+  const first =
+    (skipPrefix ? words.find((word) => !NAME_PREFIX.test(word)) : undefined) ?? words[0];
+
+  if (!capitalize) return first;
+
+  return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
 };

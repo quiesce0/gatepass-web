@@ -13,7 +13,6 @@ import * as m from "motion/react-m";
 import { toast } from "@/lib/toast";
 import { toast as toastMotion } from "@/lib/motion";
 import { cn } from "cn";
-
 import { Button } from "@/components/ui/button";
 
 type ToastItem = ToastPrimitive.Root.Props["toast"];
@@ -58,16 +57,16 @@ function Toast({
       data-slot="toast"
       swipeDirection={swipeDirection}
       className={cn(
-        "group/toast pointer-events-auto absolute top-0 right-0 z-[calc(1000-var(--toast-index))] w-full origin-top rounded-xl border bg-popover text-popover-foreground shadow-xs outline-none select-none will-change-transform focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        "[--gap:0.5rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)+calc(var(--toast-index)*var(--gap))+var(--toast-swipe-movement-y))] [--peek:0.5rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
-        "h-(--height) transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--peek))+(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_450ms_cubic-bezier(0.16,1,0.3,1),opacity_300ms_cubic-bezier(0.22,1,0.36,1),height_200ms_cubic-bezier(0.16,1,0.3,1)]",
-        "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
+        "group/toast pointer-events-auto absolute top-0 right-0 z-[calc(1000-var(--toast-index))] w-full origin-top rounded-lg border bg-popover text-popover-foreground shadow-xs outline-none select-none will-change-transform focus-visible:border-ring focus-visible:ring-[0.1875rem] focus-visible:ring-ring/50",
+        "[--gap:0.5rem] [--peek:0.5rem] [--exit:1rem] [--enter:1.25rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)+calc(var(--toast-index)*var(--gap))+var(--toast-swipe-movement-y))] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))] [--stack-y:calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--peek))+(var(--shrink)*var(--height)))]",
+        "h-(--height) transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--stack-y))_scale(var(--scale))] [transition:transform_450ms_cubic-bezier(0.16,1,0.3,1),opacity_300ms_cubic-bezier(0.22,1,0.36,1),height_200ms_cubic-bezier(0.16,1,0.3,1)]",
+        "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+0.0625rem)] after:w-full after:content-['']",
         "data-expanded:h-(--toast-height) data-expanded:transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]",
-        "data-starting-style:opacity-0 data-starting-style:transform-[translateY(-20px)_scale(0.96)]",
+        "data-starting-style:opacity-0 data-starting-style:transform-[translateY(calc(var(--enter)*-1))_scale(0.96)]",
         "data-limited:opacity-0",
         "data-ending-style:opacity-0 data-ending-style:[transition:transform_320ms_cubic-bezier(0.4,0,0.6,1),opacity_240ms_cubic-bezier(0.4,0,1,1),height_200ms_ease]",
-        "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--peek))+(var(--shrink)*var(--height))-16px))_scale(calc(var(--scale)*0.96))]",
-        "data-expanded:data-ending-style:not-data-swipe-direction:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--offset-y)-16px))]",
+        "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--stack-y)-var(--exit)))_scale(calc(var(--scale)*0.96))]",
+        "data-expanded:data-ending-style:not-data-swipe-direction:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--offset-y)-var(--exit)))]",
         "data-ending-style:data-[swipe-direction=down]:transform-[translateY(calc(var(--toast-swipe-movement-y)+150%))]",
         "data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
         "data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
@@ -166,7 +165,7 @@ function ToastClose({
       {children ?? (
         <HugeiconsIcon
           icon={MultiplicationSignIcon}
-          size={14}
+          size="14"
           strokeWidth={2.5}
           aria-hidden="true"
         />
@@ -190,7 +189,7 @@ function ToastIcon({ type }: { type?: string }) {
         type === "loading" && "animate-spin",
       )}
     >
-      <HugeiconsIcon icon={icon} size={16} strokeWidth={2} aria-hidden="true" />
+      <HugeiconsIcon icon={icon} size="16" strokeWidth={2} aria-hidden="true" />
     </span>
   );
 }

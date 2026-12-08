@@ -4,3 +4,8 @@ export interface NormalizeOptions {
   trim?: boolean;
   capitalize?: boolean;
 }
+
+export type FirstNameOptions = {
+  capitalize?: boolean;
+  skipPrefix?: boolean;
+};
