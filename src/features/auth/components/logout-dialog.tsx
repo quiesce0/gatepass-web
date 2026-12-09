@@ -21,7 +21,7 @@ export const LogoutDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Keluar dari Logbook?</DialogTitle>
+          <DialogTitle>Keluar dari Aplikasi?</DialogTitle>
           <DialogDescription>
             Anda akan keluar dari sesi saat ini. Anda perlu masuk kembali untuk mengakses aplikasi.
           </DialogDescription>

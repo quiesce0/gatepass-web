@@ -13,7 +13,7 @@ const toLoginError = async (error: unknown): Promise<Error> => {
   if (status === 422) {
     const body = error.data as ValidationErrorBody | undefined;
 
-    return new Error(body?.errors?.username?.[0] ?? body?.message ?? "Data tidak valid.");
+    return new Error(body?.errors?.email?.[0] ?? body?.message ?? "Data tidak valid.");
   }
 
   if (status === 429) {
@@ -33,12 +33,12 @@ export const authService = {
    *
    * @throws {Error} With a message that is safe to show in the form.
    */
-  login: async (username: string, password: string): Promise<User> => {
+  login: async (email: string, password: string): Promise<User> => {
     try {
       await csrf();
 
       const { data } = await http
-        .post("login", { json: { username, password } })
+        .post("login", { json: { email, password } })
         .json<ResourceResponse<User>>();
 
       return data;

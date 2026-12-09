@@ -11,7 +11,7 @@ function Table({ className, isLoading = false, toolbar, footer, ...props }: Tabl
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-hidden rounded-xl border bg-card shadow-xs"
+      className="relative w-full overflow-hidden rounded-lg border bg-card shadow-xs"
     >
       <div
         aria-hidden="true"

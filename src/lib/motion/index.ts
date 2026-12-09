@@ -311,3 +311,42 @@ export const toast: Variants = {
     },
   },
 };
+
+export type SidebarMotionState = "expanded" | "icon" | "offcanvas";
+
+export type SidebarMotionCustom = {
+  side: "left" | "right";
+  padded: boolean;
+};
+
+export const sidebarTransition: Transition = { duration: 0.3, ease };
+
+const sidebarIconWidth = (padded: boolean) =>
+  padded ? "calc(var(--sidebar-width-icon) + 1rem + 2px)" : "var(--sidebar-width-icon)";
+
+export const sidebarGap: Variants = {
+  expanded: {
+    width: "var(--sidebar-width)",
+  },
+  icon: ({ padded }: SidebarMotionCustom) => ({
+    width: sidebarIconWidth(padded),
+  }),
+  offcanvas: {
+    width: 0,
+  },
+};
+
+export const sidebarContainer: Variants = {
+  expanded: {
+    x: 0,
+    width: "var(--sidebar-width)",
+  },
+  icon: ({ padded }: SidebarMotionCustom) => ({
+    x: 0,
+    width: sidebarIconWidth(padded),
+  }),
+  offcanvas: ({ side }: SidebarMotionCustom) => ({
+    x: side === "right" ? "100%" : "-100%",
+    width: "var(--sidebar-width)",
+  }),
+};
