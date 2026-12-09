@@ -8,14 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatDate, toDate, toISODate } from "@/lib/utils/date";
-
-type DateRangePickerProps = {
-  from?: string;
-  to?: string;
-  onChange: (range: { from?: string; to?: string }) => void;
-  placeholder?: string;
-  className?: string;
-};
+import type { DateRangePickerProps } from "@/types/components/date-range-picker";
 
 const LABEL_PATTERN = "d MMM yyyy";
 

@@ -11,10 +11,10 @@ export const useAuth = () => {
   const router = useRouter();
 
   const login = useMutation({
-    mutationFn: ({ username, password }: LoginInput) => authService.login(username, password),
+    mutationFn: ({ email, password }: LoginInput) => authService.login(email, password),
     onSuccess: (user) => {
       queryClient.setQueryData(AUTH_KEYS.me, user);
-      toast.add(AUTH_TOAST.loginSuccess(getFirstName(user.full_name) || user.username));
+      toast.add(AUTH_TOAST.loginSuccess(getFirstName(user.full_name) || user.email));
     },
   });
 

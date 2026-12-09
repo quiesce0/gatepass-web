@@ -1,9 +1,9 @@
 import {
-  AtIcon,
   EyeClosedIcon,
   EyeIcon,
   LoaderCircleIcon,
   LockKeyIcon,
+  Mail01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useForm } from "@tanstack/react-form";
@@ -29,7 +29,7 @@ export const LoginForm = () => {
 
   const form = useForm({
     defaultValues: {
-      username: "",
+      email: "",
       password: "",
     },
     validators: {
@@ -61,13 +61,13 @@ export const LoginForm = () => {
           <AlertDescription>{serverError}</AlertDescription>
         </Alert>
       )}
-      <form.Field name="username">
+      <form.Field name="email">
         {(field) => (
           <div className="flex flex-col gap-2">
-            <Label htmlFor={field.name}>Username</Label>
+            <Label htmlFor={field.name}>Email</Label>
             <div className="relative">
               <HugeiconsIcon
-                icon={AtIcon}
+                icon={Mail01Icon}
                 size={16}
                 strokeWidth={2}
                 className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
@@ -75,11 +75,12 @@ export const LoginForm = () => {
               <Input
                 id={field.name}
                 name={field.name}
+                type="email"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="cloud.strife"
-                autoComplete="username"
+                placeholder="cloud@strife.com"
+                autoComplete="email"
                 className="ps-9"
               />
             </div>
