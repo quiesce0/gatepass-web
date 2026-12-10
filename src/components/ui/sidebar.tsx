@@ -263,7 +263,7 @@ function Sidebar({
           data-slot="sidebar-inner"
           className={cn(
             "flex size-full flex-col",
-            "bg-sidebar/60 backdrop-blur-mid",
+            "bg-sidebar/60 backdrop-blur-md",
             "shadow-sm",
             "group-data-[variant=floating]:rounded-lg",
             "group-data-[variant=inset]:rounded-lg",
@@ -416,7 +416,7 @@ function SidebarGroup({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="sidebar-group"
       data-sidebar="group"
-      className={cn("relative flex w-full min-w-0 flex-col p-2", className)}
+      className={cn("relative flex w-full min-w-0 flex-col px-2 py-1.5", className)}
       {...props}
     />
   );
@@ -432,7 +432,7 @@ function SidebarGroupLabel({
     props: mergeProps<"div">(
       {
         className: cn(
-          "flex h-8 shrink-0 items-center rounded-md px-2",
+          "flex h-5 shrink-0 items-center rounded-md px-2",
           "text-xs font-medium text-sidebar-foreground/70",
           "ring-sidebar-ring outline-hidden",
           "transition-[margin,opacity] duration-300",

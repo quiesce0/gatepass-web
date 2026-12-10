@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { LockPasswordIcon, Logout01Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ResetPasswordIcon, Logout01Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,7 +13,7 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { LogoutDialog } from "@/features/auth/components/logout-dialog";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { getInitials } from "@/lib/utils/initials";
+import { getAvatarUrl } from "@/lib/utils/avatar";
 
 const routeApi = getRouteApi("/_authenticated");
 
@@ -27,9 +27,10 @@ export const SidebarProfileMenu = () => {
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
-            <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
+            <DropdownMenuTrigger render={<SidebarMenuButton size="lg" variant="outline" />}>
               <Avatar>
-                <AvatarFallback>{getInitials(user.full_name)}</AvatarFallback>
+                <AvatarImage src={getAvatarUrl({ seed: user.id })} alt={user.full_name} />
+                <AvatarFallback>{user.full_name?.slice(0, 2).toUpperCase()}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left leading-tight">
                 <span className="truncate text-xs font-medium">{user.full_name}</span>
@@ -39,7 +40,7 @@ export const SidebarProfileMenu = () => {
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="start" sideOffset={8}>
               <DropdownMenuItem render={<Link to="/" />}>
-                <HugeiconsIcon icon={LockPasswordIcon} strokeWidth={2} />
+                <HugeiconsIcon icon={ResetPasswordIcon} strokeWidth={2} />
                 Ganti password
               </DropdownMenuItem>
               <DropdownMenuSeparator />

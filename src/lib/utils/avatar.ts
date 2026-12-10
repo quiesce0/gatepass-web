@@ -1,10 +1,10 @@
 import { DEFAULT_AVATAR_BACKGROUND_COLORS, DICEBEAR_BASE_URL } from "@/constants/avatar";
 import type { AvatarOptions } from "@/types/components/avatar";
 
-export function getAvatarUrl({
+export const getAvatarUrl = ({
   seed,
   backgroundColor = DEFAULT_AVATAR_BACKGROUND_COLORS,
-}: AvatarOptions): string {
+}: AvatarOptions): string => {
   const params = new URLSearchParams();
 
   params.set("tags", "animation");
@@ -18,4 +18,4 @@ export function getAvatarUrl({
   }
 
   return `${DICEBEAR_BASE_URL}?${params.toString()}`;
-}
+};

@@ -48,6 +48,54 @@ const conceal = {
   opacity: { duration: T.fadeOut, ease: "linear" as const },
 };
 
+export const themeOverlay: Variants = {
+  initial: { opacity: 0.85 },
+  animate: {
+    opacity: 0,
+    transition: { duration: 0.4, ease },
+  },
+};
+
+const checkboxIn: Transition = {
+  opacity: {
+    duration: T.fadeIn,
+    ease: "easeOut",
+  },
+  scale: {
+    duration: 0.2,
+    ease,
+  },
+};
+
+const checkboxOut: Transition = {
+  opacity: {
+    duration: 0.1,
+    ease: "easeIn",
+  },
+  scale: {
+    duration: 0.12,
+    ease: easeIn,
+  },
+};
+
+export const checkboxIndicator: Variants = {
+  unchecked: {
+    opacity: 0,
+    scale: 0.65,
+    transition: checkboxOut,
+  },
+  checked: {
+    opacity: 1,
+    scale: 1,
+    transition: checkboxIn,
+  },
+};
+
+export const checkboxTap = {
+  scale: 0.92,
+  transition: { duration: 0.1, ease },
+} as const;
+
 const dropdownIn: Transition = {
   opacity: {
     duration: 0.24,
