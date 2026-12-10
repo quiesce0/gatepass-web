@@ -18,6 +18,7 @@ import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedMasterDepartmentsRouteImport } from './routes/_authenticated/master/departments'
 import { Route as AuthenticatedMasterItemCategoriesRouteImport } from './routes/_authenticated/master/item-categories'
 import { Route as AuthenticatedMasterUsersRouteImport } from './routes/_authenticated/master/users'
+import { Route as AuthenticatedPermitIndexRouteImport } from './routes/_authenticated/permit/index'
 import { Route as AuthenticatedPermitsIndexRouteImport } from './routes/_authenticated/permits/index'
 import { Route as AuthenticatedPermitsApprovalsRouteImport } from './routes/_authenticated/permits/approvals'
 import { Route as AuthenticatedPermitsHistoryRouteImport } from './routes/_authenticated/permits/history'
@@ -74,6 +75,12 @@ const AuthenticatedMasterUsersRoute =
   AuthenticatedMasterUsersRouteImport.update({
     id: '/master/users',
     path: '/master/users',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPermitIndexRoute =
+  AuthenticatedPermitIndexRouteImport.update({
+    id: '/permit/',
+    path: '/permit/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPermitsIndexRoute =
@@ -140,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/system/login-attempts': typeof AuthenticatedSystemLoginAttemptsRoute
   '/system/settings': typeof AuthenticatedSystemSettingsRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/permit/': typeof AuthenticatedPermitIndexRoute
   '/permits/': typeof AuthenticatedPermitsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -158,6 +166,7 @@ export interface FileRoutesByTo {
   '/system/login-attempts': typeof AuthenticatedSystemLoginAttemptsRoute
   '/system/settings': typeof AuthenticatedSystemSettingsRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
+  '/permit': typeof AuthenticatedPermitIndexRoute
   '/permits': typeof AuthenticatedPermitsIndexRoute
 }
 export interface FileRoutesById {
@@ -178,6 +187,7 @@ export interface FileRoutesById {
   '/_authenticated/system/login-attempts': typeof AuthenticatedSystemLoginAttemptsRoute
   '/_authenticated/system/settings': typeof AuthenticatedSystemSettingsRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/_authenticated/permit/': typeof AuthenticatedPermitIndexRoute
   '/_authenticated/permits/': typeof AuthenticatedPermitsIndexRoute
 }
 export interface FileRouteTypes {
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/system/login-attempts'
     | '/system/settings'
     | '/dashboard/'
+    | '/permit/'
     | '/permits/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/system/login-attempts'
     | '/system/settings'
     | '/dashboard'
+    | '/permit'
     | '/permits'
   id:
     | '__root__'
@@ -235,6 +247,7 @@ export interface FileRouteTypes {
     | '/_authenticated/system/login-attempts'
     | '/_authenticated/system/settings'
     | '/_authenticated/dashboard/'
+    | '/_authenticated/permit/'
     | '/_authenticated/permits/'
   fileRoutesById: FileRoutesById
 }
@@ -310,6 +323,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMasterUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/permit/': {
+      id: '/_authenticated/permit/'
+      path: '/permit'
+      fullPath: '/permit/'
+      preLoaderRoute: typeof AuthenticatedPermitIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/permits/': {
       id: '/_authenticated/permits/'
       path: '/permits'
@@ -382,6 +402,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSystemLoginAttemptsRoute: typeof AuthenticatedSystemLoginAttemptsRoute
   AuthenticatedSystemSettingsRoute: typeof AuthenticatedSystemSettingsRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+  AuthenticatedPermitIndexRoute: typeof AuthenticatedPermitIndexRoute
   AuthenticatedPermitsIndexRoute: typeof AuthenticatedPermitsIndexRoute
 }
 
@@ -399,6 +420,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSystemLoginAttemptsRoute: AuthenticatedSystemLoginAttemptsRoute,
   AuthenticatedSystemSettingsRoute: AuthenticatedSystemSettingsRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+  AuthenticatedPermitIndexRoute: AuthenticatedPermitIndexRoute,
   AuthenticatedPermitsIndexRoute: AuthenticatedPermitsIndexRoute,
 }
 
