@@ -1,91 +1,138 @@
+import type { IconSvgElement } from "@hugeicons/react";
 import {
-  Agreement02Icon,
-  BuildingIcon,
   ChartAnalysisIcon,
-  ContainerTruck01Icon,
-  DashboardSquare03Icon,
+  Building03Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
   DatabaseIcon,
-  DeliveryTruck01Icon,
-  DepartementIcon,
-  HistoryIcon,
-  PackageIcon,
-  PackageReceiveIcon,
-  ResetPasswordIcon,
-  Settings02Icon,
-  UserListIcon,
-  UsersIcon,
+  FileAddIcon,
+  Files01Icon,
+  Home01Icon,
+  ScanLineIcon,
+  SecurityCheckIcon,
+  Settings01Icon,
+  Tag01Icon,
+  UserMultiple02Icon,
 } from "@hugeicons/core-free-icons";
-import type { NavGroup, NavItem } from "@/types/components/navigation";
+import type { LinkProps } from "@tanstack/react-router";
+import type { RoleCode } from "@/features/master/users/types";
 
-export const MASTER_BASE_PATH = "/master";
-export const SYSTEM_BASE_PATH = "/system";
-export const ACCOUNT_BASE_PATH = "/account";
+export interface NavItem {
+  label: string;
+  to: NonNullable<LinkProps["to"]>;
+  icon: IconSvgElement;
+  roles: RoleCode[];
+  exact?: boolean;
+}
 
-export const PRIMARY_NAV_ITEMS = [
-  { label: "Dashboard", to: "/dashboard", icon: DashboardSquare03Icon },
-  { label: "Pengiriman", to: "/outbound", icon: DeliveryTruck01Icon },
-  { label: "Penerimaan", to: "/inbound", icon: PackageReceiveIcon },
-  { label: "Laporan", to: "/reports", icon: ChartAnalysisIcon },
-] as const satisfies readonly NavItem[];
+export interface NavGroup {
+  label?: string;
+  items: NavItem[];
+}
 
-export const MASTER_NAV_GROUPS = [
+export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
   {
-    id: "partners",
-    label: "Mitra",
-    items: [
-      { label: "Supplier", to: "/master/suppliers", icon: Agreement02Icon },
-      { label: "Customer", to: "/master/customers", icon: UserListIcon },
-      { label: "Ekspedisi", to: "/master/carriers", icon: ContainerTruck01Icon },
-    ],
-  },
-  {
-    id: "inventory",
-    label: "Inventaris",
     items: [
       {
-        label: "Barang",
-        to: "/master/items",
-        icon: PackageIcon,
-        children: [
-          { label: "Finished Good (FG)", to: "/master/items/finished-good" },
-          { label: "Raw Material (RM)", to: "/master/items/raw-material" },
-        ],
+        label: "Dashboard",
+        to: "/dashboard",
+        icon: Home01Icon,
+        roles: ["admin", "security", "hr", "supervisor", "employee"],
+        exact: true,
       },
     ],
   },
   {
-    id: "organization",
-    label: "Organisasi",
+    label: "Perizinan",
     items: [
-      { label: "Perusahaan", to: "/master/companies", icon: BuildingIcon },
-      { label: "Departemen", to: "/master/departments", icon: DepartementIcon },
-      { label: "User", to: "/master/users", icon: UsersIcon },
+      {
+        label: "Ajukan Izin",
+        to: "/permits/new",
+        icon: FileAddIcon,
+        roles: ["admin", "hr", "supervisor", "employee"],
+      },
+      {
+        label: "Riwayat Pengajuan",
+        to: "/permits/history",
+        icon: Clock01Icon,
+        roles: ["admin", "hr", "supervisor", "employee"],
+      },
+      {
+        label: "Persetujuan",
+        to: "/permits/approvals",
+        icon: CheckmarkCircle02Icon,
+        roles: ["admin", "hr", "supervisor"],
+      },
+      {
+        label: "Semua Pengajuan",
+        to: "/permits",
+        icon: Files01Icon,
+        roles: ["admin", "hr", "security"],
+        exact: true,
+      },
+      {
+        label: "Verifikasi Pos",
+        to: "/permits/verify",
+        icon: ScanLineIcon,
+        roles: ["admin", "security"],
+      },
     ],
   },
-] as const satisfies readonly NavGroup[];
-
-export const SYSTEM_NAV_GROUPS = [
   {
-    id: "configuration",
-    label: "Konfigurasi",
-    items: [{ label: "Pengaturan", to: "/system/settings", icon: Settings02Icon }],
+    label: "Analitik",
+    items: [
+      {
+        label: "Laporan",
+        to: "/analytics/reports",
+        icon: ChartAnalysisIcon,
+        roles: ["admin", "hr"],
+      },
+    ],
   },
   {
-    id: "security",
-    label: "Keamanan",
-    items: [{ label: "Riwayat Login", to: "/system/login-attempts", icon: HistoryIcon }],
+    label: "Master",
+    items: [
+      {
+        label: "Pengguna",
+        to: "/master/users",
+        icon: UserMultiple02Icon,
+        roles: ["admin", "hr"],
+      },
+      {
+        label: "Departemen",
+        to: "/master/departments",
+        icon: Building03Icon,
+        roles: ["admin", "hr"],
+      },
+      {
+        label: "Kategori Barang",
+        to: "/master/item-categories",
+        icon: Tag01Icon,
+        roles: ["admin"],
+      },
+    ],
   },
   {
-    id: "maintenance",
-    label: "Pemeliharaan",
-    items: [{ label: "Backup & Restore", to: "/system/backups", icon: DatabaseIcon }],
+    label: "Sistem",
+    items: [
+      {
+        label: "Percobaan Login",
+        to: "/system/login-attempts",
+        icon: SecurityCheckIcon,
+        roles: ["admin"],
+      },
+      {
+        label: "Backup Database",
+        to: "/system/backup",
+        icon: DatabaseIcon,
+        roles: ["admin"],
+      },
+      {
+        label: "Pengaturan",
+        to: "/system/settings",
+        icon: Settings01Icon,
+        roles: ["admin"],
+      },
+    ],
   },
-] as const satisfies readonly NavGroup[];
-
-export const USER_NAV_GROUPS = [
-  {
-    id: "account",
-    label: "Akun",
-    items: [{ label: "Ganti Password", to: "/account/password", icon: ResetPasswordIcon }],
-  },
-] as const satisfies readonly NavGroup[];
+];

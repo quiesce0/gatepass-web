@@ -12,6 +12,7 @@ export const loginSchema = v.object({
     v.nonEmpty("Password wajib diisi"),
     v.minLength(6, "Password minimal 6 karakter"),
   ),
+  rememberMe: v.boolean(),
 });
 
 export const authSearchSchema = v.object({

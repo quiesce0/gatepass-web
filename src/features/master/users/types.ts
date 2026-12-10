@@ -1,5 +1,7 @@
 import type { PaginationParams } from "@/types/api/common";
 
+export type RoleCode = "admin" | "security" | "hr" | "supervisor" | "employee";
+
 export interface User {
   id: string;
   full_name: string;
@@ -11,7 +13,7 @@ export interface User {
 }
 
 export interface Role {
-  code: string;
+  code: RoleCode;
   name: string;
 }
 
@@ -28,7 +30,7 @@ export interface UserSummary {
 export interface UserOptions {
   roles: {
     id: string;
-    code: string;
+    code: RoleCode;
     name: string;
   }[];
   departments: {
@@ -39,7 +41,7 @@ export interface UserOptions {
 
 export interface UserParams extends PaginationParams {
   q?: string;
-  role?: string;
+  role?: RoleCode;
   departmentId?: string;
   status?: "all" | "active" | "inactive";
 }

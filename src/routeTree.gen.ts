@@ -12,8 +12,20 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
+import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
+import { Route as AuthenticatedAnalyticsReportsRouteImport } from './routes/_authenticated/analytics/reports'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
-import { Route as AuthenticatedPermitIndexRouteImport } from './routes/_authenticated/permit/index'
+import { Route as AuthenticatedMasterDepartmentsRouteImport } from './routes/_authenticated/master/departments'
+import { Route as AuthenticatedMasterItemCategoriesRouteImport } from './routes/_authenticated/master/item-categories'
+import { Route as AuthenticatedMasterUsersRouteImport } from './routes/_authenticated/master/users'
+import { Route as AuthenticatedPermitsIndexRouteImport } from './routes/_authenticated/permits/index'
+import { Route as AuthenticatedPermitsApprovalsRouteImport } from './routes/_authenticated/permits/approvals'
+import { Route as AuthenticatedPermitsHistoryRouteImport } from './routes/_authenticated/permits/history'
+import { Route as AuthenticatedPermitsNewRouteImport } from './routes/_authenticated/permits/new'
+import { Route as AuthenticatedPermitsVerifyRouteImport } from './routes/_authenticated/permits/verify'
+import { Route as AuthenticatedSystemBackupRouteImport } from './routes/_authenticated/system/backup'
+import { Route as AuthenticatedSystemLoginAttemptsRouteImport } from './routes/_authenticated/system/login-attempts'
+import { Route as AuthenticatedSystemSettingsRouteImport } from './routes/_authenticated/system/settings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,56 +41,207 @@ const AuthIndexRoute = AuthIndexRouteImport.update({
   path: '/auth/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
+  id: '/auth/forgot-password',
+  path: '/auth/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAnalyticsReportsRoute =
+  AuthenticatedAnalyticsReportsRouteImport.update({
+    id: '/analytics/reports',
+    path: '/analytics/reports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardIndexRoute =
   AuthenticatedDashboardIndexRouteImport.update({
     id: '/dashboard/',
     path: '/dashboard/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedPermitIndexRoute =
-  AuthenticatedPermitIndexRouteImport.update({
-    id: '/permit/',
-    path: '/permit/',
+const AuthenticatedMasterDepartmentsRoute =
+  AuthenticatedMasterDepartmentsRouteImport.update({
+    id: '/master/departments',
+    path: '/master/departments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMasterItemCategoriesRoute =
+  AuthenticatedMasterItemCategoriesRouteImport.update({
+    id: '/master/item-categories',
+    path: '/master/item-categories',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMasterUsersRoute =
+  AuthenticatedMasterUsersRouteImport.update({
+    id: '/master/users',
+    path: '/master/users',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPermitsIndexRoute =
+  AuthenticatedPermitsIndexRouteImport.update({
+    id: '/permits/',
+    path: '/permits/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPermitsApprovalsRoute =
+  AuthenticatedPermitsApprovalsRouteImport.update({
+    id: '/permits/approvals',
+    path: '/permits/approvals',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPermitsHistoryRoute =
+  AuthenticatedPermitsHistoryRouteImport.update({
+    id: '/permits/history',
+    path: '/permits/history',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPermitsNewRoute = AuthenticatedPermitsNewRouteImport.update({
+  id: '/permits/new',
+  path: '/permits/new',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPermitsVerifyRoute =
+  AuthenticatedPermitsVerifyRouteImport.update({
+    id: '/permits/verify',
+    path: '/permits/verify',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSystemBackupRoute =
+  AuthenticatedSystemBackupRouteImport.update({
+    id: '/system/backup',
+    path: '/system/backup',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSystemLoginAttemptsRoute =
+  AuthenticatedSystemLoginAttemptsRouteImport.update({
+    id: '/system/login-attempts',
+    path: '/system/login-attempts',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSystemSettingsRoute =
+  AuthenticatedSystemSettingsRouteImport.update({
+    id: '/system/settings',
+    path: '/system/settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/': typeof AuthIndexRoute
+  '/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
+  '/master/departments': typeof AuthenticatedMasterDepartmentsRoute
+  '/master/item-categories': typeof AuthenticatedMasterItemCategoriesRoute
+  '/master/users': typeof AuthenticatedMasterUsersRoute
+  '/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
+  '/permits/history': typeof AuthenticatedPermitsHistoryRoute
+  '/permits/new': typeof AuthenticatedPermitsNewRoute
+  '/permits/verify': typeof AuthenticatedPermitsVerifyRoute
+  '/system/backup': typeof AuthenticatedSystemBackupRoute
+  '/system/login-attempts': typeof AuthenticatedSystemLoginAttemptsRoute
+  '/system/settings': typeof AuthenticatedSystemSettingsRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
-  '/permit/': typeof AuthenticatedPermitIndexRoute
+  '/permits/': typeof AuthenticatedPermitsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth': typeof AuthIndexRoute
+  '/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
+  '/master/departments': typeof AuthenticatedMasterDepartmentsRoute
+  '/master/item-categories': typeof AuthenticatedMasterItemCategoriesRoute
+  '/master/users': typeof AuthenticatedMasterUsersRoute
+  '/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
+  '/permits/history': typeof AuthenticatedPermitsHistoryRoute
+  '/permits/new': typeof AuthenticatedPermitsNewRoute
+  '/permits/verify': typeof AuthenticatedPermitsVerifyRoute
+  '/system/backup': typeof AuthenticatedSystemBackupRoute
+  '/system/login-attempts': typeof AuthenticatedSystemLoginAttemptsRoute
+  '/system/settings': typeof AuthenticatedSystemSettingsRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
-  '/permit': typeof AuthenticatedPermitIndexRoute
+  '/permits': typeof AuthenticatedPermitsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/': typeof AuthIndexRoute
+  '/_authenticated/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
+  '/_authenticated/master/departments': typeof AuthenticatedMasterDepartmentsRoute
+  '/_authenticated/master/item-categories': typeof AuthenticatedMasterItemCategoriesRoute
+  '/_authenticated/master/users': typeof AuthenticatedMasterUsersRoute
+  '/_authenticated/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
+  '/_authenticated/permits/history': typeof AuthenticatedPermitsHistoryRoute
+  '/_authenticated/permits/new': typeof AuthenticatedPermitsNewRoute
+  '/_authenticated/permits/verify': typeof AuthenticatedPermitsVerifyRoute
+  '/_authenticated/system/backup': typeof AuthenticatedSystemBackupRoute
+  '/_authenticated/system/login-attempts': typeof AuthenticatedSystemLoginAttemptsRoute
+  '/_authenticated/system/settings': typeof AuthenticatedSystemSettingsRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
-  '/_authenticated/permit/': typeof AuthenticatedPermitIndexRoute
+  '/_authenticated/permits/': typeof AuthenticatedPermitsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth/' | '/dashboard/' | '/permit/'
+  fullPaths:
+    | '/'
+    | '/auth/forgot-password'
+    | '/auth/'
+    | '/analytics/reports'
+    | '/master/departments'
+    | '/master/item-categories'
+    | '/master/users'
+    | '/permits/approvals'
+    | '/permits/history'
+    | '/permits/new'
+    | '/permits/verify'
+    | '/system/backup'
+    | '/system/login-attempts'
+    | '/system/settings'
+    | '/dashboard/'
+    | '/permits/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/dashboard' | '/permit'
+  to:
+    | '/'
+    | '/auth/forgot-password'
+    | '/auth'
+    | '/analytics/reports'
+    | '/master/departments'
+    | '/master/item-categories'
+    | '/master/users'
+    | '/permits/approvals'
+    | '/permits/history'
+    | '/permits/new'
+    | '/permits/verify'
+    | '/system/backup'
+    | '/system/login-attempts'
+    | '/system/settings'
+    | '/dashboard'
+    | '/permits'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/auth/forgot-password'
     | '/auth/'
+    | '/_authenticated/analytics/reports'
+    | '/_authenticated/master/departments'
+    | '/_authenticated/master/item-categories'
+    | '/_authenticated/master/users'
+    | '/_authenticated/permits/approvals'
+    | '/_authenticated/permits/history'
+    | '/_authenticated/permits/new'
+    | '/_authenticated/permits/verify'
+    | '/_authenticated/system/backup'
+    | '/_authenticated/system/login-attempts'
+    | '/_authenticated/system/settings'
     | '/_authenticated/dashboard/'
-    | '/_authenticated/permit/'
+    | '/_authenticated/permits/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthIndexRoute: typeof AuthIndexRoute
 }
 
@@ -105,6 +268,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/forgot-password': {
+      id: '/auth/forgot-password'
+      path: '/auth/forgot-password'
+      fullPath: '/auth/forgot-password'
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/analytics/reports': {
+      id: '/_authenticated/analytics/reports'
+      path: '/analytics/reports'
+      fullPath: '/analytics/reports'
+      preLoaderRoute: typeof AuthenticatedAnalyticsReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard/': {
       id: '/_authenticated/dashboard/'
       path: '/dashboard'
@@ -112,24 +289,117 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/permit/': {
-      id: '/_authenticated/permit/'
-      path: '/permit'
-      fullPath: '/permit/'
-      preLoaderRoute: typeof AuthenticatedPermitIndexRouteImport
+    '/_authenticated/master/departments': {
+      id: '/_authenticated/master/departments'
+      path: '/master/departments'
+      fullPath: '/master/departments'
+      preLoaderRoute: typeof AuthenticatedMasterDepartmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/master/item-categories': {
+      id: '/_authenticated/master/item-categories'
+      path: '/master/item-categories'
+      fullPath: '/master/item-categories'
+      preLoaderRoute: typeof AuthenticatedMasterItemCategoriesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/master/users': {
+      id: '/_authenticated/master/users'
+      path: '/master/users'
+      fullPath: '/master/users'
+      preLoaderRoute: typeof AuthenticatedMasterUsersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/permits/': {
+      id: '/_authenticated/permits/'
+      path: '/permits'
+      fullPath: '/permits/'
+      preLoaderRoute: typeof AuthenticatedPermitsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/permits/approvals': {
+      id: '/_authenticated/permits/approvals'
+      path: '/permits/approvals'
+      fullPath: '/permits/approvals'
+      preLoaderRoute: typeof AuthenticatedPermitsApprovalsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/permits/history': {
+      id: '/_authenticated/permits/history'
+      path: '/permits/history'
+      fullPath: '/permits/history'
+      preLoaderRoute: typeof AuthenticatedPermitsHistoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/permits/new': {
+      id: '/_authenticated/permits/new'
+      path: '/permits/new'
+      fullPath: '/permits/new'
+      preLoaderRoute: typeof AuthenticatedPermitsNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/permits/verify': {
+      id: '/_authenticated/permits/verify'
+      path: '/permits/verify'
+      fullPath: '/permits/verify'
+      preLoaderRoute: typeof AuthenticatedPermitsVerifyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/system/backup': {
+      id: '/_authenticated/system/backup'
+      path: '/system/backup'
+      fullPath: '/system/backup'
+      preLoaderRoute: typeof AuthenticatedSystemBackupRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/system/login-attempts': {
+      id: '/_authenticated/system/login-attempts'
+      path: '/system/login-attempts'
+      fullPath: '/system/login-attempts'
+      preLoaderRoute: typeof AuthenticatedSystemLoginAttemptsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/system/settings': {
+      id: '/_authenticated/system/settings'
+      path: '/system/settings'
+      fullPath: '/system/settings'
+      preLoaderRoute: typeof AuthenticatedSystemSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAnalyticsReportsRoute: typeof AuthenticatedAnalyticsReportsRoute
+  AuthenticatedMasterDepartmentsRoute: typeof AuthenticatedMasterDepartmentsRoute
+  AuthenticatedMasterItemCategoriesRoute: typeof AuthenticatedMasterItemCategoriesRoute
+  AuthenticatedMasterUsersRoute: typeof AuthenticatedMasterUsersRoute
+  AuthenticatedPermitsApprovalsRoute: typeof AuthenticatedPermitsApprovalsRoute
+  AuthenticatedPermitsHistoryRoute: typeof AuthenticatedPermitsHistoryRoute
+  AuthenticatedPermitsNewRoute: typeof AuthenticatedPermitsNewRoute
+  AuthenticatedPermitsVerifyRoute: typeof AuthenticatedPermitsVerifyRoute
+  AuthenticatedSystemBackupRoute: typeof AuthenticatedSystemBackupRoute
+  AuthenticatedSystemLoginAttemptsRoute: typeof AuthenticatedSystemLoginAttemptsRoute
+  AuthenticatedSystemSettingsRoute: typeof AuthenticatedSystemSettingsRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
-  AuthenticatedPermitIndexRoute: typeof AuthenticatedPermitIndexRoute
+  AuthenticatedPermitsIndexRoute: typeof AuthenticatedPermitsIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAnalyticsReportsRoute: AuthenticatedAnalyticsReportsRoute,
+  AuthenticatedMasterDepartmentsRoute: AuthenticatedMasterDepartmentsRoute,
+  AuthenticatedMasterItemCategoriesRoute:
+    AuthenticatedMasterItemCategoriesRoute,
+  AuthenticatedMasterUsersRoute: AuthenticatedMasterUsersRoute,
+  AuthenticatedPermitsApprovalsRoute: AuthenticatedPermitsApprovalsRoute,
+  AuthenticatedPermitsHistoryRoute: AuthenticatedPermitsHistoryRoute,
+  AuthenticatedPermitsNewRoute: AuthenticatedPermitsNewRoute,
+  AuthenticatedPermitsVerifyRoute: AuthenticatedPermitsVerifyRoute,
+  AuthenticatedSystemBackupRoute: AuthenticatedSystemBackupRoute,
+  AuthenticatedSystemLoginAttemptsRoute: AuthenticatedSystemLoginAttemptsRoute,
+  AuthenticatedSystemSettingsRoute: AuthenticatedSystemSettingsRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
-  AuthenticatedPermitIndexRoute: AuthenticatedPermitIndexRoute,
+  AuthenticatedPermitsIndexRoute: AuthenticatedPermitsIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -138,6 +408,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthIndexRoute: AuthIndexRoute,
 }
 export const routeTree = rootRouteImport

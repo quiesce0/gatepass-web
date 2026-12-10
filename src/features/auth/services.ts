@@ -33,12 +33,14 @@ export const authService = {
    *
    * @throws {Error} With a message that is safe to show in the form.
    */
-  login: async (email: string, password: string): Promise<User> => {
+  login: async (email: string, password: string, rememberMe = false): Promise<User> => {
     try {
       await csrf();
 
       const { data } = await http
-        .post("login", { json: { email, password } })
+        .post("login", {
+          json: { email, password, rememberMe },
+        })
         .json<ResourceResponse<User>>();
 
       return data;

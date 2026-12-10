@@ -1,6 +1,5 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { Home01Icon, UserIcon } from "@hugeicons/core-free-icons";
+import { getRouteApi, Link, useRouterState } from "@tanstack/react-router";
+import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Sidebar,
   SidebarContent,
@@ -13,54 +12,71 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { APP_LOGO } from "@/constants/app";
+import { APP_LOGO, APP_NAME } from "@/constants/app";
+import { SIDEBAR_NAV_GROUPS, type NavItem } from "@/constants/navigation";
 import { SidebarProfileMenu } from "./sidebar-profile-menu";
 
-type NavItem = {
-  label: string;
-  to: "/" | "/permit" | "/dashboard";
-  icon: IconSvgElement;
-};
-
-const mainItems: NavItem[] = [
-  { label: "Beranda", to: "/", icon: Home01Icon },
-  { label: "Dashboard", to: "/dashboard", icon: UserIcon },
-];
+const routeApi = getRouteApi("/_authenticated");
 
 export const AppSidebar = () => {
+  const { user } = routeApi.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
-  const isActive = (to: NavItem["to"]) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+  const userRole = user?.role?.code ?? "employee";
 
-  const renderItem = (item: NavItem) => (
-    <SidebarMenuItem key={item.to}>
-      <SidebarMenuButton render={<Link to={item.to} />} isActive={isActive(item.to)}>
-        <HugeiconsIcon icon={item.icon} strokeWidth={2} />
-        <span>{item.label}</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-  );
+  const visibleGroups = SIDEBAR_NAV_GROUPS.reduce<typeof SIDEBAR_NAV_GROUPS>((acc, group) => {
+    const items = group.items.filter((item) => item.roles.includes(userRole));
+    if (items.length > 0) {
+      acc.push({ ...group, items });
+    }
+    return acc;
+  }, []);
+
+  const isActive = (item: NavItem) =>
+    item.exact ? pathname === item.to : pathname.startsWith(item.to);
 
   return (
     <Sidebar collapsible="offcanvas" variant="sidebar">
-      <SidebarHeader>
-        <div className="px-2 pt-2">
-          <img
-            src={APP_LOGO}
-            alt="Foodex Logo"
-            draggable={false}
-            className="w-auto h-10 shrink-0 select-none object-contain"
-          />
-        </div>
+      <SidebarHeader className="border-b border-sidebar-border">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" render={<Link to="/" />} className="gap-3">
+              <img
+                src={APP_LOGO}
+                alt=""
+                draggable={false}
+                className="h-8 w-auto max-w-32 shrink-0 select-none object-contain object-left"
+              />
+              <span aria-hidden="true" className="h-5 w-px shrink-0 bg-sidebar-border" />
+              <span className="truncate font-semibold text-sm tracking-tight">{APP_NAME}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarHeader>
+
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Menu</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>{mainItems.map(renderItem)}</SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {visibleGroups.map((group, index) => (
+          <SidebarGroup key={group.label ?? `group-${index}`}>
+            {group.label && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.to}>
+                    <SidebarMenuButton
+                      render={<Link to={item.to as never} />}
+                      isActive={isActive(item)}
+                    >
+                      <HugeiconsIcon icon={item.icon} strokeWidth={2} />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
+
       <SidebarFooter>
         <SidebarProfileMenu />
       </SidebarFooter>

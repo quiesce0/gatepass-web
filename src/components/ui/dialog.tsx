@@ -83,7 +83,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
       data-slot="dialog-overlay"
       render={<m.div variants={backdrop} initial="hidden" animate={open ? "visible" : "exit"} />}
       className={cn(
-        "fixed inset-0 isolate z-50 bg-foreground/20 supports-backdrop-filter:backdrop-blur-xs",
+        "fixed inset-0 isolate z-50 bg-black/25 dark:bg-black/60 supports-backdrop-filter:backdrop-blur-xs",
         className,
       )}
       {...props}
@@ -119,7 +119,8 @@ function DialogContent({
           />
         }
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none will-change-transform sm:max-w-sm",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-background p-4 text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none will-change-transform sm:max-w-sm",
+          "dark:ring-foreground/15 dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.08)]",
           className,
         )}
         {...props}
@@ -128,7 +129,13 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
+            render={
+              <Button
+                variant="ghost"
+                className="absolute top-2.5 right-2.5 text-muted-foreground hover:text-foreground"
+                size="icon-sm"
+              />
+            }
           >
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
             <span className="sr-only">Close</span>
@@ -141,7 +148,11 @@ function DialogContent({
 
 function DialogHeader({ className, ...props }: ComponentProps<"div">) {
   return (
-    <div data-slot="dialog-header" className={cn("flex flex-col gap-2", className)} {...props} />
+    <div
+      data-slot="dialog-header"
+      className={cn("flex flex-col gap-1.5 pe-6", className)}
+      {...props}
+    />
   );
 }
 
@@ -157,7 +168,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-lg border-t border-border/60 bg-muted/40 p-4 sm:flex-row sm:justify-end dark:border-foreground/10 dark:bg-muted/25",
         className,
       )}
       {...props}
@@ -174,7 +185,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("font-heading text-base leading-none font-medium", className)}
+      className={cn("font-heading text-base leading-none font-medium tracking-tight", className)}
       {...props}
     />
   );
