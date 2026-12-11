@@ -12,10 +12,10 @@ type OpenChangeDetails = Parameters<OpenChangeHandler>[1];
 type ActionsRef = NonNullable<RootProps["actionsRef"]>;
 type Actions = NonNullable<ActionsRef["current"]>;
 
-type MenuContextValue = {
+interface MenuContextValue {
   open: boolean;
   actionsRef: ActionsRef;
-};
+}
 
 const MenuContext = createContext<MenuContextValue | null>(null);
 

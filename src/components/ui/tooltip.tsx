@@ -10,10 +10,10 @@ type OpenChangeDetails = Parameters<OpenChangeHandler>[1];
 type ActionsRef = NonNullable<RootProps["actionsRef"]>;
 type Actions = NonNullable<ActionsRef["current"]>;
 
-type TooltipContextValue = {
+interface TooltipContextValue {
   open: boolean;
   actionsRef: ActionsRef;
-};
+}
 
 const TooltipContext = createContext<TooltipContextValue | null>(null);
 

@@ -1,17 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { AUTH_KEYS, AUTH_TOAST } from "@/features/auth/constants";
-import type { LoginInput } from "@/features/auth/schemas";
 import { authService } from "@/features/auth/services";
 import { toast } from "@/lib/toast";
 import { getFirstName } from "@/lib/utils/string";
+import type { LoginCredentials } from "../types";
 
 export const useAuth = () => {
   const queryClient = useQueryClient();
   const router = useRouter();
 
   const login = useMutation({
-    mutationFn: ({ email, password }: LoginInput) => authService.login(email, password),
+    mutationFn: (credentials: LoginCredentials) => authService.login(credentials),
     onSuccess: (user) => {
       queryClient.setQueryData(AUTH_KEYS.me, user);
       toast.add(AUTH_TOAST.loginSuccess(getFirstName(user.full_name) || user.email));

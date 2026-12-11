@@ -10,10 +10,13 @@ export const AuthenticatedLayout = () => (
   <SidebarProvider>
     <AppSidebar />
     <SidebarInset className="min-w-0 bg-transparent">
-      <header className="sticky top-0 z-10 shrink-0 border-b border-border bg-sidebar/60 backdrop-blur-md">
+      <header className="sticky top-0 z-10 shrink-0 border-b border-sidebar-border bg-sidebar/60 backdrop-blur-md">
         <div className="container mx-auto flex h-16 w-full items-center gap-2 px-4 sm:px-5">
           <SidebarTrigger className="-ms-1.5 shrink-0" />
-          <Separator orientation="vertical" className="mx-1 h-4 data-vertical:self-center" />
+          <Separator
+            orientation="vertical"
+            className="mx-1 h-4 data-vertical:self-center bg-sidebar-border"
+          />
 
           <div className="min-w-0 flex-1 overflow-hidden">
             <AppBreadcrumb />

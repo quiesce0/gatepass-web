@@ -36,7 +36,12 @@ export const SidebarProfileMenu = () => {
                 <span className="truncate text-xs font-medium">{user.full_name}</span>
                 <span className="truncate text-xs text-muted-foreground">{user.email}</span>
               </div>
-              <HugeiconsIcon icon={UnfoldMoreIcon} size={8} strokeWidth={2} className="ml-auto" />
+              <HugeiconsIcon
+                icon={UnfoldMoreIcon}
+                size={8}
+                strokeWidth={2}
+                className="ml-auto text-muted-foreground"
+              />
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="start" sideOffset={8}>
               <DropdownMenuItem render={<Link to="/" />}>

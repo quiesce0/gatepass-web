@@ -32,6 +32,7 @@ export interface NavGroup {
 
 export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
   {
+    label: "Utama",
     items: [
       {
         label: "Dashboard",
@@ -71,7 +72,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
         exact: true,
       },
       {
-        label: "Verifikasi Pos",
+        label: "Verifikasi",
         to: "/permits/verify",
         icon: ScanLineIcon,
         roles: ["admin", "security"],
