@@ -16,18 +16,26 @@ export const sidebarMenuButtonVariants = cva(
     "disabled:pointer-events-none disabled:opacity-50",
     "aria-disabled:pointer-events-none aria-disabled:opacity-50",
     "data-open:hover:bg-sidebar-accent",
-    "data-active:bg-sidebar-accent",
-    "data-active:font-medium",
-    "data-active:text-sidebar-accent-foreground",
+    "data-active:bg-foreground/[0.06]",
+    "data-active:text-foreground",
+    "data-active:ring-1",
+    "data-active:ring-inset",
+    "data-active:ring-foreground/10",
+    "data-active:hover:bg-foreground/[0.09]",
+    "data-active:hover:ring-foreground/15",
+    "data-active:active:bg-foreground/[0.12]",
     "[&_svg]:size-4 [&_svg]:shrink-0",
     "[&>span:last-child]:truncate",
   ].join(" "),
   {
     variants: {
       variant: {
-        default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-        outline:
-          "bg-background/50 shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        default: "",
+        outline: [
+          "bg-background/50",
+          "shadow-[0_0_0_1px_var(--sidebar-border)]",
+          "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        ].join(" "),
       },
       size: {
         default: "h-8 text-sm",

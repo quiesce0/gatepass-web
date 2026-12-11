@@ -1,9 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/_authenticated/permits/')({
+export const Route = createFileRoute("/_authenticated/permits/")({
+  staticData: { breadcrumb: "Semua Pengajuan" },
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
-  return <div>Hello "/_authenticated/permits/"!</div>
+  return <div>Hello "/_authenticated/permits/"!</div>;
 }

@@ -11,10 +11,10 @@ type ActionsRef = NonNullable<RootProps["actionsRef"]>;
 type Actions = NonNullable<ActionsRef["current"]>;
 type PositionerProps = PopoverPrimitive.Positioner.Props;
 
-type PopoverContextValue = {
+interface PopoverContextValue {
   open: boolean;
   actionsRef: ActionsRef;
-};
+}
 
 const PopoverContext = createContext<PopoverContextValue | null>(null);
 

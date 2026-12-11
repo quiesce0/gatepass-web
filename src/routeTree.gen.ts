@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as ErrorRouteImport } from './routes/error'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
 import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
 import { Route as AuthenticatedAnalyticsReportsRouteImport } from './routes/_authenticated/analytics/reports'
@@ -18,7 +19,6 @@ import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedMasterDepartmentsRouteImport } from './routes/_authenticated/master/departments'
 import { Route as AuthenticatedMasterItemCategoriesRouteImport } from './routes/_authenticated/master/item-categories'
 import { Route as AuthenticatedMasterUsersRouteImport } from './routes/_authenticated/master/users'
-import { Route as AuthenticatedPermitIndexRouteImport } from './routes/_authenticated/permit/index'
 import { Route as AuthenticatedPermitsIndexRouteImport } from './routes/_authenticated/permits/index'
 import { Route as AuthenticatedPermitsApprovalsRouteImport } from './routes/_authenticated/permits/approvals'
 import { Route as AuthenticatedPermitsHistoryRouteImport } from './routes/_authenticated/permits/history'
@@ -35,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ErrorRoute = ErrorRouteImport.update({
+  id: '/error',
+  path: '/error',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
@@ -75,12 +80,6 @@ const AuthenticatedMasterUsersRoute =
   AuthenticatedMasterUsersRouteImport.update({
     id: '/master/users',
     path: '/master/users',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedPermitIndexRoute =
-  AuthenticatedPermitIndexRouteImport.update({
-    id: '/permit/',
-    path: '/permit/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPermitsIndexRoute =
@@ -133,6 +132,7 @@ const AuthenticatedSystemSettingsRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/error': typeof ErrorRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/': typeof AuthIndexRoute
   '/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
@@ -147,11 +147,11 @@ export interface FileRoutesByFullPath {
   '/system/login-attempts': typeof AuthenticatedSystemLoginAttemptsRoute
   '/system/settings': typeof AuthenticatedSystemSettingsRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
-  '/permit/': typeof AuthenticatedPermitIndexRoute
   '/permits/': typeof AuthenticatedPermitsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/error': typeof ErrorRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth': typeof AuthIndexRoute
   '/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
@@ -166,13 +166,13 @@ export interface FileRoutesByTo {
   '/system/login-attempts': typeof AuthenticatedSystemLoginAttemptsRoute
   '/system/settings': typeof AuthenticatedSystemSettingsRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
-  '/permit': typeof AuthenticatedPermitIndexRoute
   '/permits': typeof AuthenticatedPermitsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/error': typeof ErrorRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/': typeof AuthIndexRoute
   '/_authenticated/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
@@ -187,13 +187,13 @@ export interface FileRoutesById {
   '/_authenticated/system/login-attempts': typeof AuthenticatedSystemLoginAttemptsRoute
   '/_authenticated/system/settings': typeof AuthenticatedSystemSettingsRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
-  '/_authenticated/permit/': typeof AuthenticatedPermitIndexRoute
   '/_authenticated/permits/': typeof AuthenticatedPermitsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/error'
     | '/auth/forgot-password'
     | '/auth/'
     | '/analytics/reports'
@@ -208,11 +208,11 @@ export interface FileRouteTypes {
     | '/system/login-attempts'
     | '/system/settings'
     | '/dashboard/'
-    | '/permit/'
     | '/permits/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/error'
     | '/auth/forgot-password'
     | '/auth'
     | '/analytics/reports'
@@ -227,12 +227,12 @@ export interface FileRouteTypes {
     | '/system/login-attempts'
     | '/system/settings'
     | '/dashboard'
-    | '/permit'
     | '/permits'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/error'
     | '/auth/forgot-password'
     | '/auth/'
     | '/_authenticated/analytics/reports'
@@ -247,13 +247,13 @@ export interface FileRouteTypes {
     | '/_authenticated/system/login-attempts'
     | '/_authenticated/system/settings'
     | '/_authenticated/dashboard/'
-    | '/_authenticated/permit/'
     | '/_authenticated/permits/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  ErrorRoute: typeof ErrorRoute
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthIndexRoute: typeof AuthIndexRoute
 }
@@ -272,6 +272,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/error': {
+      id: '/error'
+      path: '/error'
+      fullPath: '/error'
+      preLoaderRoute: typeof ErrorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/': {
@@ -321,13 +328,6 @@ declare module '@tanstack/react-router' {
       path: '/master/users'
       fullPath: '/master/users'
       preLoaderRoute: typeof AuthenticatedMasterUsersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/permit/': {
-      id: '/_authenticated/permit/'
-      path: '/permit'
-      fullPath: '/permit/'
-      preLoaderRoute: typeof AuthenticatedPermitIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/permits/': {
@@ -402,7 +402,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSystemLoginAttemptsRoute: typeof AuthenticatedSystemLoginAttemptsRoute
   AuthenticatedSystemSettingsRoute: typeof AuthenticatedSystemSettingsRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
-  AuthenticatedPermitIndexRoute: typeof AuthenticatedPermitIndexRoute
   AuthenticatedPermitsIndexRoute: typeof AuthenticatedPermitsIndexRoute
 }
 
@@ -420,7 +419,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSystemLoginAttemptsRoute: AuthenticatedSystemLoginAttemptsRoute,
   AuthenticatedSystemSettingsRoute: AuthenticatedSystemSettingsRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
-  AuthenticatedPermitIndexRoute: AuthenticatedPermitIndexRoute,
   AuthenticatedPermitsIndexRoute: AuthenticatedPermitsIndexRoute,
 }
 
@@ -430,6 +428,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  ErrorRoute: ErrorRoute,
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthIndexRoute: AuthIndexRoute,
 }

@@ -13,10 +13,10 @@ type OpenChangeDetails = Parameters<OpenChangeHandler>[1];
 type ActionsRef = NonNullable<RootProps["actionsRef"]>;
 type Actions = NonNullable<ActionsRef["current"]>;
 
-type DialogContextValue = {
+interface DialogContextValue {
   open: boolean;
   actionsRef: ActionsRef;
-};
+}
 
 const DialogContext = createContext<DialogContextValue | null>(null);
 

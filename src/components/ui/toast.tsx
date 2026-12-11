@@ -38,7 +38,7 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
       className={cn(
-        "pointer-events-none fixed top-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 outline-none",
+        "pointer-events-none fixed top-4 left-1/2 z-110 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 outline-none",
         className,
       )}
       {...props}
@@ -57,7 +57,7 @@ function Toast({
       data-slot="toast"
       swipeDirection={swipeDirection}
       className={cn(
-        "group/toast pointer-events-auto absolute top-0 right-0 z-100 w-full origin-top rounded-lg border bg-background/80 text-foreground supports-backdrop-filter:backdrop-blur-xs shadow-xs outline-none select-none will-change-transform focus-visible:border-ring focus-visible:ring-[0.1875rem] focus-visible:ring-ring/50",
+        "group/toast pointer-events-auto absolute top-0 right-0 z-0 w-full origin-top rounded-lg border bg-background/80 text-foreground supports-backdrop-filter:backdrop-blur-xs shadow-xs outline-none select-none will-change-transform focus-visible:border-ring focus-visible:ring-[0.1875rem] focus-visible:ring-ring/50",
         "[--gap:0.5rem] [--peek:0.5rem] [--exit:1rem] [--enter:1.25rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)+calc(var(--toast-index)*var(--gap))+var(--toast-swipe-movement-y))] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))] [--stack-y:calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--peek))+(var(--shrink)*var(--height)))]",
         "h-(--height) transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--stack-y))_scale(var(--scale))] [transition:transform_450ms_cubic-bezier(0.16,1,0.3,1),opacity_300ms_cubic-bezier(0.22,1,0.36,1),height_200ms_cubic-bezier(0.16,1,0.3,1)]",
         "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+0.0625rem)] after:w-full after:content-['']",

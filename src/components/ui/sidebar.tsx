@@ -48,7 +48,7 @@ type MotionSafeDivProps = Omit<
   "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd"
 >;
 
-type SidebarContextProps = {
+interface SidebarContextProps {
   state: "expanded" | "collapsed";
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -56,7 +56,7 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void;
   isMobile: boolean;
   toggleSidebar: () => void;
-};
+}
 
 const SidebarContext = createContext<SidebarContextProps | null>(null);
 
@@ -416,7 +416,7 @@ function SidebarGroup({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="sidebar-group"
       data-sidebar="group"
-      className={cn("relative flex w-full min-w-0 flex-col px-2 py-1.5", className)}
+      className={cn("relative flex w-full min-w-0 flex-col px-2 py-1", className)}
       {...props}
     />
   );
@@ -432,8 +432,8 @@ function SidebarGroupLabel({
     props: mergeProps<"div">(
       {
         className: cn(
-          "flex h-5 shrink-0 items-center rounded-md px-2",
-          "text-xs font-medium text-sidebar-foreground/70",
+          "flex h-6 shrink-0 items-center rounded-md px-2",
+          "text-xs font-medium text-sidebar-foreground/60",
           "ring-sidebar-ring outline-hidden",
           "transition-[margin,opacity] duration-300",
           "ease-[cubic-bezier(0.16,1,0.3,1)]",

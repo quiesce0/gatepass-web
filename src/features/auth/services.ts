@@ -1,6 +1,7 @@
 import { HTTPError } from "ky";
 import { csrf, http } from "@/lib/http";
 import type { ResourceResponse, ValidationErrorBody } from "@/types/api/common";
+import type { LoginCredentials } from "./types";
 import type { User } from "@/features/master/users/types";
 
 const toLoginError = async (error: unknown): Promise<Error> => {
@@ -33,7 +34,7 @@ export const authService = {
    *
    * @throws {Error} With a message that is safe to show in the form.
    */
-  login: async (email: string, password: string, rememberMe = false): Promise<User> => {
+  login: async ({ email, password, rememberMe }: LoginCredentials): Promise<User> => {
     try {
       await csrf();
 
