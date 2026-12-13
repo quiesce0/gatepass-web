@@ -81,9 +81,16 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      render={<m.div variants={backdrop} initial="hidden" animate={open ? "visible" : "exit"} />}
+      render={
+        <m.div
+          variants={backdrop}
+          initial="hidden"
+          animate={open ? "visible" : "exit"}
+        />
+      }
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/25 dark:bg-black/60 supports-backdrop-filter:backdrop-blur-xs",
+        "fixed inset-0 z-100 bg-black/40",
+        "supports-backdrop-filter:backdrop-blur-xs",
         className,
       )}
       {...props}
@@ -119,8 +126,15 @@ function DialogContent({
           />
         }
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-background p-4 text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none will-change-transform sm:max-w-sm",
-          "dark:ring-foreground/15 dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.08)]",
+          "fixed top-1/2 left-1/2 z-101 grid w-full",
+          "max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2",
+          "gap-4 rounded-lg border border-border/60",
+          "bg-background p-4 text-sm text-popover-foreground",
+          "shadow-lg ring-1 ring-foreground/10 outline-none",
+          "backdrop-blur-none",
+          "will-change-transform sm:max-w-sm",
+          "dark:ring-foreground/15",
+          "dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.08)]",
           className,
         )}
         {...props}

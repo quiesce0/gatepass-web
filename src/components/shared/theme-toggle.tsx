@@ -14,7 +14,7 @@ export const ThemeToggle = () => {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
     >
-      <HugeiconsIcon icon={isDark ? Sun02Icon : Moon02Icon} strokeWidth={2} />
+      <HugeiconsIcon icon={isDark ? Moon02Icon : Sun02Icon} strokeWidth={2} />
     </Button>
   );
 };

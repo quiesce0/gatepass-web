@@ -11,7 +11,7 @@ export const AuthenticatedLayout = () => (
     <AppSidebar />
     <SidebarInset className="min-w-0 bg-transparent">
       <header className="sticky top-0 z-10 shrink-0 border-b border-sidebar-border bg-sidebar/60 backdrop-blur-md">
-        <div className="container mx-auto flex h-16 w-full items-center gap-2 px-4 sm:px-5">
+        <div className="container mx-auto flex h-12 w-full items-center gap-2 px-4 lg:px-0">
           <SidebarTrigger className="-ms-1.5 shrink-0" />
           <Separator
             orientation="vertical"
@@ -29,7 +29,7 @@ export const AuthenticatedLayout = () => (
         </div>
       </header>
 
-      <div className="container mx-auto flex w-full flex-1 flex-col px-4 py-6 sm:px-5">
+      <div className="container mx-auto flex w-full flex-1 flex-col px-4 lg:px-0 py-6">
         <Outlet />
       </div>
     </SidebarInset>

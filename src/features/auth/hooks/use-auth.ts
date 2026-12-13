@@ -14,7 +14,7 @@ export const useAuth = () => {
     mutationFn: (credentials: LoginCredentials) => authService.login(credentials),
     onSuccess: (user) => {
       queryClient.setQueryData(AUTH_KEYS.me, user);
-      toast.add(AUTH_TOAST.loginSuccess(getFirstName(user.full_name) || user.email));
+      toast.add(AUTH_TOAST.loginSuccess(getFirstName(user.full_name) || user.national_id));
     },
   });
 

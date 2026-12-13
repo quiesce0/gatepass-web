@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { AuthenticatedLayout } from "@/layouts/authenticated-layout";
 import { authQueries } from "@/features/auth/queries";
-import { requireAccess } from "@/features/auth/access";
+import { requireAccess } from "@/lib/utils/access";
 
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ context, location }) => {

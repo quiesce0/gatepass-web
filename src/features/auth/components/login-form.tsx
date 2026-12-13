@@ -3,7 +3,7 @@ import {
   EyeIcon,
   LoaderCircleIcon,
   LockKeyIcon,
-  Mail01Icon,
+  HashtagIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useForm } from "@tanstack/react-form";
@@ -30,7 +30,7 @@ export const LoginForm = () => {
 
   const form = useForm({
     defaultValues: {
-      email: "",
+      national_id: "",
       password: "",
       rememberMe: false,
     },
@@ -64,16 +64,16 @@ export const LoginForm = () => {
         </Alert>
       )}
 
-      <form.Field name="email">
+      <form.Field name="national_id">
         {(field) => {
           const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
           return (
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={field.name}>Email</Label>
+              <Label htmlFor={field.name}>NIK</Label>
               <div className="relative">
                 <HugeiconsIcon
-                  icon={Mail01Icon}
+                  icon={HashtagIcon}
                   size={16}
                   strokeWidth={2}
                   className={cn(
@@ -84,17 +84,23 @@ export const LoginForm = () => {
                 <Input
                   id={field.name}
                   name={field.name}
-                  type="email"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
                   value={field.state.value}
                   onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="cloud@strife.com"
-                  autoComplete="email"
+                  onChange={(e) => {
+                    const numericValue = e.target.value.replace(/\D/g, "");
+                    field.handleChange(numericValue);
+                  }}
+                  placeholder="100001"
+                  autoComplete="username"
+                  maxLength={16}
                   aria-invalid={isInvalid}
                   className={cn(
                     "ps-9",
                     isInvalid &&
-                      "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+                    "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
                   )}
                 />
               </div>
@@ -138,7 +144,7 @@ export const LoginForm = () => {
                   className={cn(
                     "pe-10 ps-9",
                     isInvalid &&
-                      "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+                    "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
                   )}
                 />
                 <button

@@ -303,16 +303,29 @@ export const scaleFade: Variants = {
   exit: { opacity: 0, scale: T.scaleOut, transition: exit },
 };
 
-const sheetIn: Transition = { duration: 0.3, ease };
-const sheetOut: Transition = { duration: 0.2, ease: easeIn };
+const sheetIn: Transition = {
+  duration: T.enter,
+  ease,
+};
+
+const sheetOut: Transition = {
+  duration: T.exit,
+  ease: easeIn,
+};
 
 const makeSlide = (
   hidden: { x: string } | { y: string },
   shown: { x: number } | { y: number },
 ): Variants => ({
   hidden,
-  visible: { ...shown, transition: sheetIn },
-  exit: { ...hidden, transition: sheetOut },
+  visible: {
+    ...shown,
+    transition: sheetIn,
+  },
+  exit: {
+    ...hidden,
+    transition: sheetOut,
+  },
 });
 
 export const slide = {
@@ -397,4 +410,21 @@ export const sidebarContainer: Variants = {
     x: side === "right" ? "100%" : "-100%",
     width: "var(--sidebar-width)",
   }),
+};
+
+export const loadingBarContainer: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { duration: 0.15, ease: "easeOut" },
+  },
+  exit: {
+    opacity: 0,
+    transition: { duration: 0.25, delay: 0.15, ease: easeIn },
+  },
+};
+
+export const loadingBarProgress: Transition = {
+  duration: 0.3,
+  ease,
 };

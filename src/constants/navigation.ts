@@ -22,6 +22,7 @@ export interface NavItem {
   to: NonNullable<LinkProps["to"]>;
   icon: IconSvgElement;
   roles: RoleCode[];
+  approver?: boolean;
   exact?: boolean;
 }
 
@@ -38,7 +39,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
         label: "Dashboard",
         to: "/dashboard",
         icon: Home01Icon,
-        roles: ["admin", "security", "hr", "supervisor", "employee"],
+        roles: ["admin", "security", "hr", "employee"],
         exact: true,
       },
     ],
@@ -50,19 +51,19 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
         label: "Ajukan Izin",
         to: "/permits/new",
         icon: FileAddIcon,
-        roles: ["admin", "hr", "supervisor", "employee"],
+        roles: ["admin", "hr", "employee"],
       },
       {
         label: "Riwayat Pengajuan",
         to: "/permits/history",
         icon: Clock01Icon,
-        roles: ["admin", "hr", "supervisor", "employee"],
+        roles: ["admin", "hr", "employee"],
       },
       {
         label: "Persetujuan",
         to: "/permits/approvals",
         icon: CheckmarkCircle02Icon,
-        roles: ["admin", "hr", "supervisor"],
+        roles: ["admin", "hr"],
       },
       {
         label: "Semua Pengajuan",

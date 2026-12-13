@@ -13,7 +13,8 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { APP_LOGO, APP_NAME } from "@/constants/app";
-import { SIDEBAR_NAV_GROUPS, type NavItem } from "@/constants/navigation";
+import { SIDEBAR_NAV_GROUPS, type NavItem, type NavGroup } from "@/constants/navigation";
+import { canAccess, matchesNavItem } from "@/lib/utils/access";
 import { SidebarProfileMenu } from "./sidebar-profile-menu";
 
 const routeApi = getRouteApi("/_authenticated");
@@ -22,30 +23,29 @@ export const AppSidebar = () => {
   const { user } = routeApi.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
-  const userRole = user?.role?.code ?? "employee";
+  const visibleGroups = SIDEBAR_NAV_GROUPS.reduce<NavGroup[]>((groups, group) => {
+    const items = user ? group.items.filter((item) => canAccess(user, item)) : [];
 
-  const visibleGroups = SIDEBAR_NAV_GROUPS.reduce<typeof SIDEBAR_NAV_GROUPS>((acc, group) => {
-    const items = group.items.filter((item) => item.roles.includes(userRole));
     if (items.length > 0) {
-      acc.push({ ...group, items });
+      groups.push({ ...group, items });
     }
-    return acc;
+
+    return groups;
   }, []);
 
-  const isActive = (item: NavItem) =>
-    item.exact ? pathname === item.to : pathname.startsWith(item.to);
+  const isActive = (item: NavItem) => matchesNavItem(pathname, item);
 
   return (
     <Sidebar collapsible="offcanvas" variant="sidebar">
       <SidebarHeader className="border-b border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link to="/" />} className="gap-3">
+            <SidebarMenuButton size="default" render={<Link to="/" />} className="gap-3">
               <img
                 src={APP_LOGO}
                 alt=""
                 draggable={false}
-                className="h-8 w-auto max-w-32 shrink-0 select-none object-contain object-left"
+                className="h-7 w-auto max-w-32 shrink-0 select-none object-contain object-left"
               />
               <span aria-hidden="true" className="h-5 w-px shrink-0 bg-sidebar-border" />
               <span className="truncate font-semibold text-sm tracking-tight">{APP_NAME}</span>

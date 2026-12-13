@@ -42,7 +42,6 @@ export const DateRangePicker = ({
       to: toISODate(range?.to),
     });
 
-    // Tutup hanya saat kedua ujung rentang sudah dipilih
     if (range?.from && range?.to) {
       setOpen(false);
     }

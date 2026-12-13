@@ -53,7 +53,7 @@ export const ErrorShell = ({
           </div>
 
           {meta && (
-            <dl className="flex max-w-full items-baseline gap-2 border-t pt-4 text-xs">
+            <dl className="flex max-w-full items-baseline gap-2 border-t border-muted-foreground/60 pt-4 text-xs">
               <dt className="shrink-0 text-muted-foreground">{meta.label}</dt>
               <dd className="min-w-0 truncate font-mono text-foreground">{meta.value}</dd>
             </dl>

@@ -1,11 +1,11 @@
 import * as v from "valibot";
 
 export const loginSchema = v.object({
-  email: v.pipe(
+  national_id: v.pipe(
     v.string(),
     v.trim(),
-    v.nonEmpty("Email wajib diisi"),
-    v.email("Format email tidak valid"),
+    v.nonEmpty("NIK wajib diisi"),
+    v.maxLength(16, "NIK maksimal 16 karakter"),
   ),
   password: v.pipe(
     v.string(),

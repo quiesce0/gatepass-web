@@ -1,12 +1,14 @@
 import type { PaginationParams } from "@/types/api/common";
 
-export type RoleCode = "admin" | "security" | "hr" | "supervisor" | "employee";
+export type RoleCode = "admin" | "hr" | "security" | "employee";
 
 export interface User {
   id: string;
   full_name: string;
-  email: string;
-  role: Role;
+  national_id: string;
+  email: string | null;
+  roles: { code: RoleCode; name: string }[];
+  is_approver?: boolean;
   department: Department;
   is_active: boolean;
   last_login_at: string;
