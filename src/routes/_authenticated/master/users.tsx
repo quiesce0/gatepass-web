@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { UsersPage } from "@/features/master/users/components/users-page";
+import { userSearchSchema } from "@/features/master/users/schemas";
 
 export const Route = createFileRoute("/_authenticated/master/users")({
   staticData: { breadcrumb: "Pengguna" },
-  component: RouteComponent,
+  validateSearch: userSearchSchema,
+  component: UsersPage,
 });
-
-function RouteComponent() {
-  return <div>Hello "/_authenticated/master/users"!</div>;
-}

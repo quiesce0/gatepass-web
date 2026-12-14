@@ -13,8 +13,8 @@ export function DashboardPage() {
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
 
   return (
-    <main className="space-y-2">
-      <pre className="text-sm">{JSON.stringify(user, null, 2)}</pre>
+    <main className="space-y-2 text-xs">
+      <pre>{JSON.stringify(user, null, 2)}</pre>
       <p>Login terakhir: {formatDate(user.last_login_at)}</p>
       <p>Tanggal panjang: {formatDatePreset(user.last_login_at, "dateLong")}</p>
       <p>Tanggal dan waktu: {formatDatePreset(user.last_login_at, "dateTimeLong")}</p>

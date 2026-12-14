@@ -4,17 +4,25 @@ import { AUTH_KEYS, AUTH_TOAST } from "@/features/auth/constants";
 import { authService } from "@/features/auth/services";
 import { toast } from "@/lib/toast";
 import { getFirstName } from "@/lib/utils/string";
-import type { LoginCredentials } from "../types";
+import type { ChangePasswordInput, LoginCredentials } from "../types";
 
 export const useAuth = () => {
   const queryClient = useQueryClient();
   const router = useRouter();
 
   const login = useMutation({
-    mutationFn: (credentials: LoginCredentials) => authService.login(credentials),
+    mutationFn: (input: LoginCredentials) => authService.login(input),
     onSuccess: (user) => {
       queryClient.setQueryData(AUTH_KEYS.me, user);
       toast.add(AUTH_TOAST.loginSuccess(getFirstName(user.full_name) || user.national_id));
+    },
+  });
+
+  const changePassword = useMutation({
+    mutationFn: (input: ChangePasswordInput) => authService.changePassword(input),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: AUTH_KEYS.me });
+      toast.add(AUTH_TOAST.passwordChanged);
     },
   });
 
@@ -31,5 +39,5 @@ export const useAuth = () => {
     },
   });
 
-  return { login, logout };
+  return { login, changePassword, logout };
 };

@@ -85,7 +85,6 @@ if (!rootElement.innerHTML) {
           />
         )}
       </QueryClientProvider>
-      ,
     </GlobalErrorBoundary>,
   );
 }

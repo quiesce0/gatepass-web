@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { loginSchema } from "@/features/auth/schemas";
 import { useLoadingStates } from "@/hooks/use-loading-states";
+import { toErrorMessage } from "@/lib/utils/api";
 
 export const LoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -32,7 +33,7 @@ export const LoginForm = () => {
     defaultValues: {
       national_id: "",
       password: "",
-      rememberMe: false,
+      remember_me: false,
     },
     validators: {
       onSubmit: loginSchema,
@@ -44,7 +45,7 @@ export const LoginForm = () => {
         await login.mutateAsync(value);
         router.history.push(redirect ?? "/");
       } catch (error) {
-        setServerError(error instanceof Error ? error.message : "Terjadi kesalahan.");
+        setServerError(toErrorMessage(error));
       }
     },
   });
@@ -100,7 +101,7 @@ export const LoginForm = () => {
                   className={cn(
                     "ps-9",
                     isInvalid &&
-                    "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+                      "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
                   )}
                 />
               </div>
@@ -144,7 +145,7 @@ export const LoginForm = () => {
                   className={cn(
                     "pe-10 ps-9",
                     isInvalid &&
-                    "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+                      "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
                   )}
                 />
                 <button
@@ -184,7 +185,7 @@ export const LoginForm = () => {
         }}
       </form.Field>
 
-      <form.Field name="rememberMe">
+      <form.Field name="remember_me">
         {(field) => (
           <div className="-mt-2 flex items-center gap-2">
             <Checkbox

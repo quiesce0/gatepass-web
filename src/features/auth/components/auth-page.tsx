@@ -32,7 +32,7 @@ export const AuthPage = () => {
   return (
     <section
       aria-labelledby={titleId}
-      className="flex min-h-svh items-center justify-center bg-muted/40 px-4 py-10 text-foreground sm:px-6"
+      className="flex flex-1 items-center justify-center px-4 py-6 text-foreground sm:px-6 sm:py-8"
     >
       <div className="relative isolate w-full max-w-md overflow-hidden rounded-lg border border-border bg-background shadow-md">
         <div

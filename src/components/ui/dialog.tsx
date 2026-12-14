@@ -81,16 +81,10 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      render={
-        <m.div
-          variants={backdrop}
-          initial="hidden"
-          animate={open ? "visible" : "exit"}
-        />
-      }
+      render={<m.div variants={backdrop} initial="hidden" animate={open ? "visible" : "exit"} />}
       className={cn(
         "fixed inset-0 z-100 bg-black/40",
-        "supports-backdrop-filter:backdrop-blur-xs",
+        "supports-backdrop-filter:backdrop-blur-xs transform-gpu",
         className,
       )}
       {...props}
@@ -128,7 +122,7 @@ function DialogContent({
         className={cn(
           "fixed top-1/2 left-1/2 z-101 grid w-full",
           "max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2",
-          "gap-4 rounded-lg border border-border/60",
+          "gap-4 rounded-lg",
           "bg-background p-4 text-sm text-popover-foreground",
           "shadow-lg ring-1 ring-foreground/10 outline-none",
           "backdrop-blur-none",

@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-} from "react";
+import { createContext, useContext, useMemo, useRef, useState, type ComponentProps } from "react";
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import * as m from "motion/react-m";
 import { backdrop, slide } from "@/lib/motion";
@@ -39,12 +32,7 @@ function useSheetContext() {
   return context;
 }
 
-function Sheet({
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  ...props
-}: RootProps) {
+function Sheet({ open: openProp, defaultOpen = false, onOpenChange, ...props }: RootProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const actionsRef = useRef<Actions | null>(null);
 
@@ -52,10 +40,7 @@ function Sheet({
 
   const context = useMemo(() => ({ open, actionsRef }), [open]);
 
-  const handleOpenChange = (
-    nextOpen: boolean,
-    eventDetails: OpenChangeDetails,
-  ) => {
+  const handleOpenChange = (nextOpen: boolean, eventDetails: OpenChangeDetails) => {
     if (!nextOpen) {
       eventDetails.preventUnmountOnClose();
     }
@@ -92,25 +77,16 @@ function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
 }
 
-function SheetOverlay({
-  className,
-  ...props
-}: SheetPrimitive.Backdrop.Props) {
+function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   const { open } = useSheetContext();
 
   return (
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
-      render={
-        <m.div
-          variants={backdrop}
-          initial="hidden"
-          animate={open ? "visible" : "exit"}
-        />
-      }
+      render={<m.div variants={backdrop} initial="hidden" animate={open ? "visible" : "exit"} />}
       className={cn(
         "fixed inset-0 z-40 bg-black/20",
-        "supports-backdrop-filter:backdrop-blur-xs",
+        "supports-backdrop-filter:backdrop-blur-xs transform-gpu",
         className,
       )}
       {...props}
@@ -183,13 +159,7 @@ function SheetContent({
         {showCloseButton && (
           <SheetPrimitive.Close
             data-slot="sheet-close"
-            render={
-              <Button
-                variant="ghost"
-                className="absolute top-3 right-3"
-                size="icon-sm"
-              />
-            }
+            render={<Button variant="ghost" className="absolute top-3 right-3" size="icon-sm" />}
           >
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
             <span className="sr-only">Close</span>
@@ -224,19 +194,13 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn(
-        "font-heading text-base font-medium text-foreground",
-        className,
-      )}
+      className={cn("font-heading text-base font-medium text-foreground", className)}
       {...props}
     />
   );
 }
 
-function SheetDescription({
-  className,
-  ...props
-}: SheetPrimitive.Description.Props) {
+function SheetDescription({ className, ...props }: SheetPrimitive.Description.Props) {
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"

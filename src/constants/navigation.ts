@@ -1,4 +1,3 @@
-import type { IconSvgElement } from "@hugeicons/react";
 import {
   ChartAnalysisIcon,
   Building03Icon,
@@ -13,23 +12,9 @@ import {
   Settings01Icon,
   Tag01Icon,
   UserMultiple02Icon,
+  BriefcaseBusinessIcon,
 } from "@hugeicons/core-free-icons";
-import type { LinkProps } from "@tanstack/react-router";
-import type { RoleCode } from "@/features/master/users/types";
-
-export interface NavItem {
-  label: string;
-  to: NonNullable<LinkProps["to"]>;
-  icon: IconSvgElement;
-  roles: RoleCode[];
-  approver?: boolean;
-  exact?: boolean;
-}
-
-export interface NavGroup {
-  label?: string;
-  items: NavItem[];
-}
+import type { NavGroup } from "@/types/constants/navigation";
 
 export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
   {
@@ -98,6 +83,12 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
         label: "Pengguna",
         to: "/master/users",
         icon: UserMultiple02Icon,
+        roles: ["admin", "hr"],
+      },
+      {
+        label: "Karyawan",
+        to: "/master/employees",
+        icon: BriefcaseBusinessIcon,
         roles: ["admin", "hr"],
       },
       {

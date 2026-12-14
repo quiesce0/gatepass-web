@@ -196,7 +196,7 @@ function Sidebar({
           className={cn(
             "w-(--sidebar-width)",
             "border-sidebar-border/60",
-            "bg-sidebar/95 backdrop-blur-md",
+            "bg-sidebar/95 backdrop-blur-xs transform-gpu",
             "p-0 text-sidebar-foreground",
             "[&>button]:hidden",
           )}
@@ -263,7 +263,7 @@ function Sidebar({
           data-slot="sidebar-inner"
           className={cn(
             "flex size-full flex-col",
-            "bg-sidebar/60 backdrop-blur-md",
+            "bg-sidebar/60 backdrop-blur-xs transform-gpu",
             "shadow-sm",
             "group-data-[variant=floating]:rounded-lg",
             "group-data-[variant=inset]:rounded-lg",
@@ -491,7 +491,7 @@ function SidebarGroupContent({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="sidebar-group-content"
       data-sidebar="group-content"
-      className={cn("w-full text-sm", className)}
+      className={cn("w-full text-xsm", className)}
       {...props}
     />
   );
@@ -715,7 +715,7 @@ function SidebarMenuSubButton({
           "focus-visible:ring-2",
           "active:bg-sidebar-accent active:text-sidebar-accent-foreground",
           "disabled:pointer-events-none disabled:opacity-50",
-          "data-[size=md]:text-sm data-[size=sm]:text-xs",
+          "data-[size=md]:text-xsm data-[size=sm]:text-xs",
           "data-active:bg-sidebar-accent",
           "data-active:text-sidebar-accent-foreground",
           "[&>span:last-child]:truncate",
