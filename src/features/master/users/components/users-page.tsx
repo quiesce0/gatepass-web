@@ -1,6 +1,6 @@
 import { Edit02Icon, LockPasswordIcon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQueries } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
-import { toErrorMessage } from "@/lib/utils/api";
 import { ROLE_LABELS, USER_PAGE_SIZE, USER_STATUS_OPTIONS } from "../constants";
 import { userListQuery, userOptionsQuery } from "../queries";
 import type { RoleCode, User, UserListParams } from "../types";
@@ -30,13 +29,20 @@ export const UsersPage = () => {
   const [resetting, setResetting] = useState<User | null>(null);
   const [searchKey, setSearchKey] = useState(0);
 
-  const usersQuery = useSuspenseQuery(userListQuery({ ...search, per_page: USER_PAGE_SIZE }));
+  const [{ data: users, isFetching, refetch }, { data: options }] =
+    useSuspenseQueries({
+      queries: [
+        userListQuery({
+          ...search,
+          per_page: USER_PAGE_SIZE,
+        }),
+        userOptionsQuery(),
+      ],
+    });
 
-  const { data: options } = useSuspenseQuery(userOptionsQuery());
-
-  const { data: users, isFetching, isError, error, refetch } = usersQuery;
-
-  const hasFilter = Boolean(search.q || search.department_id || search.role || search.status);
+  const hasFilter = Boolean(
+    search.q || search.department_id || search.role || search.status,
+  );
 
   const setFilter = (filter: UserListParams) =>
     navigate({
@@ -44,9 +50,10 @@ export const UsersPage = () => {
       replace: true,
     });
 
-  const { debounced: onSearch, cancel: cancelSearch } = useDebouncedCallback((value: string) => {
-    setFilter({ q: value.trim() || undefined });
-  }, 400);
+  const { debounced: onSearch, cancel: cancelSearch } =
+    useDebouncedCallback((value: string) => {
+      setFilter({ q: value.trim() || undefined });
+    }, 400);
 
   const resetFilters = () => {
     cancelSearch();
@@ -59,7 +66,8 @@ export const UsersPage = () => {
     });
   };
 
-  const fromValue = <T extends string>(value: string) => (value === ALL ? undefined : (value as T));
+  const fromValue = <T extends string>(value: string) =>
+    value === ALL ? undefined : (value as T);
 
   const toolbar = (
     <div className="flex flex-col gap-2 p-3 lg:flex-row lg:items-center">
@@ -85,7 +93,9 @@ export const UsersPage = () => {
               label: department.name,
             })),
           ]}
-          onChange={(value) => setFilter({ department_id: fromValue(value) })}
+          onChange={(value) =>
+            setFilter({ department_id: fromValue(value) })
+          }
         />
 
         <OptionSelect
@@ -99,14 +109,19 @@ export const UsersPage = () => {
               label,
             })),
           ]}
-          onChange={(value) => setFilter({ role: fromValue<RoleCode>(value) })}
+          onChange={(value) =>
+            setFilter({ role: fromValue<RoleCode>(value) })
+          }
         />
 
         <OptionSelect
           label="Filter status"
           className="w-full lg:w-36"
           value={search.status ?? ALL}
-          options={[{ value: ALL, label: "Semua status" }, ...USER_STATUS_OPTIONS]}
+          options={[
+            { value: ALL, label: "Semua status" },
+            ...USER_STATUS_OPTIONS,
+          ]}
           onChange={(value) =>
             setFilter({
               status: fromValue<"active" | "inactive">(value),
@@ -157,12 +172,6 @@ export const UsersPage = () => {
         <Button onClick={() => setEditing(null)}>Tambah akun</Button>
       </div>
 
-      {isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {toErrorMessage(error)}
-        </p>
-      )}
-
       <DataTable<User>
         data={users.data}
         isLoading={isFetching}
@@ -186,8 +195,19 @@ export const UsersPage = () => {
             cell: (user) => (
               <div className="min-w-0">
                 <p className="truncate font-medium">{user.full_name}</p>
-                <p className="text-xs tabular-nums text-muted-foreground">{user.national_id}</p>
+                <p className="text-xs tabular-nums text-muted-foreground">
+                  {user.national_id}
+                </p>
               </div>
+            ),
+          },
+          {
+            id: "email",
+            header: "Email",
+            cell: (user) => (
+              <span className="text-sm text-muted-foreground">
+                {user.email || "-"}
+              </span>
             ),
           },
           {
@@ -223,7 +243,10 @@ export const UsersPage = () => {
             header: <span className="sr-only">Aksi</span>,
             colClassName: "w-20",
             cell: (user) => (
-              <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+              <div
+                className="flex justify-end gap-1"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <Tooltip>
                   <TooltipTrigger
                     render={
@@ -249,11 +272,16 @@ export const UsersPage = () => {
                         aria-label={`Reset password ${user.full_name}`}
                         onClick={() => setResetting(user)}
                       >
-                        <HugeiconsIcon icon={LockPasswordIcon} strokeWidth={2} />
+                        <HugeiconsIcon
+                          icon={LockPasswordIcon}
+                          strokeWidth={2}
+                        />
                       </Button>
                     }
                   />
-                  <TooltipContent side="top">Reset password</TooltipContent>
+                  <TooltipContent side="top">
+                    Reset password
+                  </TooltipContent>
                 </Tooltip>
               </div>
             ),
@@ -262,10 +290,18 @@ export const UsersPage = () => {
       />
 
       {editing !== undefined && (
-        <UserFormDialog user={editing} onClose={() => setEditing(undefined)} />
+        <UserFormDialog
+          user={editing}
+          onClose={() => setEditing(undefined)}
+        />
       )}
 
-      {resetting && <ResetPasswordDialog user={resetting} onClose={() => setResetting(null)} />}
+      {resetting && (
+        <ResetPasswordDialog
+          user={resetting}
+          onClose={() => setResetting(null)}
+        />
+      )}
     </div>
   );
 };

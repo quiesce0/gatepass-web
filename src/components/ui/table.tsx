@@ -14,7 +14,7 @@ function Table({ className, isLoading = false, toolbar, footer, ...props }: Tabl
       className={cn(
         "relative w-full overflow-hidden rounded-lg",
         "border border-border/60",
-        "bg-card/60 backdrop-blur-xs transform-gpu",
+        "bg-card/75 backdrop-blur-xs transform-gpu",
         "shadow-xs",
       )}
     >

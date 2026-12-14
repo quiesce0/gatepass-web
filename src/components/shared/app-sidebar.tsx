@@ -12,7 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { APP_LOGO, APP_NAME } from "@/constants/app";
+import { APP_LOGO } from "@/constants/app";
 import { SIDEBAR_NAV_GROUPS } from "@/constants/navigation";
 import type { NavItem, NavGroup } from "@/types/constants/navigation";
 import { canAccess, matchesNavItem } from "@/lib/utils/access";
@@ -41,15 +41,13 @@ export const AppSidebar = () => {
       <SidebarHeader className="border-b border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="default" render={<Link to="/" />} className="gap-3">
+            <SidebarMenuButton size="default" render={<Link to="/" />}>
               <img
                 src={APP_LOGO}
                 alt=""
                 draggable={false}
                 className="h-7 w-auto max-w-32 shrink-0 select-none object-contain object-left"
               />
-              <span aria-hidden="true" className="h-5 w-px shrink-0 bg-sidebar-border" />
-              <span className="truncate font-semibold text-sm tracking-tight">{APP_NAME}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
