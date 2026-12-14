@@ -22,4 +22,5 @@ export const AUTH_TOAST = {
     title: "Gagal keluar",
     description: "Terjadi kesalahan. Silakan coba lagi.",
   },
+  passwordChanged: { title: "Password berhasil diganti", type: "success" },
 } as const;

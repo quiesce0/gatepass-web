@@ -17,6 +17,7 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-pas
 import { Route as AuthenticatedAnalyticsReportsRouteImport } from './routes/_authenticated/analytics/reports'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedMasterDepartmentsRouteImport } from './routes/_authenticated/master/departments'
+import { Route as AuthenticatedMasterEmployeesRouteImport } from './routes/_authenticated/master/employees'
 import { Route as AuthenticatedMasterItemCategoriesRouteImport } from './routes/_authenticated/master/item-categories'
 import { Route as AuthenticatedMasterUsersRouteImport } from './routes/_authenticated/master/users'
 import { Route as AuthenticatedPermitsIndexRouteImport } from './routes/_authenticated/permits/index'
@@ -68,6 +69,12 @@ const AuthenticatedMasterDepartmentsRoute =
   AuthenticatedMasterDepartmentsRouteImport.update({
     id: '/master/departments',
     path: '/master/departments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMasterEmployeesRoute =
+  AuthenticatedMasterEmployeesRouteImport.update({
+    id: '/master/employees',
+    path: '/master/employees',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterItemCategoriesRoute =
@@ -137,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/auth/': typeof AuthIndexRoute
   '/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
   '/master/departments': typeof AuthenticatedMasterDepartmentsRoute
+  '/master/employees': typeof AuthenticatedMasterEmployeesRoute
   '/master/item-categories': typeof AuthenticatedMasterItemCategoriesRoute
   '/master/users': typeof AuthenticatedMasterUsersRoute
   '/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
@@ -156,6 +164,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthIndexRoute
   '/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
   '/master/departments': typeof AuthenticatedMasterDepartmentsRoute
+  '/master/employees': typeof AuthenticatedMasterEmployeesRoute
   '/master/item-categories': typeof AuthenticatedMasterItemCategoriesRoute
   '/master/users': typeof AuthenticatedMasterUsersRoute
   '/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
@@ -177,6 +186,7 @@ export interface FileRoutesById {
   '/auth/': typeof AuthIndexRoute
   '/_authenticated/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
   '/_authenticated/master/departments': typeof AuthenticatedMasterDepartmentsRoute
+  '/_authenticated/master/employees': typeof AuthenticatedMasterEmployeesRoute
   '/_authenticated/master/item-categories': typeof AuthenticatedMasterItemCategoriesRoute
   '/_authenticated/master/users': typeof AuthenticatedMasterUsersRoute
   '/_authenticated/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/auth/'
     | '/analytics/reports'
     | '/master/departments'
+    | '/master/employees'
     | '/master/item-categories'
     | '/master/users'
     | '/permits/approvals'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/analytics/reports'
     | '/master/departments'
+    | '/master/employees'
     | '/master/item-categories'
     | '/master/users'
     | '/permits/approvals'
@@ -237,6 +249,7 @@ export interface FileRouteTypes {
     | '/auth/'
     | '/_authenticated/analytics/reports'
     | '/_authenticated/master/departments'
+    | '/_authenticated/master/employees'
     | '/_authenticated/master/item-categories'
     | '/_authenticated/master/users'
     | '/_authenticated/permits/approvals'
@@ -316,6 +329,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMasterDepartmentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/master/employees': {
+      id: '/_authenticated/master/employees'
+      path: '/master/employees'
+      fullPath: '/master/employees'
+      preLoaderRoute: typeof AuthenticatedMasterEmployeesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/master/item-categories': {
       id: '/_authenticated/master/item-categories'
       path: '/master/item-categories'
@@ -392,6 +412,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAnalyticsReportsRoute: typeof AuthenticatedAnalyticsReportsRoute
   AuthenticatedMasterDepartmentsRoute: typeof AuthenticatedMasterDepartmentsRoute
+  AuthenticatedMasterEmployeesRoute: typeof AuthenticatedMasterEmployeesRoute
   AuthenticatedMasterItemCategoriesRoute: typeof AuthenticatedMasterItemCategoriesRoute
   AuthenticatedMasterUsersRoute: typeof AuthenticatedMasterUsersRoute
   AuthenticatedPermitsApprovalsRoute: typeof AuthenticatedPermitsApprovalsRoute
@@ -408,6 +429,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAnalyticsReportsRoute: AuthenticatedAnalyticsReportsRoute,
   AuthenticatedMasterDepartmentsRoute: AuthenticatedMasterDepartmentsRoute,
+  AuthenticatedMasterEmployeesRoute: AuthenticatedMasterEmployeesRoute,
   AuthenticatedMasterItemCategoriesRoute:
     AuthenticatedMasterItemCategoriesRoute,
   AuthenticatedMasterUsersRoute: AuthenticatedMasterUsersRoute,

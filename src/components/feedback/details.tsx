@@ -22,7 +22,7 @@ export const ErrorDetails = ({ error, className }: ErrorDetailsProps) => {
   };
 
   return (
-    <div className="w-full overflow-hidden rounded-lg border bg-background/60 text-left backdrop-blur-sm">
+    <div className="w-full overflow-hidden rounded-lg border bg-background/60 text-left backdrop-blur-xs transform-gpu">
       <div className="flex items-center justify-between border-b px-3 py-2 text-xs font-medium">
         <span className="text-destructive">{name}</span>
         <button

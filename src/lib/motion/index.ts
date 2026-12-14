@@ -49,10 +49,14 @@ const conceal = {
 };
 
 export const themeOverlay: Variants = {
-  initial: { opacity: 0.85 },
+  initial: { opacity: 0 },
   animate: {
-    opacity: 0,
-    transition: { duration: 0.4, ease },
+    opacity: [0, 0.65, 0.65, 0],
+    transition: {
+      duration: 0.32,
+      times: [0, 0.2, 0.55, 1],
+      ease: [0.33, 1, 0.68, 1],
+    },
   },
 };
 

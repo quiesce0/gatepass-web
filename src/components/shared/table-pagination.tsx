@@ -58,25 +58,35 @@ export const Pagination = ({ meta, onPageChange, siblingCount = 1 }: PaginationP
             />
           </PaginationItem>
 
-          {items.map((item, index) =>
-            typeof item === "number" ? (
-              <PaginationItem key={item} className="hidden sm:block">
-                <PaginationLink
-                  href="#"
-                  isActive={item === current}
-                  className="tabular-nums"
-                  aria-label={`Halaman ${item}`}
-                  onClick={go(item)}
-                >
-                  {formatNumber(item)}
-                </PaginationLink>
-              </PaginationItem>
-            ) : (
-              <PaginationItem key={`ellipsis-${index}`} className="hidden sm:block">
+          {items.map((item, position) => {
+            if (typeof item === "number") {
+              return (
+                <PaginationItem key={`page-${item}`} className="hidden sm:block">
+                  <PaginationLink
+                    href="#"
+                    isActive={item === current}
+                    className="tabular-nums"
+                    aria-label={`Halaman ${item}`}
+                    onClick={go(item)}
+                  >
+                    {formatNumber(item)}
+                  </PaginationLink>
+                </PaginationItem>
+              );
+            }
+
+            const previousPage = items[position - 1];
+            const nextPage = items[position + 1];
+
+            return (
+              <PaginationItem
+                key={`ellipsis-${previousPage}-${nextPage}`}
+                className="hidden sm:block"
+              >
                 <PaginationEllipsis />
               </PaginationItem>
-            ),
-          )}
+            );
+          })}
 
           <PaginationItem>
             <PaginationNext

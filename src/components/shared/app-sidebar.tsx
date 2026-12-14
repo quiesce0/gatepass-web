@@ -13,9 +13,10 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { APP_LOGO, APP_NAME } from "@/constants/app";
-import { SIDEBAR_NAV_GROUPS, type NavItem, type NavGroup } from "@/constants/navigation";
+import { SIDEBAR_NAV_GROUPS } from "@/constants/navigation";
+import type { NavItem, NavGroup } from "@/types/constants/navigation";
 import { canAccess, matchesNavItem } from "@/lib/utils/access";
-import { SidebarProfileMenu } from "./sidebar-profile-menu";
+import { UserMenu } from "./user-menu";
 
 const routeApi = getRouteApi("/_authenticated");
 
@@ -78,7 +79,7 @@ export const AppSidebar = () => {
       </SidebarContent>
 
       <SidebarFooter>
-        <SidebarProfileMenu />
+        <UserMenu />
       </SidebarFooter>
     </Sidebar>
   );

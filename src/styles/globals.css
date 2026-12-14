@@ -146,8 +146,8 @@
   --accent-foreground: oklch(0.985 0 0);
   --success: oklch(0.76 0.17 149.6);
   --success-foreground: oklch(0.14 0.03 149.6);
-  --destructive: oklch(0.55 0.21 24);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive: oklch(0.70 0.19 24);
+  --destructive-foreground: oklch(0.14 0.03 24);
 
   --border: oklch(0.30 0 0);
   --input: oklch(0.34 0 0);
@@ -182,4 +182,23 @@
     letter-spacing: var(--tracking-normal);
     @apply bg-background text-foreground antialiased;
   }
+}
+
+@keyframes loading-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+::view-transition-group(root) {
+  animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
 }

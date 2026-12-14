@@ -1,18 +1,4 @@
-import type { PaginationParams } from "@/types/api/common";
-
 export type RoleCode = "admin" | "hr" | "security" | "employee";
-
-export interface User {
-  id: string;
-  full_name: string;
-  national_id: string;
-  email: string | null;
-  roles: { code: RoleCode; name: string }[];
-  is_approver?: boolean;
-  department: Department;
-  is_active: boolean;
-  last_login_at: string;
-}
 
 export interface Role {
   code: RoleCode;
@@ -20,30 +6,70 @@ export interface Role {
 }
 
 export interface Department {
+  id: string;
   name: string;
 }
 
-export interface UserSummary {
-  total: number;
-  active: number;
-  inactive: number;
+export interface User {
+  id: string;
+  employee_id: string;
+  national_id: string;
+  full_name: string;
+  email: string | null;
+  roles: Role[];
+  department: Department | null;
+  is_approver?: boolean;
+  is_active: boolean;
+  must_change_password: boolean;
+  last_login_at: string | null;
+}
+
+export interface EmployeeOption {
+  id: string;
+  national_id: string;
+  full_name: string;
 }
 
 export interface UserOptions {
-  roles: {
-    id: string;
-    code: RoleCode;
-    name: string;
-  }[];
-  departments: {
-    id: string;
-    name: string;
-  }[];
+  roles: Role[];
+  departments: Department[];
+  employees: EmployeeOption[];
 }
 
-export interface UserParams extends PaginationParams {
+export interface UserListParams {
+  page?: number;
+  per_page?: number;
   q?: string;
+  department_id?: string;
   role?: RoleCode;
-  departmentId?: string;
-  status?: "all" | "active" | "inactive";
+  status?: "active" | "inactive";
+}
+
+export interface UserList {
+  data: User[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+  };
+}
+
+export interface CreateUserInput {
+  employee_id: string;
+  email: string | null;
+  roles: RoleCode[];
+}
+
+export interface UpdateUserInput {
+  email?: string | null;
+  roles?: RoleCode[];
+  is_active?: boolean;
+}
+
+export interface CreatedUser {
+  data: User;
+  temporary_password: string;
 }
