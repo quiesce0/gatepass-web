@@ -10,7 +10,7 @@ export const loginSchema = v.object({
   password: v.pipe(
     v.string(),
     v.nonEmpty("Password wajib diisi"),
-    v.minLength(6, "Password minimal 6 karakter"),
+    v.minLength(8, "Password minimal 8 karakter"),
   ),
   remember_me: v.boolean(),
 });

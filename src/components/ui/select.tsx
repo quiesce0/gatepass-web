@@ -105,7 +105,7 @@ function SelectContent({
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-50"
+        className="isolate z-110"
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
@@ -120,7 +120,7 @@ function SelectContent({
             />
           )}
           className={cn(
-            "relative isolate z-50",
+            "relative isolate z-110",
             "max-h-(--available-height)",
             "w-(--anchor-width) min-w-36",
             "origin-(--transform-origin)",
@@ -265,3 +265,4 @@ export {
   SelectTrigger,
   SelectValue,
 };
+

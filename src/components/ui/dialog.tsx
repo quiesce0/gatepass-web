@@ -1,4 +1,11 @@
-import { createContext, useContext, useMemo, useRef, useState, type ComponentProps } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import * as m from "motion/react-m";
 import { backdrop, dialog } from "@/lib/motion";
@@ -30,7 +37,12 @@ function useDialogContext() {
   return context;
 }
 
-function Dialog({ open: openProp, defaultOpen = false, onOpenChange, ...props }: RootProps) {
+function Dialog({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...props
+}: RootProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const actionsRef = useRef<Actions | null>(null);
 
@@ -81,7 +93,13 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      render={<m.div variants={backdrop} initial="hidden" animate={open ? "visible" : "exit"} />}
+      render={
+        <m.div
+          variants={backdrop}
+          initial="hidden"
+          animate={open ? "visible" : "exit"}
+        />
+      }
       className={cn(
         "fixed inset-0 z-100 bg-black/40",
         "supports-backdrop-filter:backdrop-blur-xs transform-gpu",
@@ -105,6 +123,7 @@ function DialogContent({
   return (
     <DialogPortal>
       <DialogOverlay />
+
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         render={
@@ -134,6 +153,7 @@ function DialogContent({
         {...props}
       >
         {children}
+
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
@@ -182,8 +202,11 @@ function DialogFooter({
       {...props}
     >
       {children}
+
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>Close</DialogPrimitive.Close>
+        <DialogPrimitive.Close render={<Button variant="outline" />}>
+          Close
+        </DialogPrimitive.Close>
       )}
     </div>
   );
@@ -224,3 +247,4 @@ export {
   DialogTitle,
   DialogTrigger,
 };
+

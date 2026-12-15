@@ -17,7 +17,7 @@ import { Route as AuthenticatedAnalyticsReportsRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedMasterDepartmentsRouteImport } from './routes/_authenticated/master/departments'
 import { Route as AuthenticatedMasterEmployeesRouteImport } from './routes/_authenticated/master/employees'
-import { Route as AuthenticatedMasterItemCategoriesRouteImport } from './routes/_authenticated/master/item-categories'
+import { Route as AuthenticatedMasterGoodsCategoriesRouteImport } from './routes/_authenticated/master/goods-categories'
 import { Route as AuthenticatedMasterUsersRouteImport } from './routes/_authenticated/master/users'
 import { Route as AuthenticatedPermitsIndexRouteImport } from './routes/_authenticated/permits/index'
 import { Route as AuthenticatedPermitsApprovalsRouteImport } from './routes/_authenticated/permits/approvals'
@@ -71,10 +71,10 @@ const AuthenticatedMasterEmployeesRoute =
     path: '/master/employees',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedMasterItemCategoriesRoute =
-  AuthenticatedMasterItemCategoriesRouteImport.update({
-    id: '/master/item-categories',
-    path: '/master/item-categories',
+const AuthenticatedMasterGoodsCategoriesRoute =
+  AuthenticatedMasterGoodsCategoriesRouteImport.update({
+    id: '/master/goods-categories',
+    path: '/master/goods-categories',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterUsersRoute =
@@ -138,7 +138,7 @@ export interface FileRoutesByFullPath {
   '/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
   '/master/departments': typeof AuthenticatedMasterDepartmentsRoute
   '/master/employees': typeof AuthenticatedMasterEmployeesRoute
-  '/master/item-categories': typeof AuthenticatedMasterItemCategoriesRoute
+  '/master/goods-categories': typeof AuthenticatedMasterGoodsCategoriesRoute
   '/master/users': typeof AuthenticatedMasterUsersRoute
   '/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
   '/permits/history': typeof AuthenticatedPermitsHistoryRoute
@@ -157,7 +157,7 @@ export interface FileRoutesByTo {
   '/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
   '/master/departments': typeof AuthenticatedMasterDepartmentsRoute
   '/master/employees': typeof AuthenticatedMasterEmployeesRoute
-  '/master/item-categories': typeof AuthenticatedMasterItemCategoriesRoute
+  '/master/goods-categories': typeof AuthenticatedMasterGoodsCategoriesRoute
   '/master/users': typeof AuthenticatedMasterUsersRoute
   '/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
   '/permits/history': typeof AuthenticatedPermitsHistoryRoute
@@ -178,7 +178,7 @@ export interface FileRoutesById {
   '/_authenticated/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
   '/_authenticated/master/departments': typeof AuthenticatedMasterDepartmentsRoute
   '/_authenticated/master/employees': typeof AuthenticatedMasterEmployeesRoute
-  '/_authenticated/master/item-categories': typeof AuthenticatedMasterItemCategoriesRoute
+  '/_authenticated/master/goods-categories': typeof AuthenticatedMasterGoodsCategoriesRoute
   '/_authenticated/master/users': typeof AuthenticatedMasterUsersRoute
   '/_authenticated/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
   '/_authenticated/permits/history': typeof AuthenticatedPermitsHistoryRoute
@@ -199,7 +199,7 @@ export interface FileRouteTypes {
     | '/analytics/reports'
     | '/master/departments'
     | '/master/employees'
-    | '/master/item-categories'
+    | '/master/goods-categories'
     | '/master/users'
     | '/permits/approvals'
     | '/permits/history'
@@ -218,7 +218,7 @@ export interface FileRouteTypes {
     | '/analytics/reports'
     | '/master/departments'
     | '/master/employees'
-    | '/master/item-categories'
+    | '/master/goods-categories'
     | '/master/users'
     | '/permits/approvals'
     | '/permits/history'
@@ -238,7 +238,7 @@ export interface FileRouteTypes {
     | '/_authenticated/analytics/reports'
     | '/_authenticated/master/departments'
     | '/_authenticated/master/employees'
-    | '/_authenticated/master/item-categories'
+    | '/_authenticated/master/goods-categories'
     | '/_authenticated/master/users'
     | '/_authenticated/permits/approvals'
     | '/_authenticated/permits/history'
@@ -316,11 +316,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMasterEmployeesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/master/item-categories': {
-      id: '/_authenticated/master/item-categories'
-      path: '/master/item-categories'
-      fullPath: '/master/item-categories'
-      preLoaderRoute: typeof AuthenticatedMasterItemCategoriesRouteImport
+    '/_authenticated/master/goods-categories': {
+      id: '/_authenticated/master/goods-categories'
+      path: '/master/goods-categories'
+      fullPath: '/master/goods-categories'
+      preLoaderRoute: typeof AuthenticatedMasterGoodsCategoriesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/users': {
@@ -393,7 +393,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAnalyticsReportsRoute: typeof AuthenticatedAnalyticsReportsRoute
   AuthenticatedMasterDepartmentsRoute: typeof AuthenticatedMasterDepartmentsRoute
   AuthenticatedMasterEmployeesRoute: typeof AuthenticatedMasterEmployeesRoute
-  AuthenticatedMasterItemCategoriesRoute: typeof AuthenticatedMasterItemCategoriesRoute
+  AuthenticatedMasterGoodsCategoriesRoute: typeof AuthenticatedMasterGoodsCategoriesRoute
   AuthenticatedMasterUsersRoute: typeof AuthenticatedMasterUsersRoute
   AuthenticatedPermitsApprovalsRoute: typeof AuthenticatedPermitsApprovalsRoute
   AuthenticatedPermitsHistoryRoute: typeof AuthenticatedPermitsHistoryRoute
@@ -410,8 +410,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAnalyticsReportsRoute: AuthenticatedAnalyticsReportsRoute,
   AuthenticatedMasterDepartmentsRoute: AuthenticatedMasterDepartmentsRoute,
   AuthenticatedMasterEmployeesRoute: AuthenticatedMasterEmployeesRoute,
-  AuthenticatedMasterItemCategoriesRoute:
-    AuthenticatedMasterItemCategoriesRoute,
+  AuthenticatedMasterGoodsCategoriesRoute:
+    AuthenticatedMasterGoodsCategoriesRoute,
   AuthenticatedMasterUsersRoute: AuthenticatedMasterUsersRoute,
   AuthenticatedPermitsApprovalsRoute: AuthenticatedPermitsApprovalsRoute,
   AuthenticatedPermitsHistoryRoute: AuthenticatedPermitsHistoryRoute,

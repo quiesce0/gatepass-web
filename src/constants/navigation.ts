@@ -99,7 +99,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
       },
       {
         label: "Kategori Barang",
-        to: "/master/item-categories",
+        to: "/master/goods-categories",
         icon: Tag01Icon,
         roles: ["admin"],
       },
