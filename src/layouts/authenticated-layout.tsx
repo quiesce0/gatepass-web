@@ -18,7 +18,7 @@ export const AuthenticatedLayout = () => {
       <AppSidebar />
 
       <SidebarInset className="min-w-0 bg-transparent">
-        <header className="sticky top-0 z-10 shrink-0 border-b border-sidebar-border bg-sidebar/60 backdrop-blur-xs transform-gpu">
+        <header className="sticky top-0 z-10 shrink-0 border-b border-sidebar-border bg-sidebar/60 backdrop-blur-md transform-gpu">
           <div className="container mx-auto flex h-12 w-full items-center gap-3 px-4 lg:px-6">
             <SidebarTrigger aria-label="Toggle sidebar" className="-ms-1.5 shrink-0" />
 

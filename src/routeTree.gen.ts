@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as ErrorRouteImport } from './routes/error'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
-import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
 import { Route as AuthenticatedAnalyticsReportsRouteImport } from './routes/_authenticated/analytics/reports'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedMasterDepartmentsRouteImport } from './routes/_authenticated/master/departments'
@@ -46,11 +45,6 @@ const ErrorRoute = ErrorRouteImport.update({
 const AuthIndexRoute = AuthIndexRouteImport.update({
   id: '/auth/',
   path: '/auth/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
-  id: '/auth/forgot-password',
-  path: '/auth/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAnalyticsReportsRoute =
@@ -140,7 +134,6 @@ const AuthenticatedSystemSettingsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/error': typeof ErrorRoute
-  '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/': typeof AuthIndexRoute
   '/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
   '/master/departments': typeof AuthenticatedMasterDepartmentsRoute
@@ -160,7 +153,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/error': typeof ErrorRoute
-  '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth': typeof AuthIndexRoute
   '/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
   '/master/departments': typeof AuthenticatedMasterDepartmentsRoute
@@ -182,7 +174,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/error': typeof ErrorRoute
-  '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/': typeof AuthIndexRoute
   '/_authenticated/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
   '/_authenticated/master/departments': typeof AuthenticatedMasterDepartmentsRoute
@@ -204,7 +195,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/error'
-    | '/auth/forgot-password'
     | '/auth/'
     | '/analytics/reports'
     | '/master/departments'
@@ -224,7 +214,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/error'
-    | '/auth/forgot-password'
     | '/auth'
     | '/analytics/reports'
     | '/master/departments'
@@ -245,7 +234,6 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/error'
-    | '/auth/forgot-password'
     | '/auth/'
     | '/_authenticated/analytics/reports'
     | '/_authenticated/master/departments'
@@ -267,7 +255,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ErrorRoute: typeof ErrorRoute
-  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthIndexRoute: typeof AuthIndexRoute
 }
 
@@ -299,13 +286,6 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth/'
       preLoaderRoute: typeof AuthIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/forgot-password': {
-      id: '/auth/forgot-password'
-      path: '/auth/forgot-password'
-      fullPath: '/auth/forgot-password'
-      preLoaderRoute: typeof AuthForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/analytics/reports': {
@@ -451,7 +431,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ErrorRoute: ErrorRoute,
-  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthIndexRoute: AuthIndexRoute,
 }
 export const routeTree = rootRouteImport

@@ -128,7 +128,7 @@ function SelectContent({
             "rounded-lg border border-border/60",
             "bg-popover/90 text-popover-foreground",
             "shadow-xs ring-1 ring-foreground/5",
-            "backdrop-blur-xs transform-gpu",
+            "backdrop-blur-sm transform-gpu",
             className,
           )}
           {...props}
@@ -220,7 +220,7 @@ function SelectScrollUpButton({
         "sticky top-0 z-10 flex w-full",
         "items-center justify-center",
         "cursor-default bg-popover/90 py-1",
-        "text-muted-foreground backdrop-blur-xs transform-gpu",
+        "text-muted-foreground backdrop-blur-sm transform-gpu",
         "[&_svg:not([class*='size-'])]:size-4",
         className,
       )}
@@ -242,7 +242,7 @@ function SelectScrollDownButton({
         "sticky bottom-0 z-10 flex w-full",
         "items-center justify-center",
         "cursor-default bg-popover/90 py-1",
-        "text-muted-foreground backdrop-blur-xs transform-gpu",
+        "text-muted-foreground backdrop-blur-sm transform-gpu",
         "[&_svg:not([class*='size-'])]:size-4",
         className,
       )}

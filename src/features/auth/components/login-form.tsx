@@ -7,7 +7,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useForm } from "@tanstack/react-form";
-import { useRouter, useSearch, Link } from "@tanstack/react-router";
+import { useRouter, useSearch } from "@tanstack/react-router";
 import { cn } from "cn";
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -72,6 +72,7 @@ export const LoginForm = () => {
           return (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={field.name}>NIK</Label>
+
               <div className="relative">
                 <HugeiconsIcon
                   icon={HashtagIcon}
@@ -82,6 +83,7 @@ export const LoginForm = () => {
                     isInvalid ? "text-destructive" : "text-muted-foreground",
                   )}
                 />
+
                 <Input
                   id={field.name}
                   name={field.name}
@@ -105,6 +107,7 @@ export const LoginForm = () => {
                   )}
                 />
               </div>
+
               {isInvalid && (
                 <p className="text-xs text-destructive">{field.state.meta.errors[0]?.message}</p>
               )}
@@ -119,10 +122,10 @@ export const LoginForm = () => {
           const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
           return (
-            <div className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor={field.name}>Password</Label>
 
-              <div className="relative col-span-2 row-start-2">
+              <div className="relative">
                 <HugeiconsIcon
                   icon={LockKeyIcon}
                   size={16}
@@ -132,6 +135,7 @@ export const LoginForm = () => {
                     isInvalid ? "text-destructive" : "text-muted-foreground",
                   )}
                 />
+
                 <Input
                   id={field.name}
                   name={field.name}
@@ -148,6 +152,7 @@ export const LoginForm = () => {
                       "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
                   )}
                 />
+
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
@@ -168,17 +173,8 @@ export const LoginForm = () => {
                 </button>
               </div>
 
-              <Link
-                to="/auth/forgot-password"
-                className="col-start-2 row-start-1 text-xs text-muted-foreground transition-colors hover:text-primary focus-visible:text-primary"
-              >
-                Lupa password?
-              </Link>
-
               {isInvalid && (
-                <p className="col-span-2 text-xs text-destructive">
-                  {field.state.meta.errors[0]?.message}
-                </p>
+                <p className="text-xs text-destructive">{field.state.meta.errors[0]?.message}</p>
               )}
             </div>
           );
@@ -195,9 +191,10 @@ export const LoginForm = () => {
               onBlur={field.handleBlur}
               onCheckedChange={(checked) => field.handleChange(checked === true)}
             />
+
             <Label
               htmlFor={field.name}
-              className="cursor-pointer font-normal text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="cursor-pointer text-xs font-normal text-muted-foreground transition-colors hover:text-foreground"
             >
               Ingat saya
             </Label>
@@ -215,6 +212,7 @@ export const LoginForm = () => {
             {isSubmitting && (
               <HugeiconsIcon icon={LoaderCircleIcon} strokeWidth={2} className="animate-spin" />
             )}
+
             {isSubmitting ? "Sedang masuk..." : "Masuk"}
           </Button>
         )}

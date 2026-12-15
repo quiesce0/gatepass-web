@@ -22,7 +22,7 @@ export const DataTable = <T,>({
 }: DataTableProps<T>) => {
   return (
     <Table
-      className={cn("w-full min-w-200 table-fixed", className)}
+      className={cn("w-full min-w-max table-auto", className)}
       isLoading={isLoading}
       aria-busy={isLoading}
       toolbar={toolbar}

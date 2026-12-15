@@ -14,13 +14,26 @@ const emailSchema = v.pipe(
 
 const roleSchema = v.picklist(Object.keys(ROLE_LABELS) as RoleCode[], "Role tidak valid");
 
+const employeeIdSchema = v.pipe(
+  v.string(),
+  v.nonEmpty("Karyawan wajib dipilih"),
+  v.uuid("Format ID karyawan tidak valid"),
+);
+
 export const createUserSchema = v.object({
-  employee_id: v.pipe(v.string(), v.nonEmpty("Karyawan wajib dipilih"), v.uuid()),
+  employee_id: employeeIdSchema,
   email: emailSchema,
   roles: v.array(roleSchema),
 });
 
 export const updateUserSchema = v.object({
+  email: emailSchema,
+  roles: v.array(roleSchema),
+  is_active: v.boolean(),
+});
+
+export const userFormSchema = v.object({
+  employee_id: v.string(),
   email: emailSchema,
   roles: v.array(roleSchema),
   is_active: v.boolean(),
@@ -36,3 +49,4 @@ export const userSearchSchema = v.object({
 
 export type CreateUserFormInput = v.InferInput<typeof createUserSchema>;
 export type UpdateUserFormInput = v.InferInput<typeof updateUserSchema>;
+export type UserFormInput = v.InferInput<typeof userFormSchema>;
