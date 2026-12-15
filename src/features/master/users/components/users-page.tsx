@@ -1,6 +1,11 @@
-import { Edit02Icon, LockPasswordIcon, RefreshIcon } from "@hugeicons/core-free-icons";
+import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  Edit02Icon,
+  FilterRemoveIcon,
+  LockPasswordIcon,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useSuspenseQueries } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
@@ -10,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
+import { cn } from "cn";
 import { ROLE_LABELS, USER_PAGE_SIZE, USER_STATUS_OPTIONS } from "../constants";
 import { userListQuery, userOptionsQuery } from "../queries";
 import type { RoleCode, User, UserListParams } from "../types";
@@ -25,39 +31,50 @@ export const UsersPage = () => {
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
 
-  const [editing, setEditing] = useState<User | null | undefined>(undefined);
+  const [editing, setEditing] = useState<User | null>(null);
+  const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
+
   const [resetting, setResetting] = useState<User | null>(null);
+  const [isResetPasswordDialogOpen, setIsResetPasswordDialogOpen] = useState(false);
+
   const [searchKey, setSearchKey] = useState(0);
 
-  const [{ data: users, isFetching, refetch }, { data: options }] =
-    useSuspenseQueries({
-      queries: [
-        userListQuery({
-          ...search,
-          per_page: USER_PAGE_SIZE,
-        }),
-        userOptionsQuery(),
-      ],
-    });
+  const {
+    data: users,
+    isFetching,
+    refetch,
+  } = useQuery({
+    ...userListQuery({
+      ...search,
+      per_page: USER_PAGE_SIZE,
+    }),
+    placeholderData: keepPreviousData,
+  });
 
-  const hasFilter = Boolean(
-    search.q || search.department_id || search.role || search.status,
-  );
+  const { data: options } = useSuspenseQuery(userOptionsQuery());
+
+  const hasFilter = Boolean(search.q || search.department_id || search.role || search.status);
 
   const setFilter = (filter: UserListParams) =>
     navigate({
-      search: (prev) => ({ ...prev, page: undefined, ...filter }),
+      search: (prev) => ({
+        ...prev,
+        page: undefined,
+        ...filter,
+      }),
       replace: true,
     });
 
-  const { debounced: onSearch, cancel: cancelSearch } =
-    useDebouncedCallback((value: string) => {
-      setFilter({ q: value.trim() || undefined });
-    }, 400);
+  const { debounced: onSearch, cancel: cancelSearch } = useDebouncedCallback((value: string) => {
+    setFilter({
+      q: value.trim() || undefined,
+    });
+  }, 400);
 
   const resetFilters = () => {
     cancelSearch();
     setSearchKey((key) => key + 1);
+
     setFilter({
       q: undefined,
       department_id: undefined,
@@ -66,11 +83,25 @@ export const UsersPage = () => {
     });
   };
 
-  const fromValue = <T extends string>(value: string) =>
-    value === ALL ? undefined : (value as T);
+  const fromValue = <T extends string>(value: string) => (value === ALL ? undefined : (value as T));
+
+  const openCreateDialog = () => {
+    setEditing(null);
+    setIsUserDialogOpen(true);
+  };
+
+  const openEditDialog = (user: User) => {
+    setEditing(user);
+    setIsUserDialogOpen(true);
+  };
+
+  const openResetPasswordDialog = (user: User) => {
+    setResetting(user);
+    setIsResetPasswordDialogOpen(true);
+  };
 
   const toolbar = (
-    <div className="flex flex-col gap-2 p-3 lg:flex-row lg:items-center">
+    <div className="flex flex-col gap-3 p-3 xl:flex-row xl:items-center">
       <Input
         key={searchKey}
         type="search"
@@ -78,13 +109,13 @@ export const UsersPage = () => {
         onChange={(e) => onSearch(e.target.value)}
         placeholder="Cari NIK atau nama"
         aria-label="Cari pengguna"
-        className="lg:max-w-xs"
+        className="w-full xl:max-w-xs"
       />
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:ml-auto lg:flex">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:ml-auto xl:flex">
         <OptionSelect
           label="Filter departemen"
-          className="w-full lg:w-44"
+          className="w-full xl:w-44"
           value={search.department_id ?? ALL}
           options={[
             { value: ALL, label: "Semua departemen" },
@@ -94,13 +125,15 @@ export const UsersPage = () => {
             })),
           ]}
           onChange={(value) =>
-            setFilter({ department_id: fromValue(value) })
+            setFilter({
+              department_id: fromValue(value),
+            })
           }
         />
 
         <OptionSelect
           label="Filter role"
-          className="w-full lg:w-40"
+          className="w-full xl:w-40"
           value={search.role ?? ALL}
           options={[
             { value: ALL, label: "Semua role" },
@@ -110,18 +143,17 @@ export const UsersPage = () => {
             })),
           ]}
           onChange={(value) =>
-            setFilter({ role: fromValue<RoleCode>(value) })
+            setFilter({
+              role: fromValue<RoleCode>(value),
+            })
           }
         />
 
         <OptionSelect
           label="Filter status"
-          className="w-full lg:w-36"
+          className="w-full xl:w-36"
           value={search.status ?? ALL}
-          options={[
-            { value: ALL, label: "Semua status" },
-            ...USER_STATUS_OPTIONS,
-          ]}
+          options={[{ value: ALL, label: "Semua status" }, ...USER_STATUS_OPTIONS]}
           onChange={(value) =>
             setFilter({
               status: fromValue<"active" | "inactive">(value),
@@ -130,82 +162,104 @@ export const UsersPage = () => {
         />
       </div>
 
-      {hasFilter && (
-        <Button variant="ghost" onClick={resetFilters}>
-          Reset filter
-        </Button>
-      )}
+      <div className="flex items-center justify-end gap-2 xl:ml-0">
+        {hasFilter && (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={resetFilters}
+                  aria-label="Reset filter"
+                >
+                  <HugeiconsIcon icon={FilterRemoveIcon} strokeWidth={2} />
+                </Button>
+              }
+            />
+            <TooltipContent side="top">Reset filter</TooltipContent>
+          </Tooltip>
+        )}
 
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => refetch()}
-              disabled={isFetching}
-              aria-label="Refresh daftar pengguna"
-            >
-              <HugeiconsIcon
-                icon={RefreshIcon}
-                strokeWidth={2}
-                className={isFetching ? "animate-spin" : ""}
-              />
-            </Button>
-          }
-        />
-        <TooltipContent side="top">Refresh data</TooltipContent>
-      </Tooltip>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => refetch()}
+                disabled={isFetching}
+                aria-label="Refresh daftar pengguna"
+              >
+                <HugeiconsIcon
+                  icon={RefreshIcon}
+                  strokeWidth={2}
+                  className={isFetching ? "animate-spin" : ""}
+                />
+              </Button>
+            }
+          />
+          <TooltipContent side="top">Refresh data</TooltipContent>
+        </Tooltip>
+      </div>
     </div>
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight">Pengguna</h1>
           <p className="text-sm text-muted-foreground">
             Kelola akun login karyawan. Klik baris untuk mengubah.
           </p>
         </div>
 
-        <Button onClick={() => setEditing(null)}>Tambah akun</Button>
+        <Button className="w-full sm:w-auto" onClick={openCreateDialog}>
+          Tambah akun
+        </Button>
       </div>
 
       <DataTable<User>
-        data={users.data}
+        className="min-w-245 table-fixed"
+        data={users?.data ?? []}
         isLoading={isFetching}
         getRowKey={(user) => user.id}
         toolbar={toolbar}
-        onRowClick={setEditing}
+        onRowClick={openEditDialog}
         footer={
-          <Pagination
-            meta={users.meta}
-            onPageChange={(page) =>
-              navigate({
-                search: (prev) => ({ ...prev, page }),
-              })
-            }
-          />
+          users && (
+            <Pagination
+              meta={users.meta}
+              onPageChange={(page) =>
+                navigate({
+                  search: (prev) => ({
+                    ...prev,
+                    page,
+                  }),
+                })
+              }
+            />
+          )
         }
         columns={[
           {
             id: "name",
             header: "Karyawan",
+            colClassName: "w-[220px] sm:w-[250px]",
             cell: (user) => (
               <div className="min-w-0">
-                <p className="truncate font-medium">{user.full_name}</p>
-                <p className="text-xs tabular-nums text-muted-foreground">
-                  {user.national_id}
-                </p>
+                <p className="truncate text-xsm font-medium">{user.full_name}</p>
+                <p className="text-tiny tabular-nums text-muted-foreground">{user.national_id}</p>
               </div>
             ),
           },
           {
             id: "email",
             header: "Email",
+            colClassName: "w-[200px]",
             cell: (user) => (
-              <span className="text-sm text-muted-foreground">
+              <span className="block truncate text-xsm text-muted-foreground">
                 {user.email || "-"}
               </span>
             ),
@@ -213,20 +267,56 @@ export const UsersPage = () => {
           {
             id: "department",
             header: "Departemen",
-            cell: (user) => user.department?.name ?? "-",
+            colClassName: "w-[180px]",
+            cell: (user) => (
+              <span className="block truncate text-xsm">{user.department?.name || "-"}</span>
+            ),
           },
           {
             id: "roles",
             header: "Role",
-            cell: (user) => (
-              <div className="flex flex-wrap gap-1">
-                {user.roles.map((role) => (
-                  <Badge key={role.code} variant="secondary">
-                    {ROLE_LABELS[role.code]}
-                  </Badge>
-                ))}
-              </div>
-            ),
+            colClassName: "w-[160px]",
+            className: "whitespace-normal",
+            cell: (user) => {
+              const visibleRoles = user.roles.slice(0, 2);
+              const remainingRoles = user.roles.slice(2);
+
+              return (
+                <div className="flex flex-col items-start gap-0 text-xs leading-3.5">
+                  {visibleRoles.map((role, index) => (
+                    <div
+                      key={role.code}
+                      className={cn(
+                        "flex min-w-0 max-w-full items-center gap-1.5",
+                        index === 0 && "font-medium",
+                        index > 0 && "text-muted-foreground",
+                      )}
+                    >
+                      <span className="truncate">{ROLE_LABELS[role.code]}</span>
+
+                      {index === 0 && remainingRoles.length > 0 && (
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <span className="shrink-0 cursor-default text-xxs font-medium text-muted-foreground">
+                                +{remainingRoles.length}
+                              </span>
+                            }
+                          />
+                          <TooltipContent side="top">
+                            <div className="flex flex-col gap-1">
+                              {remainingRoles.map((role) => (
+                                <span key={role.code}>{ROLE_LABELS[role.code]}</span>
+                              ))}
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              );
+            },
           },
           {
             id: "status",
@@ -243,18 +333,15 @@ export const UsersPage = () => {
             header: <span className="sr-only">Aksi</span>,
             colClassName: "w-20",
             cell: (user) => (
-              <div
-                className="flex justify-end gap-1"
-                onClick={(e) => e.stopPropagation()}
-              >
+              <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
                 <Tooltip>
                   <TooltipTrigger
                     render={
                       <Button
                         variant="ghost"
-                        size="icon"
+                        size="icon-sm"
                         aria-label={`Ubah ${user.full_name}`}
-                        onClick={() => setEditing(user)}
+                        onClick={() => openEditDialog(user)}
                       >
                         <HugeiconsIcon icon={Edit02Icon} strokeWidth={2} />
                       </Button>
@@ -268,20 +355,15 @@ export const UsersPage = () => {
                     render={
                       <Button
                         variant="ghost"
-                        size="icon"
+                        size="icon-sm"
                         aria-label={`Reset password ${user.full_name}`}
-                        onClick={() => setResetting(user)}
+                        onClick={() => openResetPasswordDialog(user)}
                       >
-                        <HugeiconsIcon
-                          icon={LockPasswordIcon}
-                          strokeWidth={2}
-                        />
+                        <HugeiconsIcon icon={LockPasswordIcon} strokeWidth={2} />
                       </Button>
                     }
                   />
-                  <TooltipContent side="top">
-                    Reset password
-                  </TooltipContent>
+                  <TooltipContent side="top">Reset password</TooltipContent>
                 </Tooltip>
               </div>
             ),
@@ -289,19 +371,18 @@ export const UsersPage = () => {
         ]}
       />
 
-      {editing !== undefined && (
-        <UserFormDialog
-          user={editing}
-          onClose={() => setEditing(undefined)}
-        />
-      )}
+      <UserFormDialog
+        key={editing?.id ?? "create"}
+        open={isUserDialogOpen}
+        onOpenChange={setIsUserDialogOpen}
+        user={editing}
+      />
 
-      {resetting && (
-        <ResetPasswordDialog
-          user={resetting}
-          onClose={() => setResetting(null)}
-        />
-      )}
+      <ResetPasswordDialog
+        open={isResetPasswordDialogOpen}
+        onOpenChange={setIsResetPasswordDialogOpen}
+        user={resetting}
+      />
     </div>
   );
 };
