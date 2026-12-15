@@ -61,7 +61,7 @@ const ThemedBackground = () => {
           flow={0.8}
           silk={0.4}
           grainAmount={0}
-          speed={3}
+          speed={1}
           grainSize={0.5}
           grainAnimated={false}
           interactive={false}

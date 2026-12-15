@@ -12,10 +12,9 @@ function Table({ className, isLoading = false, toolbar, footer, ...props }: Tabl
     <div
       data-slot="table-container"
       className={cn(
-        "relative w-full overflow-hidden rounded-lg",
+        "relative w-full min-w-0 overflow-hidden rounded-lg",
         "border border-border/60",
-        "bg-card/75 backdrop-blur-xs transform-gpu",
-        "shadow-xs",
+        "bg-card/75 shadow-xs",
       )}
     >
       <div
@@ -36,12 +35,18 @@ function Table({ className, isLoading = false, toolbar, footer, ...props }: Tabl
       </div>
 
       {toolbar && (
-        <div data-slot="table-toolbar" className="border-b border-border/60 bg-background/10">
+        <div
+          data-slot="table-toolbar"
+          className="min-w-0 border-b border-border/60 bg-background/10"
+        >
           {toolbar}
         </div>
       )}
 
-      <div className="w-full overflow-x-auto">
+      <div
+        data-slot="table-scroll"
+        className={cn("w-full min-w-0 overflow-x-auto overscroll-x-contain", "scrollbar-thin")}
+      >
         <table
           data-slot="table"
           className={cn(
@@ -54,7 +59,10 @@ function Table({ className, isLoading = false, toolbar, footer, ...props }: Tabl
       </div>
 
       {footer && (
-        <div data-slot="table-footer-bar" className="border-t border-border/60 bg-background/10">
+        <div
+          data-slot="table-footer-bar"
+          className="min-w-0 border-t border-border/60 bg-background/10"
+        >
           {footer}
         </div>
       )}
