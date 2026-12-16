@@ -68,10 +68,7 @@ export const GoodsCategoryFormDialog = ({
             input: {
               name: parsed.name,
               description: parsed.description,
-              // Warna sama dengan bawaan = tanpa warna kustom (null).
-              custom_color: isSameColor(parsed.color, category.default_color)
-                ? null
-                : parsed.color,
+              custom_color: isSameColor(parsed.color, category.default_color) ? null : parsed.color,
               requires_vehicle: parsed.requires_vehicle,
               is_active: parsed.is_active,
             },
@@ -94,7 +91,7 @@ export const GoodsCategoryFormDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="min-w-lg">
         <DialogHeader>
           <DialogTitle>{category ? `Ubah ${category.name}` : "Tambah kategori"}</DialogTitle>
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type CSSProperties, type HTMLAttributes } from "react";
+import { isLowEndDevice } from "@/lib/utils/device";
 
 export type GrainientType = "linear" | "radial";
 
@@ -99,6 +100,7 @@ uniform float uSoftness;
 uniform float uFlow;
 uniform float uScale;
 uniform float uSilk;
+uniform float uQuality;
 uniform vec4 uStir[24];
 uniform float uStirWeight[24];
 uniform vec4 uTwirl[4];
@@ -132,6 +134,7 @@ vec2 drift(vec2 p, float t) {
     noise(p * 0.85 + vec2(t * 0.11, t * 0.07)),
     noise(p * 0.85 + vec2(4.1, 1.7) - vec2(t * 0.08, t * 0.12))
   );
+  if (uQuality < 0.5) return (w1 - 0.5) * 1.4;
   vec2 w2 = vec2(
     noise(p * 1.55 + w1 * 1.8 + vec2(1.3, 7.1) + t * 0.05),
     noise(p * 1.55 + w1 * 1.8 + vec2(6.4, 2.2) - t * 0.06)
@@ -283,12 +286,9 @@ const toLab = ([r, g, b]: number[]): number[] => {
 const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
   const shader = gl.createShader(type);
   if (!shader) return null;
-
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-
   if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-
   gl.deleteShader(shader);
   return null;
 };
@@ -296,26 +296,22 @@ const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
 const link = (gl: WebGL2RenderingContext, fragmentSource: string): Program | null => {
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
-
   if (!vertex || !fragment) {
     if (vertex) gl.deleteShader(vertex);
     if (fragment) gl.deleteShader(fragment);
     return null;
   }
-
   const program = gl.createProgram();
   if (!program) {
     gl.deleteShader(vertex);
     gl.deleteShader(fragment);
     return null;
   }
-
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
   gl.linkProgram(program);
   gl.deleteShader(vertex);
   gl.deleteShader(fragment);
-
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     gl.deleteProgram(program);
     return null;
@@ -360,12 +356,13 @@ export const Grainient = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
+  const isLowEnd = useMemo(() => isLowEndDevice(), []);
+
   const settings = useMemo<Settings>(() => {
     const palette = (Array.isArray(colors) && colors.length ? colors : DEFAULT_COLORS).slice(
       0,
       MAX_COLORS,
     );
-
     return {
       colors: palette.length > 1 ? palette : [palette[0], palette[0]],
       type: TYPES[type] ?? 0,
@@ -412,27 +409,55 @@ export const Grainient = ({
     lightMode,
     dpr,
   ]);
+
   const settingsRef = useRef(settings);
 
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext("webgl2", {
+    if (!container || !canvas) return undefined;
+
+    const gl = canvas.getContext("webgl2", {
       alpha: false,
       antialias: false,
       depth: false,
       stencil: false,
+      powerPreference: "low-power",
+      failIfMajorPerformanceCaveat: false,
     });
-    if (!container || !canvas || !gl) return undefined;
+    if (!gl) return undefined;
+
+    let lost = false;
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      lost = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    const onContextRestored = () => {
+      lost = false;
+      last = 0;
+      fieldSize.width = 0;
+      fieldSize.height = 0;
+      resize();
+      wake();
+    };
+
+    canvas.addEventListener("webglcontextlost", onContextLost, false);
+    canvas.addEventListener("webglcontextrestored", onContextRestored, false);
 
     const field = link(gl, FIELD);
     const composite = link(gl, COMPOSITE);
-
     if (!field || !composite) {
       if (field) gl.deleteProgram(field.program);
       if (composite) gl.deleteProgram(composite.program);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
       return undefined;
     }
+
     const fu = field.uniforms;
     const cu = composite.uniforms;
     const vao = gl.createVertexArray();
@@ -473,6 +498,7 @@ export const Grainient = ({
     const trail: Sample[] = [];
     const spins: Spin[] = [];
     const pointer = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5, vx: 0, inside: false, fresh: true };
+
     let paletteKey = "";
     let time = 0;
     let introClock = settingsRef.current.intro && !reduce ? 0 : 1;
@@ -480,7 +506,14 @@ export const Grainient = ({
     let grainClock = 0;
     let raf = 0;
     let last = 0;
+    let lastFrameTime = 0;
     let visible = true;
+
+    const TARGET_FPS = isLowEnd ? 24 : 30;
+    const FRAME_INTERVAL = 1000 / TARGET_FPS;
+    const quality = isLowEnd ? 0.0 : 1.0;
+    const fieldScale = isLowEnd ? 0.35 : 0.5;
+    const maxDpr = isLowEnd ? 1.25 : 1.75;
 
     const syncPalette = () => {
       const s = settingsRef.current;
@@ -501,8 +534,12 @@ export const Grainient = ({
     };
 
     const draw = () => {
+      if (lost || gl.isContextLost()) return;
       const s = settingsRef.current;
       const aspect = view.width / view.height;
+      const effectiveSilk = isLowEnd ? 0 : s.silk;
+      const effectiveFlow = isLowEnd ? Math.min(s.flow, 0.5) : s.flow;
+
       syncPalette();
       gl.bindVertexArray(vao);
       gl.disable(gl.BLEND);
@@ -519,9 +556,10 @@ export const Grainient = ({
       gl.uniform1f(fu.uExtent, aspect * Math.abs(Math.sin(radians)) + Math.abs(Math.cos(radians)));
       gl.uniform1f(fu.uBands, s.bands);
       gl.uniform1f(fu.uSoftness, s.softness);
-      gl.uniform1f(fu.uFlow, s.flow);
+      gl.uniform1f(fu.uFlow, effectiveFlow);
       gl.uniform1f(fu.uScale, s.scale);
-      gl.uniform1f(fu.uSilk, s.silk);
+      gl.uniform1f(fu.uSilk, effectiveSilk);
+      gl.uniform1f(fu.uQuality, quality);
       gl.uniform4fv(fu.uStir, stirs);
       gl.uniform1fv(fu.uStirWeight, stirWeights);
       gl.uniform4fv(fu.uTwirl, twirls);
@@ -531,6 +569,7 @@ export const Grainient = ({
       gl.uniform1f(fu.uSettle, introClock * introClock * (3 - 2 * introClock));
       gl.uniform1f(fu.uReveal, introClock);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(composite.program);
@@ -544,14 +583,17 @@ export const Grainient = ({
     };
 
     const resize = () => {
+      if (lost || gl.isContextLost()) return;
       const s = settingsRef.current;
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      view.ratio = Math.min(s.dpr ?? window.devicePixelRatio ?? 1, maxDpr);
       canvas.width = Math.max(1, Math.round(view.width * view.ratio));
       canvas.height = Math.max(1, Math.round(view.height * view.ratio));
-      const width = Math.max(1, Math.round(canvas.width / 2));
-      const height = Math.max(1, Math.round(canvas.height / 2));
+
+      const width = Math.max(1, Math.round(canvas.width * fieldScale));
+      const height = Math.max(1, Math.round(canvas.height * fieldScale));
+
       if (width !== fieldSize.width || height !== fieldSize.height) {
         fieldSize.width = width;
         fieldSize.height = height;
@@ -585,10 +627,12 @@ export const Grainient = ({
       const vx = ((pointer.sx - px) / dt) * aspect;
       const vy = (pointer.sy - py) / dt;
       pointer.vx = vx;
+
       const head = trail[0];
       trail.forEach((sample) => {
         if (sample.done) sample.age += dt;
       });
+
       if (s.interactive && pointer.inside && Math.hypot(vx, vy) > 0.02 && !reduce) {
         if (!head || head.done) {
           trail.unshift({ x: 0, y: 0, vx: 0, vy: 0, age: 0, grow: 0, done: false });
@@ -604,7 +648,9 @@ export const Grainient = ({
       } else if (head) {
         head.done = true;
       }
+
       while (trail.length && trail[trail.length - 1].age > STIR_LIFE) trail.pop();
+
       for (let i = 0; i < MAX_STIRS; i++) {
         const sample = trail[i];
         if (!sample) {
@@ -616,10 +662,12 @@ export const Grainient = ({
         stirs.set([sample.x, sample.y, sample.vx * cap, sample.vy * cap], i * 4);
         stirWeights[i] = fade * fade * sample.grow * s.stir * 0.05;
       }
+
       spins.forEach((spin) => {
         spin.age += dt;
       });
       while (spins.length && spins[spins.length - 1].age > TWIRL_LIFE) spins.pop();
+
       for (let i = 0; i < MAX_TWIRLS; i++) {
         const spin = spins[i];
         if (!spin) {
@@ -642,10 +690,18 @@ export const Grainient = ({
 
     const frame = (now: number) => {
       raf = 0;
-      if (!visible || document.hidden) return;
+      if (lost || !visible || document.hidden) return;
+
+      if (now - lastFrameTime < FRAME_INTERVAL) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      lastFrameTime = now;
+
       const s = settingsRef.current;
       const dt = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;
       last = now;
+
       if (!reduce) time += dt * s.speed * 0.16;
       if (introClock < 1) introClock = Math.min(1, introClock + dt / INTRO_SECONDS);
       grainClock += dt;
@@ -653,19 +709,22 @@ export const Grainient = ({
         grainClock = 0;
         frameSeed = (frameSeed + 1) % 97;
       }
+
       updateTouches(dt, view.width / view.height);
       draw();
+
       const busy =
         (!reduce && ((s.speed > 0 && s.flow > 0) || (s.grainAnimated && s.grainAmount > 0))) ||
         introClock < 1 ||
         trail.length > 0 ||
         spins.length > 0;
+
       if (busy) raf = requestAnimationFrame(frame);
       else last = 0;
     };
 
     function wake() {
-      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+      if (!raf && !lost && visible && !document.hidden) raf = requestAnimationFrame(frame);
     }
 
     const locate = (event: PointerEvent) => {
@@ -720,10 +779,12 @@ export const Grainient = ({
       }
     });
     intersection.observe(container);
+
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.documentElement.addEventListener("pointerleave", onPointerLeave);
     document.addEventListener("visibilitychange", onVisibility);
+
     resize();
     wakeRef.current = wake;
 
@@ -736,14 +797,18 @@ export const Grainient = ({
       window.removeEventListener("pointerdown", onPointerDown);
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
-      gl.deleteTexture(target);
-      gl.deleteFramebuffer(buffer);
-      gl.deleteVertexArray(vao);
-      gl.deleteProgram(field.program);
-      gl.deleteProgram(composite.program);
-      if (!canvas.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext();
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
+
+      if (!gl.isContextLost()) {
+        gl.deleteTexture(target);
+        gl.deleteFramebuffer(buffer);
+        gl.deleteVertexArray(vao);
+        gl.deleteProgram(field.program);
+        gl.deleteProgram(composite.program);
+      }
     };
-  }, []);
+  }, [isLowEnd]);
 
   useEffect(() => {
     settingsRef.current = settings;

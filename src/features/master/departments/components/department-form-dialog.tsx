@@ -69,14 +69,12 @@ export const DepartmentFormDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="min-w-lg">
         <DialogHeader>
           <DialogTitle>{department ? `Ubah ${department.name}` : "Tambah departemen"}</DialogTitle>
 
           <DialogDescription>
-            {department
-              ? "Perbarui nama dan status departemen."
-              : "Masukkan nama departemen baru."}
+            {department ? "Perbarui nama dan status departemen." : "Masukkan nama departemen baru."}
           </DialogDescription>
         </DialogHeader>
 

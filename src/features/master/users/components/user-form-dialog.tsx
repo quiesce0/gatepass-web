@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { AtIcon, Building03Icon, LoaderCircleIcon } from "@hugeicons/core-free-icons";
+import { AtIcon, BriefcaseIcon, LoaderCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
@@ -85,7 +85,7 @@ export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="min-w-lg">
         <DialogHeader>
           <DialogTitle>
             {isCreated
@@ -130,34 +130,30 @@ export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor={field.name}>Karyawan</Label>
 
-                      <div className="relative">
-                        <HugeiconsIcon
-                          icon={Building03Icon}
-                          size={16}
-                          strokeWidth={2}
-                          className={cn(
-                            "pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 transition-colors",
-                            isInvalid ? "text-destructive" : "text-muted-foreground",
-                          )}
-                        />
-
-                        <OptionSelect
-                          label="Karyawan"
-                          className="w-full"
-                          placeholder="Pilih karyawan"
-                          value={field.state.value || null}
-                          options={
-                            options?.employees.map((employee) => ({
-                              value: employee.id,
-                              label: `${employee.national_id} - ${employee.full_name}`,
-                            })) ?? []
-                          }
-                          onChange={(value) => {
-                            field.handleChange(value);
-                            field.handleBlur();
-                          }}
-                        />
-                      </div>
+                      <OptionSelect
+                        label="Karyawan"
+                        className="w-full"
+                        placeholder="Pilih karyawan"
+                        icon={
+                          <HugeiconsIcon
+                            icon={BriefcaseIcon}
+                            size={16}
+                            strokeWidth={2}
+                            className={cn(isInvalid ? "text-destructive" : "text-muted-foreground")}
+                          />
+                        }
+                        value={field.state.value || null}
+                        options={
+                          options?.employees.map((employee) => ({
+                            value: employee.id,
+                            label: `${employee.national_id} - ${employee.full_name}`,
+                          })) ?? []
+                        }
+                        onChange={(value) => {
+                          field.handleChange(value);
+                          field.handleBlur();
+                        }}
+                      />
 
                       {isInvalid && (
                         <p className="text-xs text-destructive">
@@ -223,13 +219,13 @@ export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps
 
                 return (
                   <div className="flex flex-col gap-2">
-                    <Label>Role pengguna</Label>
+                    <Label>Role</Label>
 
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {(Object.keys(ROLE_LABELS) as RoleCode[]).map((role) => (
                         <Label
                           key={role}
-                          className="flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm font-normal transition-colors hover:bg-muted/50"
+                          className="flex cursor-pointer items-center gap-2 rounded-lg border p-2 text-sm font-normal transition-colors hover:bg-muted/50"
                         >
                           <Checkbox
                             checked={field.state.value.includes(role)}

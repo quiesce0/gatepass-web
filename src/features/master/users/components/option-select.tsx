@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   Select,
   SelectContent,
@@ -14,6 +15,7 @@ interface OptionSelectProps {
   options: { value: string; label: string }[];
   placeholder?: string;
   className?: string;
+  icon?: ReactNode;
   onChange: (value: string) => void;
 }
 
@@ -22,25 +24,26 @@ export function OptionSelect({
   label,
   value,
   options,
-  placeholder = "Pilih opsi",
+  placeholder,
   className,
+  icon,
   onChange,
 }: OptionSelectProps) {
-  const items = [{ label: placeholder, value: null }, ...options];
-
   return (
-    <Select items={items} value={value} onValueChange={(next) => onChange(next ?? "")}>
+    <Select items={options} value={value} onValueChange={(next) => onChange(next ?? "")}>
       <SelectTrigger
         id={id}
         aria-label={label}
         className={cn("data-[size=default]:h-8.5", className)}
       >
-        <SelectValue />
+        {icon && <span className="shrink-0 text-muted-foreground [&_svg]:size-4">{icon}</span>}
+
+        <SelectValue placeholder={placeholder} />
       </SelectTrigger>
 
       <SelectContent alignItemWithTrigger={false}>
-        {items.map((item) => (
-          <SelectItem key={item.value ?? "placeholder"} value={item.value}>
+        {options.map((item) => (
+          <SelectItem key={item.value} value={item.value}>
             {item.label}
           </SelectItem>
         ))}

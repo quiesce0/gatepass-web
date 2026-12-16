@@ -1,8 +1,8 @@
 import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import {
-  Edit02Icon,
+  Edit03Icon,
   FilterRemoveIcon,
-  LockPasswordIcon,
+  ResetPasswordIcon,
   RefreshIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -209,7 +209,7 @@ export const UsersPage = () => {
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight">Pengguna</h1>
+          <h1 className="text-lg font-semibold tracking-tight">Pengguna</h1>
           <p className="text-sm text-muted-foreground">
             Kelola akun login karyawan. Klik baris untuk mengubah.
           </p>
@@ -343,7 +343,7 @@ export const UsersPage = () => {
                         aria-label={`Ubah ${user.full_name}`}
                         onClick={() => openEditDialog(user)}
                       >
-                        <HugeiconsIcon icon={Edit02Icon} strokeWidth={2} />
+                        <HugeiconsIcon icon={Edit03Icon} strokeWidth={2} />
                       </Button>
                     }
                   />
@@ -359,7 +359,7 @@ export const UsersPage = () => {
                         aria-label={`Reset password ${user.full_name}`}
                         onClick={() => openResetPasswordDialog(user)}
                       >
-                        <HugeiconsIcon icon={LockPasswordIcon} strokeWidth={2} />
+                        <HugeiconsIcon icon={ResetPasswordIcon} strokeWidth={2} />
                       </Button>
                     }
                   />

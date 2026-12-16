@@ -82,7 +82,7 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="min-w-lg">
         <DialogHeader>
           <DialogTitle>{employee ? `Ubah ${employee.full_name}` : "Tambah karyawan"}</DialogTitle>
 

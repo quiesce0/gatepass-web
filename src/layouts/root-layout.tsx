@@ -7,6 +7,7 @@ import { Grainient } from "@/components/background/grainient";
 import { LoadingBar } from "@/components/shared/loading-bar";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { isLowEndDevice } from "@/lib/utils/device";
 import { loadMotionFeatures, themeOverlay } from "@/lib/motion";
 
 const LIGHT_COLORS = ["#0f190c", "#3f6635", "#b3cfad", "#e9f4e6", "#f8fcee"];
@@ -45,30 +46,27 @@ const ThemeTransition = () => {
 const ThemedBackground = () => {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
+  const isLowEnd = isLowEndDevice();
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <m.div
-        key={resolvedTheme}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.35, ease: [0.33, 1, 0.68, 1] }}
-        className="absolute inset-0"
-      >
-        <Grainient
-          colors={isDark ? DARK_COLORS : LIGHT_COLORS}
-          angle={180}
-          flow={0.8}
-          silk={0.4}
-          grainAmount={0}
-          speed={2}
-          grainSize={0.5}
-          grainAnimated={false}
-          interactive={false}
-          clickSwirl={false}
-          lightMode={!isDark}
-        />
-      </m.div>
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden transform-gpu"
+    >
+      <Grainient
+        colors={isDark ? DARK_COLORS : LIGHT_COLORS}
+        angle={180}
+        flow={isLowEnd ? 0.4 : 0.8}
+        silk={isLowEnd ? 0 : 0.4}
+        grainAmount={0}
+        speed={isLowEnd ? 1 : 2}
+        grainSize={0.5}
+        grainAnimated={false}
+        interactive={false}
+        clickSwirl={false}
+        lightMode={!isDark}
+        dpr={isLowEnd ? 0.75 : 1}
+      />
     </div>
   );
 };
