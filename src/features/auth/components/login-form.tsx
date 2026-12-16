@@ -73,9 +73,7 @@ export const LoginForm = () => {
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor={field.name}>NIK</Label>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  Cth: ...00010001
-                </span>
+                <span className="text-xs text-muted-foreground tabular-nums">Cth: ...010001</span>
               </div>
 
               <div className="relative">
@@ -101,14 +99,14 @@ export const LoginForm = () => {
                     const numericValue = e.target.value.replace(/\D/g, "");
                     field.handleChange(numericValue);
                   }}
-                  placeholder="8 digit terakhir"
+                  placeholder="6 digit terakhir"
                   autoComplete="username"
-                  maxLength={8}
+                  maxLength={6}
                   aria-invalid={isInvalid}
                   className={cn(
                     "ps-9",
                     isInvalid &&
-                    "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+                      "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
                   )}
                 />
               </div>
@@ -120,7 +118,6 @@ export const LoginForm = () => {
           );
         }}
       </form.Field>
-
 
       <form.Field name="password">
         {(field) => {
@@ -155,7 +152,7 @@ export const LoginForm = () => {
                   className={cn(
                     "pe-10 ps-9",
                     isInvalid &&
-                    "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+                      "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
                   )}
                 />
 

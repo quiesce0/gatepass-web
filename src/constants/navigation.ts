@@ -34,7 +34,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     items: [
       {
         label: "Ajukan Izin",
-        to: "/permits/new",
+        to: "/permits/goods/new",
         icon: FileAddIcon,
         roles: ["admin", "hr", "employee"],
       },

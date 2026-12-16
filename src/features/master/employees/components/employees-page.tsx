@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Edit02Icon, FilterRemoveIcon, RefreshIcon } from "@hugeicons/core-free-icons";
+import { Edit03Icon, FilterRemoveIcon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
@@ -179,7 +179,7 @@ export const EmployeesPage = () => {
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight">Karyawan</h1>
+          <h1 className="text-lg font-semibold tracking-tight">Karyawan</h1>
           <p className="text-sm text-muted-foreground">
             Kelola data karyawan dan atasan departemen. Klik baris untuk mengubah.
           </p>
@@ -286,7 +286,7 @@ export const EmployeesPage = () => {
                         aria-label={`Ubah ${employee.full_name}`}
                         onClick={() => openEditDialog(employee)}
                       >
-                        <HugeiconsIcon icon={Edit02Icon} strokeWidth={2} />
+                        <HugeiconsIcon icon={Edit03Icon} strokeWidth={2} />
                       </Button>
                     }
                   />

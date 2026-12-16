@@ -22,11 +22,11 @@ import { Route as AuthenticatedMasterUsersRouteImport } from './routes/_authenti
 import { Route as AuthenticatedPermitsIndexRouteImport } from './routes/_authenticated/permits/index'
 import { Route as AuthenticatedPermitsApprovalsRouteImport } from './routes/_authenticated/permits/approvals'
 import { Route as AuthenticatedPermitsHistoryRouteImport } from './routes/_authenticated/permits/history'
-import { Route as AuthenticatedPermitsNewRouteImport } from './routes/_authenticated/permits/new'
 import { Route as AuthenticatedPermitsVerifyRouteImport } from './routes/_authenticated/permits/verify'
 import { Route as AuthenticatedSystemBackupRouteImport } from './routes/_authenticated/system/backup'
 import { Route as AuthenticatedSystemLoginAttemptsRouteImport } from './routes/_authenticated/system/login-attempts'
 import { Route as AuthenticatedSystemSettingsRouteImport } from './routes/_authenticated/system/settings'
+import { Route as AuthenticatedPermitsGoodsNewRouteImport } from './routes/_authenticated/permits/goods/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -101,11 +101,6 @@ const AuthenticatedPermitsHistoryRoute =
     path: '/permits/history',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedPermitsNewRoute = AuthenticatedPermitsNewRouteImport.update({
-  id: '/permits/new',
-  path: '/permits/new',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedPermitsVerifyRoute =
   AuthenticatedPermitsVerifyRouteImport.update({
     id: '/permits/verify',
@@ -130,6 +125,12 @@ const AuthenticatedSystemSettingsRoute =
     path: '/system/settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPermitsGoodsNewRoute =
+  AuthenticatedPermitsGoodsNewRouteImport.update({
+    id: '/permits/goods/new',
+    path: '/permits/goods/new',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -142,13 +143,13 @@ export interface FileRoutesByFullPath {
   '/master/users': typeof AuthenticatedMasterUsersRoute
   '/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
   '/permits/history': typeof AuthenticatedPermitsHistoryRoute
-  '/permits/new': typeof AuthenticatedPermitsNewRoute
   '/permits/verify': typeof AuthenticatedPermitsVerifyRoute
   '/system/backup': typeof AuthenticatedSystemBackupRoute
   '/system/login-attempts': typeof AuthenticatedSystemLoginAttemptsRoute
   '/system/settings': typeof AuthenticatedSystemSettingsRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/permits/': typeof AuthenticatedPermitsIndexRoute
+  '/permits/goods/new': typeof AuthenticatedPermitsGoodsNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -161,13 +162,13 @@ export interface FileRoutesByTo {
   '/master/users': typeof AuthenticatedMasterUsersRoute
   '/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
   '/permits/history': typeof AuthenticatedPermitsHistoryRoute
-  '/permits/new': typeof AuthenticatedPermitsNewRoute
   '/permits/verify': typeof AuthenticatedPermitsVerifyRoute
   '/system/backup': typeof AuthenticatedSystemBackupRoute
   '/system/login-attempts': typeof AuthenticatedSystemLoginAttemptsRoute
   '/system/settings': typeof AuthenticatedSystemSettingsRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/permits': typeof AuthenticatedPermitsIndexRoute
+  '/permits/goods/new': typeof AuthenticatedPermitsGoodsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -182,13 +183,13 @@ export interface FileRoutesById {
   '/_authenticated/master/users': typeof AuthenticatedMasterUsersRoute
   '/_authenticated/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
   '/_authenticated/permits/history': typeof AuthenticatedPermitsHistoryRoute
-  '/_authenticated/permits/new': typeof AuthenticatedPermitsNewRoute
   '/_authenticated/permits/verify': typeof AuthenticatedPermitsVerifyRoute
   '/_authenticated/system/backup': typeof AuthenticatedSystemBackupRoute
   '/_authenticated/system/login-attempts': typeof AuthenticatedSystemLoginAttemptsRoute
   '/_authenticated/system/settings': typeof AuthenticatedSystemSettingsRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/permits/': typeof AuthenticatedPermitsIndexRoute
+  '/_authenticated/permits/goods/new': typeof AuthenticatedPermitsGoodsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -203,13 +204,13 @@ export interface FileRouteTypes {
     | '/master/users'
     | '/permits/approvals'
     | '/permits/history'
-    | '/permits/new'
     | '/permits/verify'
     | '/system/backup'
     | '/system/login-attempts'
     | '/system/settings'
     | '/dashboard/'
     | '/permits/'
+    | '/permits/goods/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -222,13 +223,13 @@ export interface FileRouteTypes {
     | '/master/users'
     | '/permits/approvals'
     | '/permits/history'
-    | '/permits/new'
     | '/permits/verify'
     | '/system/backup'
     | '/system/login-attempts'
     | '/system/settings'
     | '/dashboard'
     | '/permits'
+    | '/permits/goods/new'
   id:
     | '__root__'
     | '/'
@@ -242,13 +243,13 @@ export interface FileRouteTypes {
     | '/_authenticated/master/users'
     | '/_authenticated/permits/approvals'
     | '/_authenticated/permits/history'
-    | '/_authenticated/permits/new'
     | '/_authenticated/permits/verify'
     | '/_authenticated/system/backup'
     | '/_authenticated/system/login-attempts'
     | '/_authenticated/system/settings'
     | '/_authenticated/dashboard/'
     | '/_authenticated/permits/'
+    | '/_authenticated/permits/goods/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -351,13 +352,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPermitsHistoryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/permits/new': {
-      id: '/_authenticated/permits/new'
-      path: '/permits/new'
-      fullPath: '/permits/new'
-      preLoaderRoute: typeof AuthenticatedPermitsNewRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/permits/verify': {
       id: '/_authenticated/permits/verify'
       path: '/permits/verify'
@@ -386,6 +380,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSystemSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/permits/goods/new': {
+      id: '/_authenticated/permits/goods/new'
+      path: '/permits/goods/new'
+      fullPath: '/permits/goods/new'
+      preLoaderRoute: typeof AuthenticatedPermitsGoodsNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -397,13 +398,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMasterUsersRoute: typeof AuthenticatedMasterUsersRoute
   AuthenticatedPermitsApprovalsRoute: typeof AuthenticatedPermitsApprovalsRoute
   AuthenticatedPermitsHistoryRoute: typeof AuthenticatedPermitsHistoryRoute
-  AuthenticatedPermitsNewRoute: typeof AuthenticatedPermitsNewRoute
   AuthenticatedPermitsVerifyRoute: typeof AuthenticatedPermitsVerifyRoute
   AuthenticatedSystemBackupRoute: typeof AuthenticatedSystemBackupRoute
   AuthenticatedSystemLoginAttemptsRoute: typeof AuthenticatedSystemLoginAttemptsRoute
   AuthenticatedSystemSettingsRoute: typeof AuthenticatedSystemSettingsRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedPermitsIndexRoute: typeof AuthenticatedPermitsIndexRoute
+  AuthenticatedPermitsGoodsNewRoute: typeof AuthenticatedPermitsGoodsNewRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -415,13 +416,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMasterUsersRoute: AuthenticatedMasterUsersRoute,
   AuthenticatedPermitsApprovalsRoute: AuthenticatedPermitsApprovalsRoute,
   AuthenticatedPermitsHistoryRoute: AuthenticatedPermitsHistoryRoute,
-  AuthenticatedPermitsNewRoute: AuthenticatedPermitsNewRoute,
   AuthenticatedPermitsVerifyRoute: AuthenticatedPermitsVerifyRoute,
   AuthenticatedSystemBackupRoute: AuthenticatedSystemBackupRoute,
   AuthenticatedSystemLoginAttemptsRoute: AuthenticatedSystemLoginAttemptsRoute,
   AuthenticatedSystemSettingsRoute: AuthenticatedSystemSettingsRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   AuthenticatedPermitsIndexRoute: AuthenticatedPermitsIndexRoute,
+  AuthenticatedPermitsGoodsNewRoute: AuthenticatedPermitsGoodsNewRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

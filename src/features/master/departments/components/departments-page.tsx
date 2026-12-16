@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   Delete02Icon,
-  Edit02Icon,
+  Edit03Icon,
   FilterRemoveIcon,
   RefreshIcon,
 } from "@hugeicons/core-free-icons";
@@ -162,7 +162,7 @@ export const DepartmentsPage = () => {
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight">Departemen</h1>
+          <h1 className="text-lg font-semibold tracking-tight">Departemen</h1>
           <p className="text-sm text-muted-foreground">
             Kelola daftar departemen. Atasan diatur dari menu Karyawan. Klik baris untuk mengubah.
           </p>
@@ -247,7 +247,7 @@ export const DepartmentsPage = () => {
                         aria-label={`Ubah ${department.name}`}
                         onClick={() => openEditDialog(department)}
                       >
-                        <HugeiconsIcon icon={Edit02Icon} strokeWidth={2} />
+                        <HugeiconsIcon icon={Edit03Icon} strokeWidth={2} />
                       </Button>
                     }
                   />
