@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { noop } from "@tanstack/react-query";
 import { EmployeesPage } from "@/features/master/employees/components/employees-page";
 import { EMPLOYEE_PAGE_SIZE } from "@/features/master/employees/constants";
 import { employeeListQuery, employeeOptionsQuery } from "@/features/master/employees/queries";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/master/employees")({
     status: search.status,
   }),
 
-  loader: ({ context, deps }) => {
+  loader: async ({ context, deps }) => {
     void context.queryClient
       .query(
         employeeListQuery({
@@ -23,9 +24,12 @@ export const Route = createFileRoute("/_authenticated/master/employees")({
           per_page: EMPLOYEE_PAGE_SIZE,
         }),
       )
-      .catch(() => {});
+      .catch(noop);
 
-    void context.queryClient.query(employeeOptionsQuery()).catch(() => {});
+    await context.queryClient.query({
+      ...employeeOptionsQuery(),
+      staleTime: "static",
+    });
   },
 
   component: EmployeesPage,

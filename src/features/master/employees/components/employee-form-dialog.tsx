@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toErrorMessage } from "@/lib/utils/api";
 import { cn } from "cn";
-import { OptionSelect } from "../../users/components/option-select";
+import { OptionSelect } from "@/components/shared/option-select";
 import { LEVEL_LABELS } from "../constants";
 import { useEmployeeMutations } from "../hooks/use-employee-mutations";
 import { employeeOptionsQuery } from "../queries";
@@ -120,8 +120,15 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                     name={field.name}
                     value={field.state.value}
                     onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    placeholder="Nomor induk karyawan"
+                    onChange={(e) => {
+                      const numericValue = e.target.value.replace(/\D/g, "");
+                      field.handleChange(numericValue);
+                    }}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    placeholder="Masukkan 6 digit terakhir"
                     autoComplete="off"
                     aria-invalid={isInvalid}
                     className={cn(isInvalid && inputErrorClass)}
@@ -151,7 +158,7 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                     value={field.state.value}
                     onBlur={field.handleBlur}
                     onChange={(e) => field.handleChange(e.target.value)}
-                    placeholder="Nama lengkap"
+                    placeholder="Cloud Strife"
                     autoComplete="off"
                     aria-invalid={isInvalid}
                     className={cn(isInvalid && inputErrorClass)}

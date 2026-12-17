@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/toast";
 import { cn } from "cn";
-import { OptionSelect } from "../../master/users/components/option-select";
+import { OptionSelect } from "../../../components/shared/option-select";
 import { OWNERSHIP_OPTIONS } from "../constants";
 import { buildApprovalFlow } from "../mock";
 import type {
@@ -85,8 +85,7 @@ export const GoodsPermitForm = ({ me, employees, categories }: GoodsPermitFormPr
     },
   });
 
-  const fieldError = (errors: unknown[]) =>
-    errors.length > 0 ? errorText(errors) : undefined;
+  const fieldError = (errors: unknown[]) => (errors.length > 0 ? errorText(errors) : undefined);
 
   return (
     <form
@@ -108,7 +107,9 @@ export const GoodsPermitForm = ({ me, employees, categories }: GoodsPermitFormPr
                 <FieldShell
                   label="Karyawan"
                   error={fieldError(field.state.meta.errors)}
-                  hint={canPickRequester ? undefined : "Anda hanya dapat mengajukan untuk diri sendiri."}
+                  hint={
+                    canPickRequester ? undefined : "Anda hanya dapat mengajukan untuk diri sendiri."
+                  }
                 >
                   <OptionSelect
                     label="Pemohon"
@@ -480,7 +481,6 @@ export const GoodsPermitForm = ({ me, employees, categories }: GoodsPermitFormPr
               {isSubmitting && (
                 <HugeiconsIcon icon={LoaderCircleIcon} strokeWidth={2} className="animate-spin" />
               )}
-
               Ajukan izin
             </Button>
           )}

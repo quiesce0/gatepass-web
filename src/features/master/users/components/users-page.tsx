@@ -1,25 +1,26 @@
-import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import {
   Edit03Icon,
   FilterRemoveIcon,
-  ResetPasswordIcon,
   RefreshIcon,
+  ResetPasswordIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { cn } from "cn";
 import { useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
+import { OptionSelect } from "@/components/shared/option-select";
 import { Pagination } from "@/components/shared/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useBreakpoint } from "@/hooks/use-breakpoint";
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
-import { cn } from "cn";
 import { ROLE_LABELS, USER_PAGE_SIZE, USER_STATUS_OPTIONS } from "../constants";
 import { userListQuery, userOptionsQuery } from "../queries";
 import type { RoleCode, User, UserListParams } from "../types";
-import { OptionSelect } from "./option-select";
 import { ResetPasswordDialog } from "./reset-password-dialog";
 import { UserFormDialog } from "./user-form-dialog";
 
@@ -30,12 +31,15 @@ const ALL = "all";
 export const UsersPage = () => {
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
+  const isXl = useBreakpoint("xl");
 
   const [editing, setEditing] = useState<User | null>(null);
   const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
+  const [userDialogKey, setUserDialogKey] = useState(0);
 
   const [resetting, setResetting] = useState<User | null>(null);
   const [isResetPasswordDialogOpen, setIsResetPasswordDialogOpen] = useState(false);
+  const [resetDialogKey, setResetDialogKey] = useState(0);
 
   const [searchKey, setSearchKey] = useState(0);
 
@@ -43,13 +47,7 @@ export const UsersPage = () => {
     data: users,
     isFetching,
     refetch,
-  } = useQuery({
-    ...userListQuery({
-      ...search,
-      per_page: USER_PAGE_SIZE,
-    }),
-    placeholderData: keepPreviousData,
-  });
+  } = useQuery(userListQuery({ ...search, per_page: USER_PAGE_SIZE }));
 
   const { data: options } = useSuspenseQuery(userOptionsQuery());
 
@@ -57,18 +55,12 @@ export const UsersPage = () => {
 
   const setFilter = (filter: UserListParams) =>
     navigate({
-      search: (prev) => ({
-        ...prev,
-        page: undefined,
-        ...filter,
-      }),
+      search: (prev) => ({ ...prev, page: undefined, ...filter }),
       replace: true,
     });
 
   const { debounced: onSearch, cancel: cancelSearch } = useDebouncedCallback((value: string) => {
-    setFilter({
-      q: value.trim() || undefined,
-    });
+    setFilter({ q: value.trim() || undefined });
   }, 400);
 
   const resetFilters = () => {
@@ -87,21 +79,24 @@ export const UsersPage = () => {
 
   const openCreateDialog = () => {
     setEditing(null);
+    setUserDialogKey((key) => key + 1);
     setIsUserDialogOpen(true);
   };
 
   const openEditDialog = (user: User) => {
     setEditing(user);
+    setUserDialogKey((key) => key + 1);
     setIsUserDialogOpen(true);
   };
 
   const openResetPasswordDialog = (user: User) => {
     setResetting(user);
+    setResetDialogKey((key) => key + 1);
     setIsResetPasswordDialogOpen(true);
   };
 
   const toolbar = (
-    <div className="flex flex-col gap-3 p-3 xl:flex-row xl:items-center">
+    <div className="flex min-w-0 flex-col gap-2.5 p-3 xl:flex-row xl:items-center">
       <Input
         key={searchKey}
         type="search"
@@ -109,13 +104,20 @@ export const UsersPage = () => {
         onChange={(e) => onSearch(e.target.value)}
         placeholder="Cari NIK atau nama"
         aria-label="Cari pengguna"
-        className="w-full xl:max-w-xs"
+        className="w-full min-w-0 xl:max-w-xs"
       />
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:ml-auto xl:flex">
+      <div
+        className={cn(
+          "grid min-w-0 gap-2",
+          isXl
+            ? "xl:flex xl:flex-1 xl:items-center xl:justify-end"
+            : "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]",
+        )}
+      >
         <OptionSelect
           label="Filter departemen"
-          className="w-full xl:w-44"
+          className="col-span-4 w-full min-w-0 xl:col-span-1 xl:w-44 xl:shrink-0"
           value={search.department_id ?? ALL}
           options={[
             { value: ALL, label: "Semua departemen" },
@@ -124,83 +126,73 @@ export const UsersPage = () => {
               label: department.name,
             })),
           ]}
-          onChange={(value) =>
-            setFilter({
-              department_id: fromValue(value),
-            })
-          }
+          onChange={(value) => setFilter({ department_id: fromValue(value) })}
         />
 
         <OptionSelect
           label="Filter role"
-          className="w-full xl:w-40"
+          className="col-span-1 w-full min-w-0 xl:w-40 xl:shrink-0"
           value={search.role ?? ALL}
           options={[
             { value: ALL, label: "Semua role" },
-            ...Object.entries(ROLE_LABELS).map(([value, label]) => ({
-              value,
-              label,
-            })),
+            ...Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label })),
           ]}
-          onChange={(value) =>
-            setFilter({
-              role: fromValue<RoleCode>(value),
-            })
-          }
+          onChange={(value) => setFilter({ role: fromValue<RoleCode>(value) })}
         />
 
         <OptionSelect
           label="Filter status"
-          className="w-full xl:w-36"
+          className="col-span-1 w-full min-w-0 xl:w-36 xl:shrink-0"
           value={search.status ?? ALL}
           options={[{ value: ALL, label: "Semua status" }, ...USER_STATUS_OPTIONS]}
-          onChange={(value) =>
-            setFilter({
-              status: fromValue<"active" | "inactive">(value),
-            })
-          }
+          onChange={(value) => setFilter({ status: fromValue<"active" | "inactive">(value) })}
         />
-      </div>
 
-      <div className="flex items-center justify-end gap-2 xl:ml-0">
-        {hasFilter && (
+        <div
+          className={cn(
+            "col-span-2 flex items-center justify-end gap-1.5",
+            isXl && "xl:col-span-1 xl:ml-1",
+          )}
+        >
+          {hasFilter && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={resetFilters}
+                    aria-label="Reset filter"
+                  >
+                    <HugeiconsIcon icon={FilterRemoveIcon} strokeWidth={2} />
+                  </Button>
+                }
+              />
+              <TooltipContent side="top">Reset filter</TooltipContent>
+            </Tooltip>
+          )}
+
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={resetFilters}
-                  aria-label="Reset filter"
+                  onClick={() => refetch()}
+                  disabled={isFetching}
+                  aria-label="Refresh daftar pengguna"
                 >
-                  <HugeiconsIcon icon={FilterRemoveIcon} strokeWidth={2} />
+                  <HugeiconsIcon
+                    icon={RefreshIcon}
+                    strokeWidth={2}
+                    className={isFetching ? "animate-spin" : ""}
+                  />
                 </Button>
               }
             />
-            <TooltipContent side="top">Reset filter</TooltipContent>
+            <TooltipContent side="top">Refresh data</TooltipContent>
           </Tooltip>
-        )}
-
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => refetch()}
-                disabled={isFetching}
-                aria-label="Refresh daftar pengguna"
-              >
-                <HugeiconsIcon
-                  icon={RefreshIcon}
-                  strokeWidth={2}
-                  className={isFetching ? "animate-spin" : ""}
-                />
-              </Button>
-            }
-          />
-          <TooltipContent side="top">Refresh data</TooltipContent>
-        </Tooltip>
+        </div>
       </div>
     </div>
   );
@@ -231,14 +223,7 @@ export const UsersPage = () => {
           users && (
             <Pagination
               meta={users.meta}
-              onPageChange={(page) =>
-                navigate({
-                  search: (prev) => ({
-                    ...prev,
-                    page,
-                  }),
-                })
-              }
+              onPageChange={(page) => navigate({ search: (prev) => ({ ...prev, page }) })}
             />
           )
         }
@@ -305,8 +290,8 @@ export const UsersPage = () => {
                           />
                           <TooltipContent side="top">
                             <div className="flex flex-col gap-1">
-                              {remainingRoles.map((role) => (
-                                <span key={role.code}>{ROLE_LABELS[role.code]}</span>
+                              {remainingRoles.map((remaining) => (
+                                <span key={remaining.code}>{ROLE_LABELS[remaining.code]}</span>
                               ))}
                             </div>
                           </TooltipContent>
@@ -372,13 +357,14 @@ export const UsersPage = () => {
       />
 
       <UserFormDialog
-        key={editing?.id ?? "create"}
+        key={`user-form-${userDialogKey}`}
         open={isUserDialogOpen}
         onOpenChange={setIsUserDialogOpen}
         user={editing}
       />
 
       <ResetPasswordDialog
+        key={`reset-password-${resetDialogKey}`}
         open={isResetPasswordDialogOpen}
         onOpenChange={setIsResetPasswordDialogOpen}
         user={resetting}

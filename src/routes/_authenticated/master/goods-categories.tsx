@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { noop } from "@tanstack/react-query";
 import { GoodsCategoriesPage } from "@/features/master/goods-categories/components/goods-categories-page";
 import { GOODS_CATEGORY_PAGE_SIZE } from "@/features/master/goods-categories/constants";
 import { goodsCategoryListQuery } from "@/features/master/goods-categories/queries";
@@ -21,9 +22,8 @@ export const Route = createFileRoute("/_authenticated/master/goods-categories")(
           per_page: GOODS_CATEGORY_PAGE_SIZE,
         }),
       )
-      .catch(() => { });
+      .catch(noop);
   },
 
   component: GoodsCategoriesPage,
 });
-

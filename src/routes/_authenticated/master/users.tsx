@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { USER_PAGE_SIZE } from "@/features/master/users/constants";
+import { noop } from "@tanstack/react-query";
 import { UsersPage } from "@/features/master/users/components/users-page";
-import { userSearchSchema } from "@/features/master/users/schemas";
+import { USER_PAGE_SIZE } from "@/features/master/users/constants";
 import { userListQuery, userOptionsQuery } from "@/features/master/users/queries";
+import { userSearchSchema } from "@/features/master/users/schemas";
 
 export const Route = createFileRoute("/_authenticated/master/users")({
   validateSearch: userSearchSchema,
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/master/users")({
     status: search.status,
   }),
 
-  loader: ({ context, deps }) => {
+  loader: async ({ context, deps }) => {
     void context.queryClient
       .query(
         userListQuery({
@@ -23,11 +24,12 @@ export const Route = createFileRoute("/_authenticated/master/users")({
           per_page: USER_PAGE_SIZE,
         }),
       )
-      .catch(() => { });
+      .catch(noop);
 
-    void context.queryClient
-      .query(userOptionsQuery())
-      .catch(() => { });
+    await context.queryClient.query({
+      ...userOptionsQuery(),
+      staleTime: "static",
+    });
   },
 
   component: UsersPage,

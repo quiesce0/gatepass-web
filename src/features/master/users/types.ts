@@ -60,16 +60,19 @@ export interface UserList {
 export interface CreateUserInput {
   employee_id: string;
   email: string | null;
+  password: string | null;
   roles: RoleCode[];
+  must_change_password: boolean;
 }
 
 export interface UpdateUserInput {
   email?: string | null;
   roles?: RoleCode[];
   is_active?: boolean;
+  must_change_password?: boolean;
 }
 
 export interface CreatedUser {
   data: User;
-  temporary_password: string;
+  temporary_password: string | null;
 }

@@ -46,7 +46,7 @@ export const LoadingBar = () => {
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="fixed top-0 right-0 left-0 z-100 h-0.5 bg-transparent pointer-events-none"
+          className="fixed top-0 right-0 left-0 h-0.5 bg-transparent pointer-events-none z-101"
         >
           <m.div
             className="h-full w-full origin-left rounded-r-full bg-linear-to-r from-primary via-ring to-accent-foreground shadow-[0_0_8px_color-mix(in_oklch,var(--ring)_35%,transparent)]"

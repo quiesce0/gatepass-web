@@ -28,7 +28,7 @@ export const ResetPasswordDialog = ({ open, onOpenChange, user }: ResetPasswordD
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {user && (
-        <DialogContent>
+        <DialogContent size="sm">
           <DialogHeader>
             <DialogTitle>{isSuccess ? "Password Berhasil Direset" : "Reset Password?"}</DialogTitle>
             <DialogDescription>

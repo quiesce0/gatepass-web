@@ -19,7 +19,7 @@ export const LogoutDialog = ({
 }: LogoutDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent size="sm">
         <DialogHeader>
           <DialogTitle>Keluar dari Aplikasi?</DialogTitle>
           <DialogDescription>
