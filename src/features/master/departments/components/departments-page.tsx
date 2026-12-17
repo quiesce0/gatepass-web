@@ -14,8 +14,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "cn";
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
-import { OptionSelect } from "../../users/components/option-select";
+import { useBreakpoint } from "@/hooks/use-breakpoint";
+import { OptionSelect } from "@/components/shared/option-select";
 import { DEPARTMENT_PAGE_SIZE, DEPARTMENT_STATUS_OPTIONS } from "../constants";
 import { departmentListQuery } from "../queries";
 import type { Department, DepartmentListParams } from "../types";
@@ -29,6 +31,7 @@ const ALL = "all";
 export const DepartmentsPage = () => {
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
+  const isXl = useBreakpoint("xl");
 
   const [editing, setEditing] = useState<Department | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -96,7 +99,7 @@ export const DepartmentsPage = () => {
   };
 
   const toolbar = (
-    <div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
+    <div className={cn("flex min-w-0 flex-col gap-2.5 p-3", isXl && "xl:flex-row xl:items-center")}>
       <Input
         key={searchKey}
         type="search"
@@ -104,56 +107,72 @@ export const DepartmentsPage = () => {
         onChange={(e) => onSearch(e.target.value)}
         placeholder="Cari nama departemen"
         aria-label="Cari departemen"
-        className="w-full sm:max-w-xs"
+        className="w-full min-w-0 xl:max-w-xs"
       />
 
-      <div className="flex items-center gap-2 sm:ml-auto">
+      <div
+        className={cn(
+          "grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] gap-2",
+          isXl && "xl:flex xl:flex-1 xl:items-center xl:justify-end",
+        )}
+      >
         <OptionSelect
           label="Filter status"
-          className="w-full sm:w-36"
+          className={cn("w-full min-w-0", isXl && "xl:w-36 xl:shrink-0")}
           value={search.status ?? ALL}
           options={[{ value: ALL, label: "Semua status" }, ...DEPARTMENT_STATUS_OPTIONS]}
-          onChange={(value) => setFilter({ status: fromValue<"active" | "inactive">(value) })}
+          onChange={(value) =>
+            setFilter({
+              status: fromValue<"active" | "inactive">(value),
+            })
+          }
         />
 
-        {hasFilter && (
+        <div
+          className={cn(
+            "col-span-2 flex items-center justify-end gap-1.5",
+            isXl && "xl:col-span-1 xl:ml-1",
+          )}
+        >
+          {hasFilter && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={resetFilters}
+                    aria-label="Reset filter"
+                  >
+                    <HugeiconsIcon icon={FilterRemoveIcon} strokeWidth={2} />
+                  </Button>
+                }
+              />
+              <TooltipContent side="top">Reset filter</TooltipContent>
+            </Tooltip>
+          )}
+
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={resetFilters}
-                  aria-label="Reset filter"
+                  onClick={() => refetch()}
+                  disabled={isFetching}
+                  aria-label="Refresh daftar departemen"
                 >
-                  <HugeiconsIcon icon={FilterRemoveIcon} strokeWidth={2} />
+                  <HugeiconsIcon
+                    icon={RefreshIcon}
+                    strokeWidth={2}
+                    className={isFetching ? "animate-spin" : ""}
+                  />
                 </Button>
               }
             />
-            <TooltipContent side="top">Reset filter</TooltipContent>
+            <TooltipContent side="top">Refresh data</TooltipContent>
           </Tooltip>
-        )}
-
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => refetch()}
-                disabled={isFetching}
-                aria-label="Refresh daftar departemen"
-              >
-                <HugeiconsIcon
-                  icon={RefreshIcon}
-                  strokeWidth={2}
-                  className={isFetching ? "animate-spin" : ""}
-                />
-              </Button>
-            }
-          />
-          <TooltipContent side="top">Refresh data</TooltipContent>
-        </Tooltip>
+        </div>
       </div>
     </div>
   );

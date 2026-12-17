@@ -126,9 +126,8 @@ function SelectContent({
             "origin-(--transform-origin)",
             "overflow-x-hidden overflow-y-auto",
             "rounded-lg border border-border/60",
-            "bg-popover/90 text-popover-foreground",
+            "bg-popover text-popover-foreground",
             "shadow-xs ring-1 ring-foreground/5",
-            "backdrop-blur-sm transform-gpu",
             className,
           )}
           {...props}
@@ -219,8 +218,8 @@ function SelectScrollUpButton({
       className={cn(
         "sticky top-0 z-10 flex w-full",
         "items-center justify-center",
-        "cursor-default bg-popover/90 py-1",
-        "text-muted-foreground backdrop-blur-sm transform-gpu",
+        "cursor-default bg-popover py-1",
+        "text-muted-foreground",
         "[&_svg:not([class*='size-'])]:size-4",
         className,
       )}
@@ -241,8 +240,8 @@ function SelectScrollDownButton({
       className={cn(
         "sticky bottom-0 z-10 flex w-full",
         "items-center justify-center",
-        "cursor-default bg-popover/90 py-1",
-        "text-muted-foreground backdrop-blur-sm transform-gpu",
+        "cursor-default bg-popover py-1",
+        "text-muted-foreground",
         "[&_svg:not([class*='size-'])]:size-4",
         className,
       )}
@@ -265,4 +264,3 @@ export {
   SelectTrigger,
   SelectValue,
 };
-

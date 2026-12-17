@@ -1,18 +1,11 @@
-import {
-  createContext,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-} from "react";
+import { createContext, useContext, useMemo, useRef, useState, type ComponentProps } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import * as m from "motion/react-m";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { backdrop, dialog } from "@/lib/motion";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
 type RootProps = DialogPrimitive.Root.Props;
 type OpenChangeHandler = NonNullable<RootProps["onOpenChange"]>;
@@ -20,10 +13,20 @@ type OpenChangeDetails = Parameters<OpenChangeHandler>[1];
 type ActionsRef = NonNullable<RootProps["actionsRef"]>;
 type Actions = NonNullable<ActionsRef["current"]>;
 
+type DialogSize = "sm" | "md" | "lg" | "xl" | "full";
+
 interface DialogContextValue {
   open: boolean;
   actionsRef: ActionsRef;
 }
+
+const DIALOG_SIZE_CLASSES: Record<DialogSize, string> = {
+  sm: "sm:max-w-sm",
+  md: "sm:max-w-md",
+  lg: "sm:max-w-lg",
+  xl: "sm:max-w-xl",
+  full: "sm:max-w-4xl",
+};
 
 const DialogContext = createContext<DialogContextValue | null>(null);
 
@@ -37,12 +40,7 @@ function useDialogContext() {
   return context;
 }
 
-function Dialog({
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  ...props
-}: RootProps) {
+function Dialog({ open: openProp, defaultOpen = false, onOpenChange, ...props }: RootProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const actionsRef = useRef<Actions | null>(null);
 
@@ -93,13 +91,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      render={
-        <m.div
-          variants={backdrop}
-          initial="hidden"
-          animate={open ? "visible" : "exit"}
-        />
-      }
+      render={<m.div variants={backdrop} initial="hidden" animate={open ? "visible" : "exit"} />}
       className={cn(
         "fixed inset-0 z-100 bg-black/40",
         "supports-backdrop-filter:backdrop-blur-xs transform-gpu",
@@ -114,9 +106,11 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  size = "lg",
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
+  size?: DialogSize;
 }) {
   const { open, actionsRef } = useDialogContext();
 
@@ -139,13 +133,14 @@ function DialogContent({
           />
         }
         className={cn(
-          "fixed top-1/2 left-1/2 z-101 grid w-full",
-          "max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2",
+          "fixed top-1/2 left-1/2 z-101 grid w-[calc(100%-1.5rem)]",
+          "-translate-x-1/2 -translate-y-1/2",
           "gap-4 rounded-lg",
           "bg-background p-4 text-sm text-popover-foreground",
           "shadow-lg ring-1 ring-foreground/10 outline-none",
           "backdrop-blur-none",
-          "will-change-transform sm:max-w-sm",
+          "will-change-transform sm:w-full",
+          DIALOG_SIZE_CLASSES[size],
           "dark:ring-foreground/15",
           "dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.08)]",
           className,
@@ -204,9 +199,7 @@ function DialogFooter({
       {children}
 
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
-        </DialogPrimitive.Close>
+        <DialogPrimitive.Close render={<Button variant="outline" />}>Close</DialogPrimitive.Close>
       )}
     </div>
   );
@@ -247,4 +240,3 @@ export {
   DialogTitle,
   DialogTrigger,
 };
-

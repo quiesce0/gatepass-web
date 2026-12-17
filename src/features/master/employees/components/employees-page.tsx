@@ -10,11 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
-import { OptionSelect } from "../../users/components/option-select";
+import { useBreakpoint } from "@/hooks/use-breakpoint";
+import { OptionSelect } from "@/components/shared/option-select";
 import { EMPLOYEE_PAGE_SIZE, EMPLOYEE_STATUS_OPTIONS, LEVEL_LABELS } from "../constants";
 import { employeeListQuery, employeeOptionsQuery } from "../queries";
 import type { Employee, EmployeeLevel, EmployeeListParams } from "../types";
 import { EmployeeFormDialog } from "./employee-form-dialog";
+import { cn } from "cn";
 
 const routeApi = getRouteApi("/_authenticated/master/employees");
 
@@ -23,6 +25,7 @@ const ALL = "all";
 export const EmployeesPage = () => {
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
+  const isXl = useBreakpoint("xl");
 
   const [editing, setEditing] = useState<Employee | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -86,7 +89,7 @@ export const EmployeesPage = () => {
   };
 
   const toolbar = (
-    <div className="flex flex-col gap-3 p-3 xl:flex-row xl:items-center">
+    <div className={cn("flex min-w-0 flex-col gap-2.5 p-3", isXl && "xl:flex-row xl:items-center")}>
       <Input
         key={searchKey}
         type="search"
@@ -94,13 +97,18 @@ export const EmployeesPage = () => {
         onChange={(e) => onSearch(e.target.value)}
         placeholder="Cari NIK atau nama"
         aria-label="Cari karyawan"
-        className="w-full xl:max-w-xs"
+        className="w-full min-w-0 xl:max-w-xs"
       />
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:ml-auto xl:flex">
+      <div
+        className={cn(
+          "grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2",
+          isXl && "xl:flex xl:flex-1 xl:items-center xl:justify-end",
+        )}
+      >
         <OptionSelect
           label="Filter departemen"
-          className="w-full xl:w-44"
+          className={cn("col-span-3 w-full min-w-0", isXl && "xl:col-span-1 xl:w-44 xl:shrink-0")}
           value={search.department_id ?? ALL}
           options={[
             { value: ALL, label: "Semua departemen" },
@@ -109,68 +117,88 @@ export const EmployeesPage = () => {
               label: department.name,
             })),
           ]}
-          onChange={(value) => setFilter({ department_id: fromValue(value) })}
+          onChange={(value) =>
+            setFilter({
+              department_id: fromValue(value),
+            })
+          }
         />
 
         <OptionSelect
           label="Filter level"
-          className="w-full xl:w-40"
+          className={cn("col-span-1 w-full min-w-0", isXl && "xl:w-40 xl:shrink-0")}
           value={search.level ?? ALL}
           options={[
             { value: ALL, label: "Semua level" },
-            ...Object.entries(LEVEL_LABELS).map(([value, label]) => ({ value, label })),
+            ...Object.entries(LEVEL_LABELS).map(([value, label]) => ({
+              value,
+              label,
+            })),
           ]}
-          onChange={(value) => setFilter({ level: fromValue<EmployeeLevel>(value) })}
+          onChange={(value) =>
+            setFilter({
+              level: fromValue<EmployeeLevel>(value),
+            })
+          }
         />
 
         <OptionSelect
           label="Filter status"
-          className="w-full xl:w-36"
+          className={cn("col-span-1 w-full min-w-0", isXl && "xl:w-36 xl:shrink-0")}
           value={search.status ?? ALL}
           options={[{ value: ALL, label: "Semua status" }, ...EMPLOYEE_STATUS_OPTIONS]}
-          onChange={(value) => setFilter({ status: fromValue<"active" | "inactive">(value) })}
+          onChange={(value) =>
+            setFilter({
+              status: fromValue<"active" | "inactive">(value),
+            })
+          }
         />
-      </div>
 
-      <div className="flex items-center justify-end gap-2 xl:ml-0">
-        {hasFilter && (
+        <div
+          className={cn(
+            "col-span-1 flex items-center justify-end gap-1.5",
+            isXl && "xl:col-span-1 xl:ml-1",
+          )}
+        >
+          {hasFilter && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={resetFilters}
+                    aria-label="Reset filter"
+                  >
+                    <HugeiconsIcon icon={FilterRemoveIcon} strokeWidth={2} />
+                  </Button>
+                }
+              />
+              <TooltipContent side="top">Reset filter</TooltipContent>
+            </Tooltip>
+          )}
+
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={resetFilters}
-                  aria-label="Reset filter"
+                  onClick={() => refetch()}
+                  disabled={isFetching}
+                  aria-label="Refresh daftar karyawan"
                 >
-                  <HugeiconsIcon icon={FilterRemoveIcon} strokeWidth={2} />
+                  <HugeiconsIcon
+                    icon={RefreshIcon}
+                    strokeWidth={2}
+                    className={isFetching ? "animate-spin" : ""}
+                  />
                 </Button>
               }
             />
-            <TooltipContent side="top">Reset filter</TooltipContent>
+            <TooltipContent side="top">Refresh data</TooltipContent>
           </Tooltip>
-        )}
-
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => refetch()}
-                disabled={isFetching}
-                aria-label="Refresh daftar karyawan"
-              >
-                <HugeiconsIcon
-                  icon={RefreshIcon}
-                  strokeWidth={2}
-                  className={isFetching ? "animate-spin" : ""}
-                />
-              </Button>
-            }
-          />
-          <TooltipContent side="top">Refresh data</TooltipContent>
-        </Tooltip>
+        </div>
       </div>
     </div>
   );
