@@ -76,3 +76,15 @@ export interface CreatedUser {
   data: User;
   temporary_password: string | null;
 }
+
+export interface UserFormDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  user: User | null;
+}
+
+export interface ResetPasswordDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  user: User | null;
+}

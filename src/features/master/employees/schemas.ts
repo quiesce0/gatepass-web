@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import { LEVEL_LABELS } from "./constants";
 import type { EmployeeLevel } from "./types";
+import { MAX_APPROVERS } from "./utils";
 
 const levelSchema = v.picklist(Object.keys(LEVEL_LABELS) as EmployeeLevel[], "Level tidak valid");
 
@@ -15,7 +16,7 @@ export const employeeFormSchema = v.object({
     v.string(),
     v.trim(),
     v.nonEmpty("Nama wajib diisi"),
-    v.maxLength(255, "Nama maksimal 255 karakter"),
+    v.maxLength(100, "Nama maksimal 100 karakter"),
   ),
   department_id: v.pipe(
     v.string(),
@@ -23,7 +24,10 @@ export const employeeFormSchema = v.object({
     v.uuid("Format ID departemen tidak valid"),
   ),
   level: levelSchema,
-  approving_department_ids: v.array(v.pipe(v.string(), v.uuid())),
+  approver_ids: v.pipe(
+    v.array(v.pipe(v.string(), v.uuid())),
+    v.maxLength(MAX_APPROVERS, `Maksimal ${MAX_APPROVERS} atasan`),
+  ),
   is_active: v.boolean(),
 });
 
@@ -33,6 +37,7 @@ export const employeeSearchSchema = v.object({
   department_id: v.fallback(v.optional(v.pipe(v.string(), v.uuid())), undefined),
   level: v.fallback(v.optional(levelSchema), undefined),
   status: v.fallback(v.optional(v.picklist(["active", "inactive"])), undefined),
+  without_approver: v.fallback(v.optional(v.literal(true)), undefined),
 });
 
 export type EmployeeFormInput = v.InferInput<typeof employeeFormSchema>;

@@ -1,18 +1,8 @@
-import type { EmployeeLevel } from "../employees/types";
-
-export interface DepartmentApprover {
-  id: string;
-  national_id: string;
-  full_name: string;
-  level: EmployeeLevel;
-}
-
 export interface Department {
   id: string;
   name: string;
   is_active: boolean;
   employees_count?: number;
-  approvers?: DepartmentApprover[];
 }
 
 export interface DepartmentListParams {
@@ -46,4 +36,16 @@ export interface UpdateDepartmentInput {
 export interface DeleteDepartmentResult {
   deleted: boolean;
   message: string;
+}
+
+export interface DepartmentFormDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  department: Department | null;
+}
+
+export interface DeleteDepartmentDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  department: Department | null;
 }

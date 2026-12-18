@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useRef, useState, type ComponentProps } from "react";
+import { createContext, useContext, useEffect, useState, type ComponentProps } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import * as m from "motion/react-m";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -8,17 +8,15 @@ import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 
 type RootProps = DialogPrimitive.Root.Props;
-type OpenChangeHandler = NonNullable<RootProps["onOpenChange"]>;
-type OpenChangeDetails = Parameters<OpenChangeHandler>[1];
-type ActionsRef = NonNullable<RootProps["actionsRef"]>;
-type Actions = NonNullable<ActionsRef["current"]>;
 
 type DialogSize = "sm" | "md" | "lg" | "xl" | "full";
 
 interface DialogContextValue {
   open: boolean;
-  actionsRef: ActionsRef;
+  onExitComplete: () => void;
 }
+
+const EXIT_FALLBACK_MS = 600;
 
 const DIALOG_SIZE_CLASSES: Record<DialogSize, string> = {
   sm: "sm:max-w-sm",
@@ -42,17 +40,27 @@ function useDialogContext() {
 
 function Dialog({ open: openProp, defaultOpen = false, onOpenChange, ...props }: RootProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-  const actionsRef = useRef<Actions | null>(null);
+  const [exiting, setExiting] = useState(false);
+  const [prevOpen, setPrevOpen] = useState(openProp ?? defaultOpen);
 
   const open = openProp ?? uncontrolledOpen;
 
-  const context = useMemo(() => ({ open, actionsRef }), [open]);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    setExiting(!open);
+  }
 
-  const handleOpenChange = (nextOpen: boolean, eventDetails: OpenChangeDetails) => {
-    if (!nextOpen) {
-      eventDetails.preventUnmountOnClose();
-    }
+  useEffect(() => {
+    if (!exiting) return;
 
+    const timer = window.setTimeout(() => setExiting(false), EXIT_FALLBACK_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [exiting]);
+
+  const context = { open, onExitComplete: () => setExiting(false) };
+
+  const handleOpenChange: NonNullable<RootProps["onOpenChange"]> = (nextOpen, eventDetails) => {
     if (openProp === undefined) {
       setUncontrolledOpen(nextOpen);
     }
@@ -64,8 +72,7 @@ function Dialog({ open: openProp, defaultOpen = false, onOpenChange, ...props }:
     <DialogContext.Provider value={context}>
       <DialogPrimitive.Root
         data-slot="dialog"
-        open={open}
-        actionsRef={actionsRef}
+        open={open || exiting}
         onOpenChange={handleOpenChange}
         {...props}
       />
@@ -95,6 +102,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
       className={cn(
         "fixed inset-0 z-100 bg-black/40",
         "supports-backdrop-filter:backdrop-blur-xs transform-gpu",
+        !open && "pointer-events-none",
         className,
       )}
       {...props}
@@ -112,7 +120,7 @@ function DialogContent({
   showCloseButton?: boolean;
   size?: DialogSize;
 }) {
-  const { open, actionsRef } = useDialogContext();
+  const { open, onExitComplete } = useDialogContext();
 
   return (
     <DialogPortal>
@@ -126,8 +134,8 @@ function DialogContent({
             initial="hidden"
             animate={open ? "visible" : "exit"}
             onAnimationComplete={(definition) => {
-              if (definition === "exit" && !open) {
-                actionsRef.current?.unmount();
+              if (definition === "exit") {
+                onExitComplete();
               }
             }}
           />
@@ -143,6 +151,7 @@ function DialogContent({
           DIALOG_SIZE_CLASSES[size],
           "dark:ring-foreground/15",
           "dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.08)]",
+          !open && "pointer-events-none",
           className,
         )}
         {...props}

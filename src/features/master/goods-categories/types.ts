@@ -49,3 +49,21 @@ export interface DeleteGoodsCategoryResult {
   deleted: boolean;
   message: string;
 }
+
+export interface GoodsCategoryFormDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  category: GoodsCategory | null;
+}
+
+export interface DeleteGoodsCategoryDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  category: GoodsCategory | null;
+}
+
+export interface ColorFieldProps {
+  value: string;
+  onChange: (color: string) => void;
+  disabled?: boolean;
+}

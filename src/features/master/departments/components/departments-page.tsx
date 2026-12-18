@@ -1,4 +1,3 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   Delete02Icon,
   Edit03Icon,
@@ -6,23 +5,27 @@ import {
   RefreshIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { cn } from "cn";
 import { useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
+import { OptionSelect } from "@/components/shared/option-select";
 import { Pagination } from "@/components/shared/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { cn } from "cn";
-import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
-import { OptionSelect } from "@/components/shared/option-select";
+import { useTableFilters } from "@/hooks/use-table-filters";
 import { DEPARTMENT_PAGE_SIZE, DEPARTMENT_STATUS_OPTIONS } from "../constants";
+import { useDepartmentMutations } from "../hooks/use-department-mutations";
 import { departmentListQuery } from "../queries";
 import type { Department, DepartmentListParams } from "../types";
 import { DeleteDepartmentDialog } from "./delete-department-dialog";
 import { DepartmentFormDialog } from "./department-form-dialog";
+import { fromFilterValue } from "@/lib/utils/filter";
 
 const routeApi = getRouteApi("/_authenticated/master/departments");
 
@@ -35,14 +38,28 @@ export const DepartmentsPage = () => {
 
   const [editing, setEditing] = useState<Department | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [formDialogKey, setFormDialogKey] = useState(0);
 
   const [deleting, setDeleting] = useState<Department | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-  const [searchKey, setSearchKey] = useState(0);
+  const { update } = useDepartmentMutations();
+
+  const { setParams, onSearch, resetFilters, hasFilter, inputKey } =
+    useTableFilters<DepartmentListParams>({
+      search,
+      updateSearch: (updater, replace) =>
+        navigate({
+          search: updater,
+          replace,
+        }),
+      filterKeys: ["q", "status"],
+      searchKey: "q",
+    });
 
   const {
     data: departments,
+    isLoading,
     isFetching,
     refetch,
   } = useQuery({
@@ -53,43 +70,33 @@ export const DepartmentsPage = () => {
     placeholderData: keepPreviousData,
   });
 
-  const hasFilter = Boolean(search.q || search.status);
+  const isActiveOf = (department: Department) => {
+    const variables = update.variables;
 
-  const setFilter = (filter: DepartmentListParams) =>
-    navigate({
-      search: (prev) => ({
-        ...prev,
-        page: undefined,
-        ...filter,
-      }),
-      replace: true,
-    });
+    const isSettling =
+      variables?.id === department.id && (update.isPending || (update.isSuccess && isFetching));
 
-  const { debounced: onSearch, cancel: cancelSearch } = useDebouncedCallback((value: string) => {
-    setFilter({
-      q: value.trim() || undefined,
-    });
-  }, 400);
+    return isSettling ? (variables.input.is_active ?? department.is_active) : department.is_active;
+  };
 
-  const resetFilters = () => {
-    cancelSearch();
-    setSearchKey((key) => key + 1);
-
-    setFilter({
-      q: undefined,
-      status: undefined,
+  const handleToggle = (department: Department, isActive: boolean) => {
+    update.mutate({
+      id: department.id,
+      input: {
+        is_active: isActive,
+      },
     });
   };
 
-  const fromValue = <T extends string>(value: string) => (value === ALL ? undefined : (value as T));
-
   const openCreateDialog = () => {
     setEditing(null);
+    setFormDialogKey((key) => key + 1);
     setIsFormOpen(true);
   };
 
   const openEditDialog = (department: Department) => {
     setEditing(department);
+    setFormDialogKey((key) => key + 1);
     setIsFormOpen(true);
   };
 
@@ -101,7 +108,7 @@ export const DepartmentsPage = () => {
   const toolbar = (
     <div className={cn("flex min-w-0 flex-col gap-2.5 p-3", isXl && "xl:flex-row xl:items-center")}>
       <Input
-        key={searchKey}
+        key={inputKey}
         type="search"
         defaultValue={search.q}
         onChange={(e) => onSearch(e.target.value)}
@@ -122,8 +129,8 @@ export const DepartmentsPage = () => {
           value={search.status ?? ALL}
           options={[{ value: ALL, label: "Semua status" }, ...DEPARTMENT_STATUS_OPTIONS]}
           onChange={(value) =>
-            setFilter({
-              status: fromValue<"active" | "inactive">(value),
+            setParams({
+              status: fromFilterValue<"active" | "inactive">(value),
             })
           }
         />
@@ -183,7 +190,7 @@ export const DepartmentsPage = () => {
         <div className="min-w-0">
           <h1 className="text-lg font-semibold tracking-tight">Departemen</h1>
           <p className="text-sm text-muted-foreground">
-            Kelola daftar departemen. Atasan diatur dari menu Karyawan. Klik baris untuk mengubah.
+            Kelola daftar departemen. Klik baris untuk mengubah.
           </p>
         </div>
 
@@ -193,7 +200,10 @@ export const DepartmentsPage = () => {
       </div>
 
       <DataTable<Department>
-        className="min-w-200 table-fixed"
+        className={cn(
+          "min-w-150 table-fixed transition-opacity",
+          isFetching && !isLoading && "opacity-70",
+        )}
         data={departments?.data ?? []}
         isLoading={isFetching}
         getRowKey={(department) => department.id}
@@ -203,14 +213,7 @@ export const DepartmentsPage = () => {
           departments && (
             <Pagination
               meta={departments.meta}
-              onPageChange={(page) =>
-                navigate({
-                  search: (prev) => ({
-                    ...prev,
-                    page,
-                  }),
-                })
-              }
+              onPageChange={(page) => setParams({ page }, { resetPage: false })}
             />
           )
         }
@@ -232,31 +235,43 @@ export const DepartmentsPage = () => {
             ),
           },
           {
-            id: "approvers",
-            header: "Atasan",
-            colClassName: "w-[280px]",
-            cell: (department) => (
-              <span className="block truncate text-xsm text-muted-foreground">
-                {department.approvers?.map((approver) => approver.full_name).join(", ") || "-"}
-              </span>
-            ),
-          },
-          {
             id: "status",
             header: "Status",
             colClassName: "w-28",
             cell: (department) => (
-              <Badge variant={department.is_active ? "success" : "destructive"}>
-                {department.is_active ? "Aktif" : "Nonaktif"}
+              <Badge variant={isActiveOf(department) ? "success" : "destructive"}>
+                {isActiveOf(department) ? "Aktif" : "Nonaktif"}
               </Badge>
             ),
           },
           {
             id: "actions",
             header: <span className="sr-only">Aksi</span>,
-            colClassName: "w-20",
+            colClassName: "w-28",
             cell: (department) => (
-              <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+              <div
+                className="flex items-center justify-end gap-1"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <span className="flex items-center px-1">
+                        <Switch
+                          size="sm"
+                          checked={isActiveOf(department)}
+                          disabled={update.isPending}
+                          aria-label={`${isActiveOf(department) ? "Nonaktifkan" : "Aktifkan"} departemen ${department.name}`}
+                          onCheckedChange={(checked) => handleToggle(department, checked)}
+                        />
+                      </span>
+                    }
+                  />
+                  <TooltipContent sideOffset={10}>
+                    {isActiveOf(department) ? "Nonaktifkan departemen" : "Aktifkan departemen"}
+                  </TooltipContent>
+                </Tooltip>
+
                 <Tooltip>
                   <TooltipTrigger
                     render={
@@ -295,7 +310,7 @@ export const DepartmentsPage = () => {
       />
 
       <DepartmentFormDialog
-        key={editing?.id ?? "create"}
+        key={`department-form-${formDialogKey}`}
         open={isFormOpen}
         onOpenChange={setIsFormOpen}
         department={editing}

@@ -13,7 +13,13 @@ import type {
 export const employeeService = {
   list: (params: EmployeeListParams, signal?: AbortSignal): Promise<EmployeeList> =>
     http
-      .get("master/employees", { searchParams: toSearchParams(params), signal })
+      .get("master/employees", {
+        searchParams: toSearchParams({
+          ...params,
+          without_approver: params.without_approver ? 1 : undefined,
+        }),
+        signal,
+      })
       .json<EmployeeList>(),
 
   detail: (id: string, signal?: AbortSignal): Promise<Employee> =>
