@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { LoaderCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,14 +12,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { toErrorMessage } from "@/lib/utils/api";
 import { useGoodsCategoryMutations } from "../hooks/use-goods-category-mutations";
-import type { GoodsCategory } from "../types";
-
-type DeleteGoodsCategoryDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  category: GoodsCategory | null;
-};
+import type { DeleteGoodsCategoryDialogProps } from "../types";
 
 export const DeleteGoodsCategoryDialog = ({
   open,
@@ -25,23 +22,34 @@ export const DeleteGoodsCategoryDialog = ({
   category,
 }: DeleteGoodsCategoryDialogProps) => {
   const { remove } = useGoodsCategoryMutations();
+  const { reset } = remove;
 
-  const onConfirm = async () => {
-    if (!category) return;
+  const isPending = remove.isPending;
+  const errorMessage = remove.isError ? toErrorMessage(remove.error) : null;
 
-    try {
-      await remove.mutateAsync(category.id);
-      onOpenChange(false);
-    } catch {
-      // Pesan galat sudah ditampilkan lewat toast oleh mutasi.
-    }
+  useEffect(() => {
+    if (open) reset();
+  }, [open, reset]);
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next && isPending) return;
+
+    onOpenChange(next);
+  };
+
+  const onConfirm = () => {
+    if (!category || isPending) return;
+
+    remove.mutate(category.id, {
+      onSuccess: () => onOpenChange(false),
+    });
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Hapus {category?.name}?</DialogTitle>
+          <DialogTitle>Hapus {category?.name ?? ""}?</DialogTitle>
 
           <DialogDescription>
             Kategori yang belum pernah dipakai akan dihapus. Bila sudah dipakai pada izin, kategori
@@ -49,18 +57,21 @@ export const DeleteGoodsCategoryDialog = ({
           </DialogDescription>
         </DialogHeader>
 
-        <DialogFooter>
-          <DialogClose
-            disabled={remove.isPending}
-            render={<Button variant="outline">Batal</Button>}
-          />
+        {errorMessage && (
+          <Alert variant="destructive" aria-live="polite">
+            <AlertDescription>{errorMessage}</AlertDescription>
+          </Alert>
+        )}
 
-          <Button variant="destructive" disabled={remove.isPending} onClick={onConfirm}>
-            {remove.isPending && (
+        <DialogFooter>
+          <DialogClose disabled={isPending} render={<Button variant="outline">Batal</Button>} />
+
+          <Button variant="destructive" disabled={isPending || !category} onClick={onConfirm}>
+            {isPending && (
               <HugeiconsIcon icon={LoaderCircleIcon} strokeWidth={2} className="animate-spin" />
             )}
 
-            {remove.isPending ? "Memproses..." : "Hapus"}
+            {isPending ? "Memproses..." : "Hapus"}
           </Button>
         </DialogFooter>
       </DialogContent>

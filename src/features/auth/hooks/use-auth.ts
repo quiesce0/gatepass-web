@@ -21,18 +21,19 @@ export const useAuth = () => {
   const changePassword = useMutation({
     mutationFn: (input: ChangePasswordInput) => authService.changePassword(input),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: AUTH_KEYS.me });
       toast.add(AUTH_TOAST.passwordChanged);
+      await queryClient.invalidateQueries({ queryKey: AUTH_KEYS.me });
     },
   });
 
   const logout = useMutation({
     mutationFn: () => authService.logout(),
     onSuccess: async () => {
-      queryClient.clear();
+      await queryClient.cancelQueries();
       queryClient.setQueryData(AUTH_KEYS.me, null);
-      toast.add(AUTH_TOAST.logoutSuccess);
       await router.navigate({ to: "/auth" });
+      queryClient.clear();
+      toast.add(AUTH_TOAST.logoutSuccess);
     },
     onError: () => {
       toast.add(AUTH_TOAST.logoutError);

@@ -5,7 +5,7 @@ import {
   ResetPasswordIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { cn } from "cn";
 import { useState } from "react";
@@ -15,14 +15,17 @@ import { Pagination } from "@/components/shared/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
-import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
+import { useTableFilters } from "@/hooks/use-table-filters";
 import { ROLE_LABELS, USER_PAGE_SIZE, USER_STATUS_OPTIONS } from "../constants";
+import { useUserMutations } from "../hooks/use-user-mutations";
 import { userListQuery, userOptionsQuery } from "../queries";
 import type { RoleCode, User, UserListParams } from "../types";
 import { ResetPasswordDialog } from "./reset-password-dialog";
 import { UserFormDialog } from "./user-form-dialog";
+import { fromFilterValue } from "@/lib/utils/filter";
 
 const routeApi = getRouteApi("/_authenticated/master/users");
 
@@ -41,41 +44,53 @@ export const UsersPage = () => {
   const [isResetPasswordDialogOpen, setIsResetPasswordDialogOpen] = useState(false);
   const [resetDialogKey, setResetDialogKey] = useState(0);
 
-  const [searchKey, setSearchKey] = useState(0);
+  const { setParams, onSearch, resetFilters, hasFilter, inputKey } =
+    useTableFilters<UserListParams>({
+      search,
+      updateSearch: (updater, replace) =>
+        navigate({
+          search: updater,
+          replace,
+        }),
+      filterKeys: ["q", "department_id", "role", "status"],
+      searchKey: "q",
+    });
 
   const {
     data: users,
+    isLoading,
     isFetching,
     refetch,
-  } = useQuery(userListQuery({ ...search, per_page: USER_PAGE_SIZE }));
+  } = useQuery({
+    ...userListQuery({
+      ...search,
+      per_page: USER_PAGE_SIZE,
+    }),
+    placeholderData: keepPreviousData,
+  });
 
   const { data: options } = useSuspenseQuery(userOptionsQuery());
 
-  const hasFilter = Boolean(search.q || search.department_id || search.role || search.status);
+  const { update } = useUserMutations();
 
-  const setFilter = (filter: UserListParams) =>
-    navigate({
-      search: (prev) => ({ ...prev, page: undefined, ...filter }),
-      replace: true,
-    });
+  const isActiveOf = (user: User) => {
+    const variables = update.variables;
 
-  const { debounced: onSearch, cancel: cancelSearch } = useDebouncedCallback((value: string) => {
-    setFilter({ q: value.trim() || undefined });
-  }, 400);
+    const isSettling =
+      variables?.id === user.id && (update.isPending || (update.isSuccess && isFetching));
 
-  const resetFilters = () => {
-    cancelSearch();
-    setSearchKey((key) => key + 1);
-
-    setFilter({
-      q: undefined,
-      department_id: undefined,
-      role: undefined,
-      status: undefined,
-    });
+    return isSettling ? (variables.input.is_active ?? user.is_active) : user.is_active;
   };
 
-  const fromValue = <T extends string>(value: string) => (value === ALL ? undefined : (value as T));
+  const handleToggle = (user: User, isActive: boolean) =>
+    update.mutate({
+      id: user.id,
+      input: {
+        email: user.email ?? "",
+        roles: user.roles.map((role) => role.code),
+        is_active: isActive,
+      },
+    });
 
   const openCreateDialog = () => {
     setEditing(null);
@@ -98,7 +113,7 @@ export const UsersPage = () => {
   const toolbar = (
     <div className="flex min-w-0 flex-col gap-2.5 p-3 xl:flex-row xl:items-center">
       <Input
-        key={searchKey}
+        key={inputKey}
         type="search"
         defaultValue={search.q}
         onChange={(e) => onSearch(e.target.value)}
@@ -126,7 +141,11 @@ export const UsersPage = () => {
               label: department.name,
             })),
           ]}
-          onChange={(value) => setFilter({ department_id: fromValue(value) })}
+          onChange={(value) =>
+            setParams({
+              department_id: fromFilterValue(value),
+            })
+          }
         />
 
         <OptionSelect
@@ -135,9 +154,16 @@ export const UsersPage = () => {
           value={search.role ?? ALL}
           options={[
             { value: ALL, label: "Semua role" },
-            ...Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label })),
+            ...Object.entries(ROLE_LABELS).map(([value, label]) => ({
+              value,
+              label,
+            })),
           ]}
-          onChange={(value) => setFilter({ role: fromValue<RoleCode>(value) })}
+          onChange={(value) =>
+            setParams({
+              role: fromFilterValue<RoleCode>(value),
+            })
+          }
         />
 
         <OptionSelect
@@ -145,7 +171,11 @@ export const UsersPage = () => {
           className="col-span-1 w-full min-w-0 xl:w-36 xl:shrink-0"
           value={search.status ?? ALL}
           options={[{ value: ALL, label: "Semua status" }, ...USER_STATUS_OPTIONS]}
-          onChange={(value) => setFilter({ status: fromValue<"active" | "inactive">(value) })}
+          onChange={(value) =>
+            setParams({
+              status: fromFilterValue<"active" | "inactive">(value),
+            })
+          }
         />
 
         <div
@@ -213,7 +243,10 @@ export const UsersPage = () => {
       </div>
 
       <DataTable<User>
-        className="min-w-245 table-fixed"
+        className={cn(
+          "min-w-255 table-fixed transition-opacity",
+          isFetching && !isLoading && "opacity-70",
+        )}
         data={users?.data ?? []}
         isLoading={isFetching}
         getRowKey={(user) => user.id}
@@ -223,7 +256,11 @@ export const UsersPage = () => {
           users && (
             <Pagination
               meta={users.meta}
-              onPageChange={(page) => navigate({ search: (prev) => ({ ...prev, page }) })}
+              onPageChange={(page) =>
+                setParams({ page } as Partial<UserListParams>, {
+                  resetPage: false,
+                })
+              }
             />
           )
         }
@@ -316,9 +353,31 @@ export const UsersPage = () => {
           {
             id: "actions",
             header: <span className="sr-only">Aksi</span>,
-            colClassName: "w-20",
+            colClassName: "w-28",
             cell: (user) => (
-              <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+              <div
+                className="flex items-center justify-end gap-1"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <span className="flex items-center px-1">
+                        <Switch
+                          size="sm"
+                          checked={isActiveOf(user)}
+                          disabled={update.isPending}
+                          aria-label={`${isActiveOf(user) ? "Nonaktifkan" : "Aktifkan"} akun ${user.full_name}`}
+                          onCheckedChange={(checked) => handleToggle(user, checked)}
+                        />
+                      </span>
+                    }
+                  />
+                  <TooltipContent sideOffset={10}>
+                    {isActiveOf(user) ? "Nonaktifkan akun" : "Aktifkan akun"}
+                  </TooltipContent>
+                </Tooltip>
+
                 <Tooltip>
                   <TooltipTrigger
                     render={
@@ -348,7 +407,7 @@ export const UsersPage = () => {
                       </Button>
                     }
                   />
-                  <TooltipContent side="top">Reset password</TooltipContent>
+                  <TooltipContent>Reset password</TooltipContent>
                 </Tooltip>
               </div>
             ),

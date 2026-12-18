@@ -46,8 +46,8 @@ export const DataTable = <T,>({
 
       <TableBody
         className={cn(
-          "transition-opacity duration-150",
-          isLoading && "pointer-events-none opacity-50",
+          "transition-opacity duration-200",
+          isLoading && "pointer-events-none opacity-80",
         )}
       >
         {data.length === 0 ? (

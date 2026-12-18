@@ -9,20 +9,23 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
+import { OptionSelect } from "@/components/shared/option-select";
 import { Pagination } from "@/components/shared/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { cn } from "cn";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
-import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
-import { OptionSelect } from "@/components/shared/option-select";
+import { useTableFilters } from "@/hooks/use-table-filters";
+import { cn } from "cn";
 import { GOODS_CATEGORY_PAGE_SIZE, GOODS_CATEGORY_STATUS_OPTIONS } from "../constants";
+import { useGoodsCategoryMutations } from "../hooks/use-goods-category-mutations";
 import { goodsCategoryListQuery } from "../queries";
 import type { GoodsCategory, GoodsCategoryListParams } from "../types";
 import { DeleteGoodsCategoryDialog } from "./delete-goods-category-dialog";
 import { GoodsCategoryFormDialog } from "./goods-category-form-dialog";
+import { fromFilterValue } from "@/lib/utils/filter";
 
 const routeApi = getRouteApi("/_authenticated/master/goods-categories");
 
@@ -35,14 +38,28 @@ export const GoodsCategoriesPage = () => {
 
   const [editing, setEditing] = useState<GoodsCategory | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [formDialogKey, setFormDialogKey] = useState(0);
 
   const [deleting, setDeleting] = useState<GoodsCategory | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-  const [searchKey, setSearchKey] = useState(0);
+  const { update } = useGoodsCategoryMutations();
+
+  const { setParams, onSearch, resetFilters, hasFilter, inputKey } =
+    useTableFilters<GoodsCategoryListParams>({
+      search,
+      updateSearch: (updater, replace) =>
+        navigate({
+          search: updater,
+          replace,
+        }),
+      filterKeys: ["q", "status"],
+      searchKey: "q",
+    });
 
   const {
     data: categories,
+    isLoading,
     isFetching,
     refetch,
   } = useQuery({
@@ -53,43 +70,33 @@ export const GoodsCategoriesPage = () => {
     placeholderData: keepPreviousData,
   });
 
-  const hasFilter = Boolean(search.q || search.status);
+  const isActiveOf = (category: GoodsCategory) => {
+    const variables = update.variables;
 
-  const setFilter = (filter: GoodsCategoryListParams) =>
-    navigate({
-      search: (prev) => ({
-        ...prev,
-        page: undefined,
-        ...filter,
-      }),
-      replace: true,
-    });
+    const isSettling =
+      variables?.id === category.id && (update.isPending || (update.isSuccess && isFetching));
 
-  const { debounced: onSearch, cancel: cancelSearch } = useDebouncedCallback((value: string) => {
-    setFilter({
-      q: value.trim() || undefined,
-    });
-  }, 400);
+    return isSettling ? (variables.input.is_active ?? category.is_active) : category.is_active;
+  };
 
-  const resetFilters = () => {
-    cancelSearch();
-    setSearchKey((key) => key + 1);
-
-    setFilter({
-      q: undefined,
-      status: undefined,
+  const handleToggle = (category: GoodsCategory, isActive: boolean) => {
+    update.mutate({
+      id: category.id,
+      input: {
+        is_active: isActive,
+      },
     });
   };
 
-  const fromValue = <T extends string>(value: string) => (value === ALL ? undefined : (value as T));
-
   const openCreateDialog = () => {
     setEditing(null);
+    setFormDialogKey((key) => key + 1);
     setIsFormOpen(true);
   };
 
   const openEditDialog = (category: GoodsCategory) => {
     setEditing(category);
+    setFormDialogKey((key) => key + 1);
     setIsFormOpen(true);
   };
 
@@ -101,7 +108,7 @@ export const GoodsCategoriesPage = () => {
   const toolbar = (
     <div className={cn("flex min-w-0 flex-col gap-2.5 p-3", isXl && "xl:flex-row xl:items-center")}>
       <Input
-        key={searchKey}
+        key={inputKey}
         type="search"
         defaultValue={search.q}
         onChange={(e) => onSearch(e.target.value)}
@@ -122,8 +129,8 @@ export const GoodsCategoriesPage = () => {
           value={search.status ?? ALL}
           options={[{ value: ALL, label: "Semua status" }, ...GOODS_CATEGORY_STATUS_OPTIONS]}
           onChange={(value) =>
-            setFilter({
-              status: fromValue<"active" | "inactive">(value),
+            setParams({
+              status: fromFilterValue<"active" | "inactive">(value),
             })
           }
         />
@@ -193,7 +200,10 @@ export const GoodsCategoriesPage = () => {
       </div>
 
       <DataTable<GoodsCategory>
-        className="min-w-245 table-fixed"
+        className={cn(
+          "min-w-245 table-fixed transition-opacity",
+          isFetching && !isLoading && "opacity-70",
+        )}
         data={categories?.data ?? []}
         isLoading={isFetching}
         getRowKey={(category) => category.id}
@@ -203,14 +213,7 @@ export const GoodsCategoriesPage = () => {
           categories && (
             <Pagination
               meta={categories.meta}
-              onPageChange={(page) =>
-                navigate({
-                  search: (prev) => ({
-                    ...prev,
-                    page,
-                  }),
-                })
-              }
+              onPageChange={(page) => setParams({ page }, { resetPage: false })}
             />
           )
         }
@@ -274,17 +277,39 @@ export const GoodsCategoriesPage = () => {
             header: "Status",
             colClassName: "w-28",
             cell: (category) => (
-              <Badge variant={category.is_active ? "success" : "destructive"}>
-                {category.is_active ? "Aktif" : "Nonaktif"}
+              <Badge variant={isActiveOf(category) ? "success" : "destructive"}>
+                {isActiveOf(category) ? "Aktif" : "Nonaktif"}
               </Badge>
             ),
           },
           {
             id: "actions",
             header: <span className="sr-only">Aksi</span>,
-            colClassName: "w-20",
+            colClassName: "w-28",
             cell: (category) => (
-              <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+              <div
+                className="flex items-center justify-end gap-1"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <span className="flex items-center px-1">
+                        <Switch
+                          size="sm"
+                          checked={isActiveOf(category)}
+                          disabled={update.isPending}
+                          aria-label={`${isActiveOf(category) ? "Nonaktifkan" : "Aktifkan"} kategori ${category.name}`}
+                          onCheckedChange={(checked) => handleToggle(category, checked)}
+                        />
+                      </span>
+                    }
+                  />
+                  <TooltipContent side="top" sideOffset={10}>
+                    {isActiveOf(category) ? "Nonaktifkan kategori" : "Aktifkan kategori"}
+                  </TooltipContent>
+                </Tooltip>
+
                 <Tooltip>
                   <TooltipTrigger
                     render={
@@ -323,7 +348,7 @@ export const GoodsCategoriesPage = () => {
       />
 
       <GoodsCategoryFormDialog
-        key={editing?.id ?? "create"}
+        key={`goods-category-form-${formDialogKey}`}
         open={isFormOpen}
         onOpenChange={setIsFormOpen}
         category={editing}

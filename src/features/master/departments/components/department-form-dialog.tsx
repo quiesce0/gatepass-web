@@ -21,13 +21,9 @@ import { toErrorMessage } from "@/lib/utils/api";
 import { cn } from "cn";
 import { useDepartmentMutations } from "../hooks/use-department-mutations";
 import { departmentFormSchema } from "../schemas";
-import type { Department } from "../types";
+import type { DepartmentFormDialogProps } from "../types";
 
-type DepartmentFormDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  department: Department | null;
-};
+const FORM_ID = "department-form";
 
 export const DepartmentFormDialog = ({
   open,
@@ -40,21 +36,38 @@ export const DepartmentFormDialog = ({
 
   const isPending = create.isPending || update.isPending;
 
+  const handleOpenChange = (next: boolean) => {
+    if (!next && isPending) return;
+
+    onOpenChange(next);
+  };
+
   const form = useForm({
     defaultValues: {
       name: department?.name ?? "",
       is_active: department?.is_active ?? true,
     },
+    listeners: {
+      onChange: () => {
+        setServerError(null);
+      },
+    },
     validators: {
       onSubmit: departmentFormSchema,
     },
-    onSubmit: async ({ value }) => {
+    onSubmit: async ({ value, formApi }) => {
       setServerError(null);
 
       try {
         const parsed = v.parse(departmentFormSchema, value);
 
         if (department) {
+          if (formApi.state.isDefaultValue) {
+            onOpenChange(false);
+
+            return;
+          }
+
           await update.mutateAsync({ id: department.id, input: parsed });
         } else {
           await create.mutateAsync({ name: parsed.name });
@@ -68,7 +81,7 @@ export const DepartmentFormDialog = ({
   });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="min-w-lg">
         <DialogHeader>
           <DialogTitle>{department ? `Ubah ${department.name}` : "Tambah departemen"}</DialogTitle>
@@ -79,6 +92,7 @@ export const DepartmentFormDialog = ({
         </DialogHeader>
 
         <form
+          id={FORM_ID}
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
@@ -86,67 +100,71 @@ export const DepartmentFormDialog = ({
             form.handleSubmit();
           }}
         >
-          {serverError && (
-            <Alert variant="destructive" aria-live="polite">
-              <AlertDescription>{serverError}</AlertDescription>
-            </Alert>
-          )}
+          <fieldset disabled={isPending} className="contents">
+            {serverError && (
+              <Alert variant="destructive" aria-live="polite">
+                <AlertDescription>{serverError}</AlertDescription>
+              </Alert>
+            )}
 
-          <form.Field name="name">
-            {(field) => {
-              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+            <form.Field name="name">
+              {(field) => {
+                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
-              return (
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor={field.name}>Nama departemen</Label>
+                return (
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor={field.name}>Nama departemen</Label>
 
-                  <Input
-                    id={field.name}
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    placeholder="Contoh: Production"
-                    autoComplete="off"
-                    aria-invalid={isInvalid}
-                    className={cn(
-                      isInvalid &&
-                        "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      placeholder="Contoh: Production"
+                      autoComplete="off"
+                      disabled={isPending}
+                      aria-invalid={isInvalid}
+                      className={cn(
+                        isInvalid &&
+                          "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+                      )}
+                    />
+
+                    {isInvalid && (
+                      <p className="text-xs text-destructive">
+                        {field.state.meta.errors[0]?.message}
+                      </p>
                     )}
-                  />
-
-                  {isInvalid && (
-                    <p className="text-xs text-destructive">
-                      {field.state.meta.errors[0]?.message}
-                    </p>
-                  )}
-                </div>
-              );
-            }}
-          </form.Field>
-
-          {department && (
-            <form.Field name="is_active">
-              {(field) => (
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    id={field.name}
-                    name={field.name}
-                    checked={field.state.value}
-                    onBlur={field.handleBlur}
-                    onCheckedChange={(checked) => field.handleChange(checked === true)}
-                  />
-
-                  <Label
-                    htmlFor={field.name}
-                    className="cursor-pointer text-xs font-normal text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    Departemen aktif
-                  </Label>
-                </div>
-              )}
+                  </div>
+                );
+              }}
             </form.Field>
-          )}
+
+            {department && (
+              <form.Field name="is_active">
+                {(field) => (
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id={field.name}
+                      name={field.name}
+                      checked={field.state.value}
+                      disabled={isPending}
+                      onBlur={field.handleBlur}
+                      onCheckedChange={(checked) => field.handleChange(checked === true)}
+                    />
+
+                    <Label
+                      htmlFor={field.name}
+                      className="cursor-pointer text-xs font-normal text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      Departemen aktif
+                    </Label>
+                  </div>
+                )}
+              </form.Field>
+            )}
+          </fieldset>
         </form>
 
         <DialogFooter>
@@ -155,9 +173,9 @@ export const DepartmentFormDialog = ({
           <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
             {([canSubmit, isSubmitting]) => (
               <Button
-                type="button"
+                type="submit"
+                form={FORM_ID}
                 disabled={!canSubmit || isSubmitting || isPending}
-                onClick={() => form.handleSubmit()}
               >
                 {(isSubmitting || isPending) && (
                   <HugeiconsIcon icon={LoaderCircleIcon} strokeWidth={2} className="animate-spin" />

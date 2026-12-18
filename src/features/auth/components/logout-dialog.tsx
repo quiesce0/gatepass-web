@@ -17,8 +17,14 @@ export const LogoutDialog = ({
   onConfirm,
   isPending = false,
 }: LogoutDialogProps) => {
+  const handleOpenChange = (next: boolean) => {
+    if (!next && isPending) return;
+
+    onOpenChange(next);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent size="sm">
         <DialogHeader>
           <DialogTitle>Keluar dari Aplikasi?</DialogTitle>

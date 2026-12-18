@@ -1,22 +1,26 @@
-import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Edit03Icon, FilterRemoveIcon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { cn } from "cn";
 import { useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
+import { OptionSelect } from "@/components/shared/option-select";
 import { Pagination } from "@/components/shared/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
-import { OptionSelect } from "@/components/shared/option-select";
+import { useTableFilters } from "@/hooks/use-table-filters";
 import { EMPLOYEE_PAGE_SIZE, EMPLOYEE_STATUS_OPTIONS, LEVEL_LABELS } from "../constants";
+import { useEmployeeMutations } from "../hooks/use-employee-mutations";
 import { employeeListQuery, employeeOptionsQuery } from "../queries";
 import type { Employee, EmployeeLevel, EmployeeListParams } from "../types";
 import { EmployeeFormDialog } from "./employee-form-dialog";
-import { cn } from "cn";
+import { fromFilterValue } from "@/lib/utils/filter";
 
 const routeApi = getRouteApi("/_authenticated/master/employees");
 
@@ -29,11 +33,23 @@ export const EmployeesPage = () => {
 
   const [editing, setEditing] = useState<Employee | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [dialogKey, setDialogKey] = useState(0);
 
-  const [searchKey, setSearchKey] = useState(0);
+  const { setParams, onSearch, resetFilters, hasFilter, inputKey } =
+    useTableFilters<EmployeeListParams>({
+      search,
+      updateSearch: (updater, replace) =>
+        navigate({
+          search: updater,
+          replace,
+        }),
+      filterKeys: ["q", "department_id", "level", "status", "without_approver"],
+      searchKey: "q",
+    });
 
   const {
     data: employees,
+    isLoading,
     isFetching,
     refetch,
   } = useQuery({
@@ -46,52 +62,47 @@ export const EmployeesPage = () => {
 
   const { data: options } = useSuspenseQuery(employeeOptionsQuery());
 
-  const hasFilter = Boolean(search.q || search.department_id || search.level || search.status);
+  const { update } = useEmployeeMutations();
 
-  const setFilter = (filter: EmployeeListParams) =>
-    navigate({
-      search: (prev) => ({
-        ...prev,
-        page: undefined,
-        ...filter,
-      }),
-      replace: true,
-    });
+  const isActiveOf = (employee: Employee) => {
+    const variables = update.variables;
 
-  const { debounced: onSearch, cancel: cancelSearch } = useDebouncedCallback((value: string) => {
-    setFilter({
-      q: value.trim() || undefined,
-    });
-  }, 400);
+    const isSettling =
+      variables?.id === employee.id && (update.isPending || (update.isSuccess && isFetching));
 
-  const resetFilters = () => {
-    cancelSearch();
-    setSearchKey((key) => key + 1);
+    return isSettling ? (variables.input.is_active ?? employee.is_active) : employee.is_active;
+  };
 
-    setFilter({
-      q: undefined,
-      department_id: undefined,
-      level: undefined,
-      status: undefined,
+  const handleToggle = (employee: Employee, isActive: boolean) => {
+    update.mutate({
+      id: employee.id,
+      input: {
+        national_id: employee.national_id,
+        full_name: employee.full_name,
+        department_id: employee.department?.id ?? "",
+        level: employee.level,
+        approver_ids: employee.approvers.map((approver) => approver.id),
+        is_active: isActive,
+      },
     });
   };
 
-  const fromValue = <T extends string>(value: string) => (value === ALL ? undefined : (value as T));
-
   const openCreateDialog = () => {
     setEditing(null);
+    setDialogKey((key) => key + 1);
     setIsDialogOpen(true);
   };
 
   const openEditDialog = (employee: Employee) => {
     setEditing(employee);
+    setDialogKey((key) => key + 1);
     setIsDialogOpen(true);
   };
 
   const toolbar = (
     <div className={cn("flex min-w-0 flex-col gap-2.5 p-3", isXl && "xl:flex-row xl:items-center")}>
       <Input
-        key={searchKey}
+        key={inputKey}
         type="search"
         defaultValue={search.q}
         onChange={(e) => onSearch(e.target.value)}
@@ -99,6 +110,15 @@ export const EmployeesPage = () => {
         aria-label="Cari karyawan"
         className="w-full min-w-0 xl:max-w-xs"
       />
+
+      <Label className="flex cursor-pointer items-center gap-2 text-xs font-normal text-muted-foreground xl:shrink-0">
+        <Switch
+          size="sm"
+          checked={Boolean(search.without_approver)}
+          onCheckedChange={(checked) => setParams({ without_approver: checked ? true : undefined })}
+        />
+        Belum ada atasan
+      </Label>
 
       <div
         className={cn(
@@ -118,8 +138,8 @@ export const EmployeesPage = () => {
             })),
           ]}
           onChange={(value) =>
-            setFilter({
-              department_id: fromValue(value),
+            setParams({
+              department_id: fromFilterValue(value),
             })
           }
         />
@@ -136,8 +156,8 @@ export const EmployeesPage = () => {
             })),
           ]}
           onChange={(value) =>
-            setFilter({
-              level: fromValue<EmployeeLevel>(value),
+            setParams({
+              level: fromFilterValue<EmployeeLevel>(value),
             })
           }
         />
@@ -148,8 +168,8 @@ export const EmployeesPage = () => {
           value={search.status ?? ALL}
           options={[{ value: ALL, label: "Semua status" }, ...EMPLOYEE_STATUS_OPTIONS]}
           onChange={(value) =>
-            setFilter({
-              status: fromValue<"active" | "inactive">(value),
+            setParams({
+              status: fromFilterValue<"active" | "inactive">(value),
             })
           }
         />
@@ -209,7 +229,7 @@ export const EmployeesPage = () => {
         <div className="min-w-0">
           <h1 className="text-lg font-semibold tracking-tight">Karyawan</h1>
           <p className="text-sm text-muted-foreground">
-            Kelola data karyawan dan atasan departemen. Klik baris untuk mengubah.
+            Kelola data karyawan dan atasannya. Klik baris untuk mengubah.
           </p>
         </div>
 
@@ -219,7 +239,10 @@ export const EmployeesPage = () => {
       </div>
 
       <DataTable<Employee>
-        className="min-w-245 table-fixed"
+        className={cn(
+          "min-w-245 table-fixed transition-opacity",
+          isFetching && !isLoading && "opacity-70",
+        )}
         data={employees?.data ?? []}
         isLoading={isFetching}
         getRowKey={(employee) => employee.id}
@@ -229,14 +252,7 @@ export const EmployeesPage = () => {
           employees && (
             <Pagination
               meta={employees.meta}
-              onPageChange={(page) =>
-                navigate({
-                  search: (prev) => ({
-                    ...prev,
-                    page,
-                  }),
-                })
-              }
+              onPageChange={(page) => setParams({ page }, { resetPage: false })}
             />
           )
         }
@@ -270,14 +286,44 @@ export const EmployeesPage = () => {
           },
           {
             id: "approver",
-            header: "Atasan di",
+            header: "Atasan",
             colClassName: "w-[200px]",
-            cell: (employee) => (
-              <span className="block truncate text-xsm text-muted-foreground">
-                {employee.approving_departments.map((department) => department.name).join(", ") ||
-                  "-"}
-              </span>
-            ),
+            cell: (employee) => {
+              if (employee.approvers.length === 0) {
+                return employee.level === "MANAGER" ? (
+                  <span className="text-xsm text-muted-foreground">-</span>
+                ) : (
+                  <span className="text-xsm text-destructive">Belum diatur</span>
+                );
+              }
+
+              const [first, ...rest] = employee.approvers;
+
+              return (
+                <div className="flex min-w-0 max-w-full items-center gap-1.5">
+                  <span className="truncate text-xsm">{first.full_name}</span>
+
+                  {rest.length > 0 && (
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <span className="shrink-0 cursor-default text-xxs font-medium text-muted-foreground">
+                            +{rest.length}
+                          </span>
+                        }
+                      />
+                      <TooltipContent side="top">
+                        <div className="flex flex-col gap-1">
+                          {rest.map((approver) => (
+                            <span key={approver.id}>{approver.full_name}</span>
+                          ))}
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+                </div>
+              );
+            },
           },
           {
             id: "account",
@@ -294,17 +340,39 @@ export const EmployeesPage = () => {
             header: "Status",
             colClassName: "w-28",
             cell: (employee) => (
-              <Badge variant={employee.is_active ? "success" : "destructive"}>
-                {employee.is_active ? "Aktif" : "Nonaktif"}
+              <Badge variant={isActiveOf(employee) ? "success" : "destructive"}>
+                {isActiveOf(employee) ? "Aktif" : "Nonaktif"}
               </Badge>
             ),
           },
           {
             id: "actions",
             header: <span className="sr-only">Aksi</span>,
-            colClassName: "w-16",
+            colClassName: "w-24",
             cell: (employee) => (
-              <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+              <div
+                className="flex items-center justify-end gap-1"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <span className="flex items-center px-1">
+                        <Switch
+                          size="sm"
+                          checked={isActiveOf(employee)}
+                          disabled={update.isPending}
+                          aria-label={`${isActiveOf(employee) ? "Nonaktifkan" : "Aktifkan"} karyawan ${employee.full_name}`}
+                          onCheckedChange={(checked) => handleToggle(employee, checked)}
+                        />
+                      </span>
+                    }
+                  />
+                  <TooltipContent sideOffset={10}>
+                    {isActiveOf(employee) ? "Nonaktifkan karyawan" : "Aktifkan karyawan"}
+                  </TooltipContent>
+                </Tooltip>
+
                 <Tooltip>
                   <TooltipTrigger
                     render={
@@ -327,7 +395,7 @@ export const EmployeesPage = () => {
       />
 
       <EmployeeFormDialog
-        key={editing?.id ?? "create"}
+        key={`employee-form-${dialogKey}`}
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         employee={editing}
