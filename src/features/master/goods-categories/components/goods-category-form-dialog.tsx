@@ -3,9 +3,9 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
 import * as v from "valibot";
+import { CheckboxField } from "@/components/shared/checkbox-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogClose,
@@ -151,7 +151,7 @@ export const GoodsCategoryFormDialog = ({
                       aria-invalid={isInvalid}
                       className={cn(
                         isInvalid &&
-                          "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+                        "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
                       )}
                     />
 
@@ -245,51 +245,32 @@ export const GoodsCategoryFormDialog = ({
 
             <form.Field name="requires_vehicle">
               {(field) => (
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={field.name}
-                      name={field.name}
-                      checked={field.state.value}
-                      disabled={isUsed || isPending}
-                      onBlur={field.handleBlur}
-                      onCheckedChange={(checked) => field.handleChange(checked === true)}
-                    />
-
-                    <Label htmlFor={field.name} className="cursor-pointer text-sm font-normal">
-                      Wajib data kendaraan
-                    </Label>
-                  </div>
-
-                  <p className="ps-6 text-xs text-muted-foreground">
-                    {isUsed
+                <CheckboxField
+                  id={field.name}
+                  label="Wajib data kendaraan"
+                  description={
+                    isUsed
                       ? "Kategori sudah dipakai pada izin, sehingga aturan ini tidak dapat diubah."
-                      : "No. Pol dan Driver wajib diisi, daftar barang menjadi opsional."}
-                  </p>
-                </div>
+                      : "No. Pol dan Driver wajib diisi, daftar barang menjadi opsional."
+                  }
+                  checked={field.state.value}
+                  disabled={isUsed || isPending}
+                  onCheckedChange={field.handleChange}
+                />
               )}
             </form.Field>
 
             {category && (
               <form.Field name="is_active">
                 {(field) => (
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={field.name}
-                      name={field.name}
-                      checked={field.state.value}
-                      disabled={isPending}
-                      onBlur={field.handleBlur}
-                      onCheckedChange={(checked) => field.handleChange(checked === true)}
-                    />
-
-                    <Label
-                      htmlFor={field.name}
-                      className="cursor-pointer text-xs font-normal text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      Kategori aktif
-                    </Label>
-                  </div>
+                  <CheckboxField
+                    id={field.name}
+                    label="Status aktif"
+                    description="Jika dinonaktifkan, kategori tidak muncul di pilihan pengajuan izin."
+                    checked={field.state.value}
+                    disabled={isPending}
+                    onCheckedChange={field.handleChange}
+                  />
                 )}
               </form.Field>
             )}

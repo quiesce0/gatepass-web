@@ -3,7 +3,7 @@ import { toast } from "@/lib/toast";
 import { USER_KEYS } from "../../users/constants";
 import { EMPLOYEE_KEYS, EMPLOYEE_TOAST } from "../constants";
 import { employeeService } from "../services";
-import type { CreateEmployeeInput, UpdateEmployeeInput } from "../types";
+import type { CreateEmployeeInput, EmployeeImportRow, UpdateEmployeeInput } from "../types";
 import { toErrorMessage } from "@/lib/utils/api";
 
 export const useEmployeeMutations = () => {
@@ -37,5 +37,13 @@ export const useEmployeeMutations = () => {
     onError,
   });
 
-  return { create, update };
+  const importEmployees = useMutation({
+    mutationFn: (rows: EmployeeImportRow[]) => employeeService.import(rows),
+    onSuccess: (result) => {
+      toast.add({ title: result.message, type: "success" });
+      refreshLists();
+    },
+  });
+
+  return { create, update, importEmployees };
 };

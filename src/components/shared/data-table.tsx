@@ -1,3 +1,5 @@
+import { Archive04Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
 import {
   Table,
@@ -44,18 +46,14 @@ export const DataTable = <T,>({
         </TableRow>
       </TableHeader>
 
-      <TableBody
-        className={cn(
-          "transition-opacity duration-200",
-          isLoading && "pointer-events-none opacity-80",
-        )}
-      >
+      <TableBody>
         {data.length === 0 ? (
-          <TableRow>
+          <TableRow className="hover:bg-transparent">
             <TableCell colSpan={columns.length} className="h-48">
               {emptyState ?? (
                 <div className="flex flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
-                  Tidak ada data
+                  <HugeiconsIcon icon={Archive04Icon} strokeWidth={1.5} size={24} />
+                  <span>Tidak ada data</span>
                 </div>
               )}
             </TableCell>

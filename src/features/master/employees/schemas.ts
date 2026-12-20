@@ -5,31 +5,50 @@ import { MAX_APPROVERS } from "./utils";
 
 const levelSchema = v.picklist(Object.keys(LEVEL_LABELS) as EmployeeLevel[], "Level tidak valid");
 
-export const employeeFormSchema = v.object({
-  national_id: v.pipe(
-    v.string(),
-    v.trim(),
-    v.nonEmpty("NIK wajib diisi"),
-    v.maxLength(30, "NIK maksimal 30 karakter"),
+export const employeeFormSchema = v.pipe(
+  v.object({
+    national_id: v.pipe(
+      v.string(),
+      v.trim(),
+      v.nonEmpty("NIK wajib diisi"),
+      v.maxLength(30, "NIK maksimal 30 karakter"),
+    ),
+    full_name: v.pipe(
+      v.string(),
+      v.trim(),
+      v.nonEmpty("Nama wajib diisi"),
+      v.maxLength(100, "Nama maksimal 100 karakter"),
+    ),
+    department_id: v.pipe(
+      v.string(),
+      v.nonEmpty("Departemen wajib dipilih"),
+      v.uuid("Format ID departemen tidak valid"),
+    ),
+    level: levelSchema,
+    self_approve: v.boolean(),
+    approver_ids: v.pipe(
+      v.array(v.pipe(v.string(), v.uuid())),
+      v.maxLength(MAX_APPROVERS, `Maksimal ${MAX_APPROVERS} atasan`),
+    ),
+    is_active: v.boolean(),
+  }),
+  v.forward(
+    v.partialCheck(
+      [["level"], ["self_approve"]],
+      (input) => !input.self_approve || input.level === "SUPERVISOR",
+      "Persetujuan sendiri hanya untuk Supervisor",
+    ),
+    ["self_approve"],
   ),
-  full_name: v.pipe(
-    v.string(),
-    v.trim(),
-    v.nonEmpty("Nama wajib diisi"),
-    v.maxLength(100, "Nama maksimal 100 karakter"),
+  v.forward(
+    v.partialCheck(
+      [["self_approve"], ["approver_ids"]],
+      (input) => !input.self_approve || input.approver_ids.length === 0,
+      "Persetujuan sendiri tidak dapat digabung dengan atasan",
+    ),
+    ["self_approve"],
   ),
-  department_id: v.pipe(
-    v.string(),
-    v.nonEmpty("Departemen wajib dipilih"),
-    v.uuid("Format ID departemen tidak valid"),
-  ),
-  level: levelSchema,
-  approver_ids: v.pipe(
-    v.array(v.pipe(v.string(), v.uuid())),
-    v.maxLength(MAX_APPROVERS, `Maksimal ${MAX_APPROVERS} atasan`),
-  ),
-  is_active: v.boolean(),
-});
+);
 
 export const employeeSearchSchema = v.object({
   page: v.fallback(v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))), undefined),

@@ -3,9 +3,9 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
 import * as v from "valibot";
+import { CheckboxField } from "@/components/shared/checkbox-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogClose,
@@ -127,7 +127,7 @@ export const DepartmentFormDialog = ({
                       aria-invalid={isInvalid}
                       className={cn(
                         isInvalid &&
-                          "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+                        "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
                       )}
                     />
 
@@ -144,23 +144,14 @@ export const DepartmentFormDialog = ({
             {department && (
               <form.Field name="is_active">
                 {(field) => (
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={field.name}
-                      name={field.name}
-                      checked={field.state.value}
-                      disabled={isPending}
-                      onBlur={field.handleBlur}
-                      onCheckedChange={(checked) => field.handleChange(checked === true)}
-                    />
-
-                    <Label
-                      htmlFor={field.name}
-                      className="cursor-pointer text-xs font-normal text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      Departemen aktif
-                    </Label>
-                  </div>
+                  <CheckboxField
+                    id={field.name}
+                    label="Status aktif"
+                    description="Jika dinonaktifkan, departemen tidak muncul di pilihan form karyawan."
+                    checked={field.state.value}
+                    disabled={isPending}
+                    onCheckedChange={field.handleChange}
+                  />
                 )}
               </form.Field>
             )}

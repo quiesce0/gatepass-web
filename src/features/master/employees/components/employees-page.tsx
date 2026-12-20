@@ -1,4 +1,10 @@
-import { Edit03Icon, FilterRemoveIcon, RefreshIcon } from "@hugeicons/core-free-icons";
+import {
+  Edit03Icon,
+  FilterRemoveIcon,
+  RefreshIcon,
+  UserRemove01Icon,
+  Upload01Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
@@ -10,17 +16,19 @@ import { Pagination } from "@/components/shared/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Toggle } from "@/components/ui/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
 import { useTableFilters } from "@/hooks/use-table-filters";
+import { buttonVariants } from "@/components/ui/variants/button-variants";
+import { fromFilterValue } from "@/lib/utils/filter";
 import { EMPLOYEE_PAGE_SIZE, EMPLOYEE_STATUS_OPTIONS, LEVEL_LABELS } from "../constants";
 import { useEmployeeMutations } from "../hooks/use-employee-mutations";
 import { employeeListQuery, employeeOptionsQuery } from "../queries";
 import type { Employee, EmployeeLevel, EmployeeListParams } from "../types";
+import { EmployeeImportDialog } from "./employees-import-dialog";
 import { EmployeeFormDialog } from "./employee-form-dialog";
-import { fromFilterValue } from "@/lib/utils/filter";
 
 const routeApi = getRouteApi("/_authenticated/master/employees");
 
@@ -34,6 +42,8 @@ export const EmployeesPage = () => {
   const [editing, setEditing] = useState<Employee | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogKey, setDialogKey] = useState(0);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [importKey, setImportKey] = useState(0);
 
   const { setParams, onSearch, resetFilters, hasFilter, inputKey } =
     useTableFilters<EmployeeListParams>({
@@ -62,7 +72,7 @@ export const EmployeesPage = () => {
 
   const { data: options } = useSuspenseQuery(employeeOptionsQuery());
 
-  const { update } = useEmployeeMutations();
+  const { update, importEmployees } = useEmployeeMutations();
 
   const isActiveOf = (employee: Employee) => {
     const variables = update.variables;
@@ -81,10 +91,16 @@ export const EmployeesPage = () => {
         full_name: employee.full_name,
         department_id: employee.department?.id ?? "",
         level: employee.level,
+        self_approve: employee.self_approve,
         approver_ids: employee.approvers.map((approver) => approver.id),
         is_active: isActive,
       },
     });
+  };
+
+  const openImportDialog = () => {
+    setImportKey((key) => key + 1);
+    setIsImportOpen(true);
   };
 
   const openCreateDialog = () => {
@@ -110,15 +126,6 @@ export const EmployeesPage = () => {
         aria-label="Cari karyawan"
         className="w-full min-w-0 xl:max-w-xs"
       />
-
-      <Label className="flex cursor-pointer items-center gap-2 text-xs font-normal text-muted-foreground xl:shrink-0">
-        <Switch
-          size="sm"
-          checked={Boolean(search.without_approver)}
-          onCheckedChange={(checked) => setParams({ without_approver: checked ? true : undefined })}
-        />
-        Belum ada atasan
-      </Label>
 
       <div
         className={cn(
@@ -201,6 +208,27 @@ export const EmployeesPage = () => {
           <Tooltip>
             <TooltipTrigger
               render={
+                <Toggle
+                  pressed={Boolean(search.without_approver)}
+                  onPressedChange={(pressed) =>
+                    setParams({ without_approver: pressed ? true : undefined })
+                  }
+                  aria-label="Tampilkan karyawan yang belum ada atasan"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "icon" }),
+                    "data-pressed:bg-accent data-pressed:text-accent-foreground",
+                  )}
+                >
+                  <HugeiconsIcon icon={UserRemove01Icon} strokeWidth={2} />
+                </Toggle>
+              }
+            />
+            <TooltipContent side="top">Belum ada atasan</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
                 <Button
                   variant="outline"
                   size="icon"
@@ -233,9 +261,16 @@ export const EmployeesPage = () => {
           </p>
         </div>
 
-        <Button className="w-full sm:w-auto" onClick={openCreateDialog}>
-          Tambah karyawan
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button variant="outline" className="w-full sm:w-auto" onClick={openImportDialog}>
+            <HugeiconsIcon icon={Upload01Icon} strokeWidth={2} />
+            Impor Excel
+          </Button>
+
+          <Button className="w-full sm:w-auto" onClick={openCreateDialog}>
+            Tambah karyawan
+          </Button>
+        </div>
       </div>
 
       <DataTable<Employee>
@@ -290,6 +325,14 @@ export const EmployeesPage = () => {
             colClassName: "w-[200px]",
             cell: (employee) => {
               if (employee.approvers.length === 0) {
+                if (employee.self_approve) {
+                  return (
+                    <span className="block cursor-default truncate text-xsm text-muted-foreground">
+                      Setujui sendiri
+                    </span>
+                  );
+                }
+
                 return employee.level === "MANAGER" ? (
                   <span className="text-xsm text-muted-foreground">-</span>
                 ) : (
@@ -392,6 +435,15 @@ export const EmployeesPage = () => {
             ),
           },
         ]}
+      />
+
+      <EmployeeImportDialog
+        key={`employee-import-${importKey}`}
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        onConfirm={async (rows) => {
+          await importEmployees.mutateAsync(rows);
+        }}
       />
 
       <EmployeeFormDialog

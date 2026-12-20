@@ -36,3 +36,28 @@ export const toErrorMessage = (error: unknown): string => {
       return "Terjadi kesalahan. Coba lagi.";
   }
 };
+
+/**
+ * All user-facing error messages. For 422 responses, includes all field errors.
+ * When `limit` is provided, remaining errors are summarized as "+N more issues".
+ */
+export const toErrorMessages = (error: unknown, limit?: number): string[] => {
+  if (!(error instanceof HTTPError) || error.response.status !== 422) {
+    return [toErrorMessage(error)];
+  }
+
+  const body = error.data as ValidationErrorBody | undefined;
+  const messages = [...new Set(Object.values(body?.errors ?? {}).flat())];
+
+  if (messages.length === 0) {
+    return [body?.message ?? "Invalid data."];
+  }
+
+  if (limit === undefined || messages.length <= limit) {
+    return messages;
+  }
+
+  const remaining = messages.length - limit;
+  return [...messages.slice(0, limit), `+${remaining} more ${remaining === 1 ? "issue" : "issues"}`];
+};
+

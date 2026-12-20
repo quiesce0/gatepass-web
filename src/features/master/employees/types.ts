@@ -35,6 +35,7 @@ export interface Employee {
   full_name: string;
   department: Department | null;
   level: EmployeeLevel;
+  self_approve: boolean;
   is_active: boolean;
   approvers: EmployeeApprover[];
   subordinates_count?: number;
@@ -75,6 +76,7 @@ export interface EmployeeInput {
   full_name: string;
   department_id: string;
   level: EmployeeLevel;
+  self_approve: boolean;
   approver_ids: string[];
   is_active: boolean;
 }
@@ -91,4 +93,31 @@ export interface EmployeeFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   employee: Employee | null;
+}
+
+export interface EmployeeImportRow {
+  row: number;
+  national_id: string;
+  full_name: string;
+  department_name: string;
+  department_id: string | null;
+  level: EmployeeLevel | null;
+  level_label: string;
+  approver_national_ids: string[];
+  errors: string[];
+}
+
+export type EmployeeImportResult =
+  | { ok: true; rows: EmployeeImportRow[] }
+  | { ok: false; message: string };
+
+export interface EmployeeImportResponse {
+  created: number;
+  message: string;
+}
+
+export interface EmployeeImportDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onConfirm: (rows: EmployeeImportRow[]) => Promise<void> | void;
 }

@@ -1,12 +1,24 @@
-import { useQuery } from "@tanstack/react-query";
-import { LoaderCircleIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useForm } from "@tanstack/react-form";
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { cn } from "cn";
+import { Fragment, useState } from "react";
 import * as v from "valibot";
 import { CheckboxField } from "@/components/shared/checkbox-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from "@/components/ui/combobox";
 import {
   Dialog,
   DialogClose,
@@ -18,25 +30,27 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
 import { toErrorMessage } from "@/lib/utils/api";
-import { cn } from "cn";
-import { OptionSelect } from "@/components/shared/option-select";
 import { LEVEL_LABELS } from "../constants";
 import { useEmployeeMutations } from "../hooks/use-employee-mutations";
 import { employeeOptionsQuery } from "../queries";
 import { employeeFormSchema } from "../schemas";
 import type { ApproverCandidate, EmployeeFormDialogProps, EmployeeLevel } from "../types";
 import { eligibleApprovers, LEVEL_RANK } from "../utils";
-import { ApproverPicker } from "./approver-picker";
 
 const FORM_ID = "employee-form";
 
 const INVALID_CLASS =
   "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20";
 
+const toApproverLabel = (candidate: ApproverCandidate) =>
+  `${candidate.national_id} - ${candidate.full_name}`;
+
 export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFormDialogProps) => {
   const { create, update } = useEmployeeMutations();
   const { data: options } = useQuery(employeeOptionsQuery());
+  const approverAnchor = useComboboxAnchor();
 
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -46,9 +60,15 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
     (department) => department.is_active || department.id === employee?.department?.id,
   );
 
-  const departmentNames = Object.fromEntries(
-    (options?.departments ?? []).map((department) => [department.id, department.name]),
-  );
+  const departmentOptions = departments.map((department) => ({
+    id: department.id,
+    label: department.name,
+  }));
+
+  const levelOptions = Object.entries(LEVEL_LABELS).map(([value, label]) => ({
+    value: value as EmployeeLevel,
+    label: label as string,
+  }));
 
   const candidateById = new Map<string, ApproverCandidate>();
 
@@ -74,6 +94,7 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
       full_name: employee?.full_name ?? "",
       department_id: employee?.department?.id ?? "",
       level: (employee?.level ?? "STAFF") as EmployeeLevel,
+      self_approve: employee?.self_approve ?? false,
       approver_ids: employee?.approvers.map((approver) => approver.id) ?? ([] as string[]),
       is_active: employee?.is_active ?? true,
     },
@@ -112,7 +133,7 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="min-w-lg">
+      <DialogContent className="w-full max-w-lg">
         <DialogHeader>
           <DialogTitle>{employee ? `Ubah ${employee.full_name}` : "Tambah karyawan"}</DialogTitle>
 
@@ -212,25 +233,49 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
               <form.Field name="department_id">
                 {(field) => {
                   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+                  const selectedDepartment = departmentOptions.find(
+                    (department) => department.id === field.state.value,
+                  );
+                  const hasDepartments = departmentOptions.length > 0;
 
                   return (
                     <div className="flex flex-col gap-1.5">
-                      <Label>Departemen</Label>
+                      <Label htmlFor={field.name}>Departemen</Label>
 
-                      <OptionSelect
-                        label="Departemen"
-                        className="w-full"
-                        placeholder="Pilih departemen"
-                        value={field.state.value || null}
-                        options={departments.map((department) => ({
-                          value: department.id,
-                          label: department.name,
-                        }))}
-                        onChange={(value) => {
-                          field.handleChange(value);
+                      <Combobox
+                        items={departmentOptions.map((department) => department.label)}
+                        value={selectedDepartment?.label ?? null}
+                        onValueChange={(value) => {
+                          const department = departmentOptions.find((item) => item.label === value);
+
+                          field.handleChange(department?.id ?? "");
                           field.handleBlur();
                         }}
-                      />
+                      >
+                        <ComboboxInput
+                          id={field.name}
+                          placeholder={
+                            hasDepartments ? "Cari departemen..." : "Tidak ada departemen tersedia"
+                          }
+                          aria-invalid={isInvalid}
+                          disabled={!hasDepartments || isPending}
+                          className={cn("w-full", isInvalid && INVALID_CLASS)}
+                        />
+
+                        {hasDepartments && (
+                          <ComboboxContent>
+                            <ComboboxEmpty>Departemen tidak ditemukan.</ComboboxEmpty>
+
+                            <ComboboxList>
+                              {(item) => (
+                                <ComboboxItem key={item} value={item}>
+                                  {item}
+                                </ComboboxItem>
+                              )}
+                            </ComboboxList>
+                          </ComboboxContent>
+                        )}
+                      </Combobox>
 
                       {isInvalid && (
                         <p className="text-xs text-destructive">
@@ -243,71 +288,201 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
               </form.Field>
 
               <form.Field name="level">
-                {(field) => (
-                  <div className="flex flex-col gap-1.5">
-                    <Label>Level</Label>
+                {(field) => {
+                  const selectedLevel = levelOptions.find(
+                    (level) => level.value === field.state.value,
+                  );
 
-                    <OptionSelect
-                      label="Level"
-                      className="w-full"
-                      value={field.state.value}
-                      options={Object.entries(LEVEL_LABELS).map(([value, label]) => ({
-                        value,
-                        label,
-                      }))}
-                      onChange={(value) => {
-                        const next = value as EmployeeLevel;
+                  return (
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor={field.name}>Level</Label>
 
-                        field.handleChange(next);
+                      <Combobox
+                        items={levelOptions.map((level) => level.label)}
+                        value={selectedLevel?.label ?? null}
+                        onValueChange={(value) => {
+                          const level = levelOptions.find((item) => item.label === value);
 
-                        // Atasan harus berlevel lebih tinggi; buang yang tidak lagi memenuhi.
-                        form.setFieldValue(
-                          "approver_ids",
-                          form.getFieldValue("approver_ids").filter((id) => {
-                            const candidate = candidateById.get(id);
+                          if (!level) return;
 
-                            return candidate
-                              ? LEVEL_RANK[candidate.level] > LEVEL_RANK[next]
-                              : false;
-                          }),
-                        );
-                      }}
-                    />
-                  </div>
-                )}
+                          field.handleChange(level.value);
+
+                          if (level.value !== "SUPERVISOR") {
+                            form.setFieldValue("self_approve", false);
+                          }
+
+                          form.setFieldValue(
+                            "approver_ids",
+                            form.getFieldValue("approver_ids").filter((id) => {
+                              const candidate = candidateById.get(id);
+
+                              return candidate
+                                ? LEVEL_RANK[candidate.level] > LEVEL_RANK[level.value]
+                                : false;
+                            }),
+                          );
+                        }}
+                      >
+                        <ComboboxInput
+                          id={field.name}
+                          placeholder="Pilih level"
+                          disabled={isPending}
+                          className="w-full"
+                        />
+
+                        <ComboboxContent>
+                          <ComboboxEmpty>Level tidak ditemukan.</ComboboxEmpty>
+
+                          <ComboboxList>
+                            {(item) => (
+                              <ComboboxItem key={item} value={item}>
+                                {item}
+                              </ComboboxItem>
+                            )}
+                          </ComboboxList>
+                        </ComboboxContent>
+                      </Combobox>
+                    </div>
+                  );
+                }}
               </form.Field>
             </div>
 
-            <form.Subscribe selector={(state) => state.values.level}>
-              {(level) =>
+            <form.Subscribe
+              selector={(state) => ({
+                level: state.values.level,
+                selfApprove: state.values.self_approve,
+                hasApprovers: state.values.approver_ids.length > 0,
+              })}
+            >
+              {({ level, selfApprove, hasApprovers: hasSelectedApprovers }) =>
                 level === "MANAGER" ? (
                   <p className="text-xs text-muted-foreground">
                     Manager tidak memiliki atasan; tahap persetujuan atasan dilewati.
                   </p>
                 ) : (
-                  <form.Field name="approver_ids">
-                    {(field) => {
-                      const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+                  <>
+                    <form.Field name="approver_ids">
+                      {(field) => {
+                        const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+                        const approverOptions = eligibleApprovers(candidates, level).map((candidate) => ({
+                          id: candidate.id,
+                          label: toApproverLabel(candidate),
+                        }));
+                        const selectedLabels = field.state.value
+                          .map((id) => approverOptions.find((option) => option.id === id)?.label)
+                          .filter((label): label is string => label !== undefined);
+                        const hasApprovers = approverOptions.length > 0;
+                        const isDisabled = !hasApprovers || isPending || selfApprove;
 
-                      return (
-                        <div className="flex flex-col gap-1.5">
-                          <ApproverPicker
-                            value={field.state.value}
-                            onChange={field.handleChange}
-                            candidates={eligibleApprovers(candidates, level)}
-                            departmentNames={departmentNames}
-                            disabled={isPending}
-                          />
+                        return (
+                          <div className="flex flex-col gap-1.5">
+                            <Label htmlFor={field.name}>Atasan</Label>
 
-                          {isInvalid && (
-                            <p className="text-xs text-destructive">
-                              {field.state.meta.errors[0]?.message}
-                            </p>
-                          )}
-                        </div>
-                      );
-                    }}
-                  </form.Field>
+                            <Combobox
+                              multiple
+                              autoHighlight
+                              items={approverOptions.map((option) => option.label)}
+                              value={selectedLabels}
+                              onValueChange={(values: string[]) => {
+                                const ids = values
+                                  .map((value) => approverOptions.find((o) => o.label === value)?.id)
+                                  .filter((id): id is string => id !== undefined);
+
+                                field.handleChange(ids);
+                                field.handleBlur();
+                              }}
+                            >
+                              <ComboboxChips
+                                ref={approverAnchor}
+                                className={cn("w-full", isInvalid && INVALID_CLASS)}
+                              >
+                                <ComboboxValue>
+                                  {(values: string[]) => (
+                                    <Fragment>
+                                      {values.map((value) => (
+                                        <ComboboxChip key={value}>{value}</ComboboxChip>
+                                      ))}
+
+                                      <ComboboxChipsInput
+                                        id={field.name}
+                                        placeholder={
+                                          values.length > 0
+                                            ? undefined
+                                            : selfApprove
+                                              ? "Dinonaktifkan karena setujui izin sendiri aktif"
+                                              : hasApprovers
+                                                ? "Cari NIK atau nama atasan..."
+                                                : "Tidak ada atasan tersedia"
+                                        }
+                                        aria-invalid={isInvalid}
+                                        disabled={isDisabled}
+                                      />
+                                    </Fragment>
+                                  )}
+                                </ComboboxValue>
+                              </ComboboxChips>
+
+                              {hasApprovers && !selfApprove && (
+                                <ComboboxContent anchor={approverAnchor}>
+                                  <ComboboxEmpty>Atasan tidak ditemukan.</ComboboxEmpty>
+
+                                  <ComboboxList>
+                                    {(item) => (
+                                      <ComboboxItem key={item} value={item}>
+                                        {item}
+                                      </ComboboxItem>
+                                    )}
+                                  </ComboboxList>
+                                </ComboboxContent>
+                              )}
+                            </Combobox>
+
+                            {!hasApprovers && !selfApprove && (
+                              <p className="text-xs text-muted-foreground">
+                                Belum ada atasan dengan level lebih tinggi yang tersedia.
+                              </p>
+                            )}
+
+                            {isInvalid && (
+                              <p className="text-xs text-destructive">{field.state.meta.errors[0]?.message}</p>
+                            )}
+                          </div>
+                        );
+                      }}
+                    </form.Field>
+
+                    {level === "SUPERVISOR" && (
+                      <form.Field name="self_approve">
+                        {(field) => {
+                          const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+                          return (
+                            <div className="flex flex-col gap-1.5">
+                              <CheckboxField
+                                id={field.name}
+                                label="Setujui izin sendiri"
+                                description={
+                                  hasSelectedApprovers
+                                    ? "Kosongkan atasan terlebih dahulu untuk memakai opsi ini."
+                                    : "Tahap atasan otomatis disetujui saat karyawan ini mengajukan izin."
+                                }
+                                checked={field.state.value}
+                                disabled={isPending || (hasSelectedApprovers && !field.state.value)}
+                                onCheckedChange={field.handleChange}
+                              />
+
+                              {isInvalid && (
+                                <p className="text-xs text-destructive">
+                                  {field.state.meta.errors[0]?.message}
+                                </p>
+                              )}
+                            </div>
+                          );
+                        }}
+                      </form.Field>
+                    )}
+                  </>
                 )
               }
             </form.Subscribe>
@@ -339,9 +514,7 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                 form={FORM_ID}
                 disabled={!canSubmit || isSubmitting || isPending}
               >
-                {(isSubmitting || isPending) && (
-                  <HugeiconsIcon icon={LoaderCircleIcon} strokeWidth={2} className="animate-spin" />
-                )}
+                {(isSubmitting || isPending) && <Spinner />}
 
                 {isSubmitting || isPending ? "Menyimpan..." : "Simpan"}
               </Button>

@@ -29,3 +29,16 @@ export const EMPLOYEE_TOAST = {
     type: "error",
   }),
 };
+
+export const EMPLOYEE_IMPORT_SHEET_NAME = "Karyawan";
+export const EMPLOYEE_IMPORT_MAX_ROWS = 500;
+export const EMPLOYEE_IMPORT_TEMPLATE_FILE = "template-impor-karyawan.xlsx";
+export const EMPLOYEE_IMPORT_HEADERS = [
+  "NIK",
+  "Nama lengkap",
+  "Departemen",
+  "Level",
+  "NIK atasan",
+] as const;
+export const EMPLOYEE_IMPORT_TEXT_COLUMNS = [0, 4] as const;
+export const EMPLOYEE_IMPORT_DEFAULT_LEVEL: EmployeeLevel = "STAFF";

@@ -4,6 +4,8 @@ import type {
   CreateEmployeeInput,
   DeleteEmployeeResult,
   Employee,
+  EmployeeImportResponse,
+  EmployeeImportRow,
   EmployeeList,
   EmployeeListParams,
   EmployeeOptions,
@@ -36,4 +38,20 @@ export const employeeService = {
 
   remove: (id: string): Promise<DeleteEmployeeResult> =>
     http.delete(`master/employees/${id}`).json<DeleteEmployeeResult>(),
+
+  import: (rows: EmployeeImportRow[]): Promise<EmployeeImportResponse> =>
+    http
+      .post("master/employees/import", {
+        json: {
+          rows: rows.map((item) => ({
+            row: item.row,
+            national_id: item.national_id,
+            full_name: item.full_name,
+            department_id: item.department_id,
+            level: item.level,
+            approver_national_ids: item.approver_national_ids,
+          })),
+        },
+      })
+      .json<EmployeeImportResponse>(),
 };
