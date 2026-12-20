@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/mona-sans": "^5.3.1",
     "@hugeicons/core-free-icons": "^4.5.0",
@@ -18,7 +18,7 @@
     "@react-pdf/renderer": "^4.9.2",
     "@react-pdf/tailwind": "^0.2.2",
     "@tanstack/react-form": "^1.33.6",
-    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "^1.171.0",
     "@teispace/next-themes": "^3.1.1",
     "class-variance-authority": "^0.7.1",
@@ -37,13 +37,13 @@
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.20",
+    "@babel/core": "^7.29.21",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",
-    "@tanstack/devtools-vite": "^0.8.7",
-    "@tanstack/react-devtools": "^0.10.15",
+    "@tanstack/devtools-vite": "^0.8.8",
+    "@tanstack/react-devtools": "^0.10.17",
     "@tanstack/react-form-devtools": "^0.2.35",
-    "@tanstack/react-query-devtools": "^5.108.7",
+    "@tanstack/react-query-devtools": "^5.108.9",
     "@tanstack/react-router-devtools": "^1.167.5",
     "@tanstack/router-plugin": "^1.170.1",
     "@types/babel__core": "^7.20.5",
