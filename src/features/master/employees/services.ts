@@ -45,11 +45,11 @@ export const employeeService = {
         json: {
           rows: rows.map((item) => ({
             row: item.row,
-            national_id: item.national_id,
+            employee_number: item.employee_number,
             full_name: item.full_name,
             department_id: item.department_id,
             level: item.level,
-            approver_national_ids: item.approver_national_ids,
+            approver_employee_numbers: item.approver_employee_numbers,
           })),
         },
       })

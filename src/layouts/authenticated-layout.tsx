@@ -11,7 +11,7 @@ const routeApi = getRouteApi("/_authenticated");
 
 export const AuthenticatedLayout = () => {
   const { user } = routeApi.useRouteContext();
-  const name = getFirstName(user.full_name) || user.national_id;
+  const name = getFirstName(user.full_name) || user.employee_number;
 
   return (
     <SidebarProvider>

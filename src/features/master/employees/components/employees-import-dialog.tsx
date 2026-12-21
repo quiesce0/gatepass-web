@@ -1,4 +1,3 @@
-
 import { Download01Icon, File01Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
@@ -182,17 +181,19 @@ export const EmployeeImportDialog = ({
                   <HugeiconsIcon
                     icon={Upload01Icon}
                     strokeWidth={1.5}
-                    className="size-8 text-muted-foreground"
+                    size={32}
+                    className="text-muted-foreground"
                   />
                 )}
 
-                <span className="text-sm font-medium">
-                  {isParsing ? "Membaca file..." : "Tarik file ke sini atau klik untuk memilih"}
-                </span>
-
-                <span className="text-xs text-muted-foreground">
-                  Format .xlsx, maksimal {EMPLOYEE_IMPORT_MAX_ROWS} baris
-                </span>
+                <div className="gap-0.5 flex flex-col">
+                  <span className="text-sm font-medium">
+                    {isParsing ? "Membaca file..." : "Tarik file ke sini atau klik untuk memilih"}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    Format .xlsx, maksimal {EMPLOYEE_IMPORT_MAX_ROWS} baris
+                  </span>
+                </div>
               </button>
 
               <div className="flex flex-col gap-2 rounded-lg border px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -285,12 +286,12 @@ export const EmployeeImportDialog = ({
                           <td className="px-3 py-2 tabular-nums text-muted-foreground">
                             {row.row}
                           </td>
-                          <td className="px-3 py-2 tabular-nums">{row.national_id || "-"}</td>
+                          <td className="px-3 py-2 tabular-nums">{row.employee_number || "-"}</td>
                           <td className="px-3 py-2">{row.full_name || "-"}</td>
                           <td className="px-3 py-2">{row.department_name || "-"}</td>
                           <td className="px-3 py-2">{row.level_label || "-"}</td>
                           <td className="px-3 py-2 tabular-nums">
-                            {row.approver_national_ids.join(", ") || "-"}
+                            {row.approver_employee_numbers.join(", ") || "-"}
                           </td>
                           <td className="px-3 py-2">
                             {isInvalid ? (

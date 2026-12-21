@@ -45,5 +45,14 @@ export const useEmployeeMutations = () => {
     },
   });
 
-  return { create, update, importEmployees };
+  const remove = useMutation({
+    mutationFn: (id: string) => employeeService.remove(id),
+    onSuccess: (result) => {
+      toast.add({ title: result.message, type: "success" });
+      refreshLists();
+    },
+    onError,
+  });
+
+  return { create, update, remove, importEmployees };
 };

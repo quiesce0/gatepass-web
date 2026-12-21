@@ -326,7 +326,7 @@ function ComboboxChip({
         >
           <HugeiconsIcon
             icon={Cancel01Icon}
-            strokeWidth={2}
+            strokeWidth={2.25}
             className="pointer-events-none size-3"
           />
         </ComboboxPrimitive.ChipRemove>

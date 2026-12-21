@@ -13,7 +13,7 @@ export interface Department {
 export interface User {
   id: string;
   employee_id: string;
-  national_id: string;
+  employee_number: string;
   full_name: string;
   email: string | null;
   roles: Role[];
@@ -26,7 +26,7 @@ export interface User {
 
 export interface EmployeeOption {
   id: string;
-  national_id: string;
+  employee_number: string;
   full_name: string;
 }
 
@@ -84,6 +84,12 @@ export interface UserFormDialogProps {
 }
 
 export interface ResetPasswordDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  user: User | null;
+}
+
+export interface DeleteUserDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   user: User | null;

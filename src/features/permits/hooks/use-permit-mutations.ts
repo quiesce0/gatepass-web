@@ -1,0 +1,34 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "@/lib/toast";
+import { toErrorMessage } from "@/lib/utils/api";
+import { PERMIT_KEYS, PERMIT_TOAST } from "../constants";
+import { permitService } from "../services";
+
+export const usePermitMutations = () => {
+  const queryClient = useQueryClient();
+
+  const refreshLists = () => {
+    void queryClient.invalidateQueries({ queryKey: PERMIT_KEYS.all });
+  };
+
+  const createGoods = useMutation({
+    mutationFn: (body: FormData) => permitService.createGoods(body),
+    onSuccess: () => {
+      toast.add(PERMIT_TOAST.submitted);
+      refreshLists();
+    },
+  });
+
+  const cancel = useMutation({
+    mutationFn: (id: string) => permitService.cancel(id),
+    onSuccess: () => {
+      toast.add(PERMIT_TOAST.cancelled);
+      refreshLists();
+    },
+    onError: (error: Error) => {
+      toast.add(PERMIT_TOAST.error(toErrorMessage(error)));
+    },
+  });
+
+  return { createGoods, cancel };
+};

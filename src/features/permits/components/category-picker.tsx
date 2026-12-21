@@ -20,7 +20,7 @@ export const CategoryPicker = ({ categories, value, onChange }: CategoryPickerPr
         <label
           key={category.id}
           className={cn(
-            "relative flex cursor-pointer flex-col gap-1 rounded-xl border border-l-4 p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",
+            "relative flex cursor-pointer flex-col gap-1 rounded-xl border border-l-4 p-3 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring/50",
             !selected && "hover:bg-muted/50",
           )}
           style={{

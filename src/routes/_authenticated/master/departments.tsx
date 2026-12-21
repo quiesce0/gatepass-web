@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { noop } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
 import { DepartmentsPage } from "@/features/master/departments/components/departments-page";
 import { DEPARTMENT_PAGE_SIZE } from "@/features/master/departments/constants";
 import { departmentListQuery } from "@/features/master/departments/queries";

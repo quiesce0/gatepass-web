@@ -7,7 +7,7 @@ const levelSchema = v.picklist(Object.keys(LEVEL_LABELS) as EmployeeLevel[], "Le
 
 export const employeeFormSchema = v.pipe(
   v.object({
-    national_id: v.pipe(
+    employee_number: v.pipe(
       v.string(),
       v.trim(),
       v.nonEmpty("NIK wajib diisi"),

@@ -306,7 +306,7 @@ export const GoodsCategoriesPage = () => {
                     }
                   />
                   <TooltipContent side="top" sideOffset={10}>
-                    {isActiveOf(category) ? "Nonaktifkan kategori" : "Aktifkan kategori"}
+                    {isActiveOf(category) ? "Nonaktifkan" : "Aktifkan"}
                   </TooltipContent>
                 </Tooltip>
 
@@ -323,7 +323,7 @@ export const GoodsCategoriesPage = () => {
                       </Button>
                     }
                   />
-                  <TooltipContent side="top">Ubah kategori</TooltipContent>
+                  <TooltipContent side="top">Ubah</TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
@@ -339,7 +339,7 @@ export const GoodsCategoriesPage = () => {
                       </Button>
                     }
                   />
-                  <TooltipContent side="top">Hapus kategori</TooltipContent>
+                  <TooltipContent side="top">Hapus</TooltipContent>
                 </Tooltip>
               </div>
             ),

@@ -47,13 +47,13 @@ export const DeleteGoodsCategoryDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
+      <DialogContent size="sm">
         <DialogHeader>
           <DialogTitle>Hapus {category?.name ?? ""}?</DialogTitle>
 
           <DialogDescription>
-            Kategori yang belum pernah dipakai akan dihapus. Bila sudah dipakai pada izin, kategori
-            hanya dinonaktifkan.
+            Kategori yang belum pernah dipakai akan dihapus dari daftar. Bila sudah dipakai pada
+            izin, kategori hanya dinonaktifkan.
           </DialogDescription>
         </DialogHeader>
 

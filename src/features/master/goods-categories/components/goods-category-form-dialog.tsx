@@ -151,7 +151,7 @@ export const GoodsCategoryFormDialog = ({
                       aria-invalid={isInvalid}
                       className={cn(
                         isInvalid &&
-                        "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+                          "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
                       )}
                     />
 
@@ -207,15 +207,15 @@ export const GoodsCategoryFormDialog = ({
                       <Label>Warna</Label>
 
                       {canReset && (
-                        <Button
+                        <button
                           type="button"
-                          variant="ghost"
-                          size="sm"
+                          className="text-xs text-muted-foreground hover:text-foreground transition-colors leading-none cursor-pointer"
+                          aria-disabled={isPending}
                           disabled={isPending}
                           onClick={() => field.handleChange(category.default_color)}
                         >
                           Reset ke warna bawaan
-                        </Button>
+                        </button>
                       )}
                     </div>
 

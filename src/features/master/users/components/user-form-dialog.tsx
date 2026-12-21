@@ -163,7 +163,7 @@ export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps
                     const employees = options?.employees ?? [];
                     const employeeOptions = employees.map((employee) => ({
                       id: employee.id,
-                      label: `${employee.national_id} - ${employee.full_name}`,
+                      label: `${employee.employee_number} - ${employee.full_name}`,
                     }));
                     const selectedEmployee = employeeOptions.find(
                       (employee) => employee.id === field.state.value,
@@ -175,6 +175,7 @@ export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps
                         <Label htmlFor={field.name}>Karyawan</Label>
 
                         <Combobox
+                          autoHighlight
                           items={employeeOptions.map((employee) => employee.label)}
                           value={selectedEmployee?.label ?? null}
                           onValueChange={(value) => {
@@ -201,11 +202,19 @@ export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps
                               <ComboboxEmpty>Karyawan tidak ditemukan.</ComboboxEmpty>
 
                               <ComboboxList>
-                                {(item) => (
-                                  <ComboboxItem key={item} value={item}>
-                                    {item}
-                                  </ComboboxItem>
-                                )}
+                                {(item) => {
+                                  const separatorIndex = item.indexOf(" - ");
+
+                                  return (
+                                    <ComboboxItem key={item} value={item}>
+                                      <span className="tabular-nums">
+                                        {item.slice(0, separatorIndex)}
+                                      </span>
+                                      <span className="text-muted-foreground">-</span>
+                                      <span>{item.slice(separatorIndex + 3)}</span>
+                                    </ComboboxItem>
+                                  );
+                                }}
                               </ComboboxList>
                             </ComboboxContent>
                           )}

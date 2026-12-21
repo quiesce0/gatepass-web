@@ -20,4 +20,5 @@ export const employeeOptionsQuery = () =>
   queryOptions({
     queryKey: EMPLOYEE_KEYS.options(),
     queryFn: ({ signal }) => employeeService.options(signal),
+    staleTime: Infinity,
   });

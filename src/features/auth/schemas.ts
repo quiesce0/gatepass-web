@@ -1,7 +1,7 @@
 import * as v from "valibot";
 
 export const loginSchema = v.object({
-  national_id: v.pipe(
+  employee_number: v.pipe(
     v.string(),
     v.trim(),
     v.nonEmpty("NIK wajib diisi"),

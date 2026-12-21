@@ -1,5 +1,5 @@
 export interface LoginCredentials {
-  national_id: string;
+  employee_number: string;
   password: string;
   remember_me: boolean;
 }
