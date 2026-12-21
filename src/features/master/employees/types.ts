@@ -11,7 +11,7 @@ export interface DepartmentOption extends Department {
 
 export interface EmployeeApprover {
   id: string;
-  national_id: string;
+  employee_number: string;
   full_name: string;
   level: EmployeeLevel;
   is_active: boolean;
@@ -19,7 +19,7 @@ export interface EmployeeApprover {
 
 export interface ApproverOption {
   id: string;
-  national_id: string;
+  employee_number: string;
   full_name: string;
   level: EmployeeLevel;
   department_id: string;
@@ -31,7 +31,7 @@ export interface ApproverCandidate extends EmployeeApprover {
 
 export interface Employee {
   id: string;
-  national_id: string;
+  employee_number: string;
   full_name: string;
   department: Department | null;
   level: EmployeeLevel;
@@ -72,7 +72,7 @@ export interface EmployeeList {
 }
 
 export interface EmployeeInput {
-  national_id: string;
+  employee_number: string;
   full_name: string;
   department_id: string;
   level: EmployeeLevel;
@@ -97,13 +97,13 @@ export interface EmployeeFormDialogProps {
 
 export interface EmployeeImportRow {
   row: number;
-  national_id: string;
+  employee_number: string;
   full_name: string;
   department_name: string;
   department_id: string | null;
   level: EmployeeLevel | null;
   level_label: string;
-  approver_national_ids: string[];
+  approver_employee_numbers: string[];
   errors: string[];
 }
 
@@ -120,4 +120,10 @@ export interface EmployeeImportDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: (rows: EmployeeImportRow[]) => Promise<void> | void;
+}
+
+export interface DeleteEmployeeDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  employee: Employee | null;
 }

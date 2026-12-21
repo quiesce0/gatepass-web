@@ -268,7 +268,7 @@ export const DepartmentsPage = () => {
                     }
                   />
                   <TooltipContent sideOffset={10}>
-                    {isActiveOf(department) ? "Nonaktifkan departemen" : "Aktifkan departemen"}
+                    {isActiveOf(department) ? "Nonaktifkan" : "Aktifkan"}
                   </TooltipContent>
                 </Tooltip>
 
@@ -285,7 +285,7 @@ export const DepartmentsPage = () => {
                       </Button>
                     }
                   />
-                  <TooltipContent side="top">Ubah departemen</TooltipContent>
+                  <TooltipContent side="top">Ubah</TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
@@ -301,7 +301,7 @@ export const DepartmentsPage = () => {
                       </Button>
                     }
                   />
-                  <TooltipContent side="top">Hapus departemen</TooltipContent>
+                  <TooltipContent side="top">Hapus</TooltipContent>
                 </Tooltip>
               </div>
             ),

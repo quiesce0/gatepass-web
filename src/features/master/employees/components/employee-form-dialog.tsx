@@ -16,6 +16,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxTrigger,
   ComboboxValue,
   useComboboxAnchor,
 } from "@/components/ui/combobox";
@@ -45,7 +46,7 @@ const INVALID_CLASS =
   "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20";
 
 const toApproverLabel = (candidate: ApproverCandidate) =>
-  `${candidate.national_id} - ${candidate.full_name}`;
+  `${candidate.employee_number} - ${candidate.full_name}`;
 
 export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFormDialogProps) => {
   const { create, update } = useEmployeeMutations();
@@ -90,7 +91,7 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
 
   const form = useForm({
     defaultValues: {
-      national_id: employee?.national_id ?? "",
+      employee_number: employee?.employee_number ?? "",
       full_name: employee?.full_name ?? "",
       department_id: employee?.department?.id ?? "",
       level: (employee?.level ?? "STAFF") as EmployeeLevel,
@@ -160,7 +161,7 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
               </Alert>
             )}
 
-            <form.Field name="national_id">
+            <form.Field name="employee_number">
               {(field) => {
                 const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
@@ -365,10 +366,12 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                     <form.Field name="approver_ids">
                       {(field) => {
                         const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-                        const approverOptions = eligibleApprovers(candidates, level).map((candidate) => ({
-                          id: candidate.id,
-                          label: toApproverLabel(candidate),
-                        }));
+                        const approverOptions = eligibleApprovers(candidates, level).map(
+                          (candidate) => ({
+                            id: candidate.id,
+                            label: toApproverLabel(candidate),
+                          }),
+                        );
                         const selectedLabels = field.state.value
                           .map((id) => approverOptions.find((option) => option.id === id)?.label)
                           .filter((label): label is string => label !== undefined);
@@ -386,7 +389,9 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                               value={selectedLabels}
                               onValueChange={(values: string[]) => {
                                 const ids = values
-                                  .map((value) => approverOptions.find((o) => o.label === value)?.id)
+                                  .map(
+                                    (value) => approverOptions.find((o) => o.label === value)?.id,
+                                  )
                                   .filter((id): id is string => id !== undefined);
 
                                 field.handleChange(ids);
@@ -400,9 +405,19 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                                 <ComboboxValue>
                                   {(values: string[]) => (
                                     <Fragment>
-                                      {values.map((value) => (
-                                        <ComboboxChip key={value}>{value}</ComboboxChip>
-                                      ))}
+                                      {values.map((value) => {
+                                        const separatorIndex = value.indexOf(" - ");
+
+                                        return (
+                                          <ComboboxChip key={value}>
+                                            <span className="tabular-nums">
+                                              {value.slice(0, separatorIndex)}
+                                            </span>
+                                            <span className="text-muted-foreground">-</span>
+                                            <span>{value.slice(separatorIndex + 3)}</span>
+                                          </ComboboxChip>
+                                        );
+                                      })}
 
                                       <ComboboxChipsInput
                                         id={field.name}
@@ -417,6 +432,11 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                                         }
                                         aria-invalid={isInvalid}
                                         disabled={isDisabled}
+                                      />
+
+                                      <ComboboxTrigger
+                                        disabled={isDisabled}
+                                        className="ml-auto size-6 shrink-0 text-muted-foreground/70"
                                       />
                                     </Fragment>
                                   )}
@@ -445,7 +465,9 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                             )}
 
                             {isInvalid && (
-                              <p className="text-xs text-destructive">{field.state.meta.errors[0]?.message}</p>
+                              <p className="text-xs text-destructive">
+                                {field.state.meta.errors[0]?.message}
+                              </p>
                             )}
                           </div>
                         );

@@ -17,7 +17,8 @@ const normalize = (value: unknown) =>
 
 const readCell = (cells: unknown[], index: number) => String(cells[index] ?? "").trim();
 
-const normalizeNik = (value: string) => (/^\d{1,5}$/.test(value) ? value.padStart(6, "0") : value);
+const normalizeEmployeeNumber = (value: string) =>
+  /^\d{1,5}$/.test(value) ? value.padStart(6, "0") : value;
 
 export const downloadEmployeeTemplate = async (departmentNames: string[]) => {
   const XLSX = await import("xlsx");
@@ -48,7 +49,11 @@ export const downloadEmployeeTemplate = async (departmentNames: string[]) => {
     ["NIK", "6 digit terakhir, hanya angka", "123456"],
     ["Nama lengkap", "Wajib diisi", "Cloud Strife"],
     ["Departemen", "Harus sama dengan nama di sheet Referensi", departmentNames[0] ?? ""],
-    ["Level", "Opsional. Pilih dari sheet Referensi. Jika kosong, dianggap Staff", levelLabels[0] ?? ""],
+    [
+      "Level",
+      "Opsional. Pilih dari sheet Referensi. Jika kosong, dianggap Staff",
+      levelLabels[0] ?? "",
+    ],
     [
       "NIK atasan",
       "Opsional. Lebih dari satu dipisah koma. Kosongkan untuk level Manager",
@@ -147,7 +152,7 @@ export const parseEmployeeFile = async (
   const rows = filled.map(({ cells, row }): EmployeeImportRow => {
     const errors: string[] = [];
 
-    const nationalId = normalizeNik(readCell(cells, 0));
+    const employeeNumber = normalizeEmployeeNumber(readCell(cells, 0));
     const fullName = readCell(cells, 1);
     const departmentName = readCell(cells, 2);
     const levelLabel = readCell(cells, 3);
@@ -156,17 +161,17 @@ export const parseEmployeeFile = async (
       ...new Set(
         readCell(cells, 4)
           .split(/[,;\n]/)
-          .map((value) => normalizeNik(value.trim()))
+          .map((value) => normalizeEmployeeNumber(value.trim()))
           .filter(Boolean),
       ),
     ];
 
-    if (!/^\d{6}$/.test(nationalId)) {
+    if (!/^\d{6}$/.test(employeeNumber)) {
       errors.push("NIK harus 6 digit angka");
-    } else if (firstRowByNik.has(nationalId)) {
-      errors.push(`NIK sama dengan baris ${firstRowByNik.get(nationalId)}`);
+    } else if (firstRowByNik.has(employeeNumber)) {
+      errors.push(`NIK sama dengan baris ${firstRowByNik.get(employeeNumber)}`);
     } else {
-      firstRowByNik.set(nationalId, row);
+      firstRowByNik.set(employeeNumber, row);
     }
 
     if (!fullName) {
@@ -195,7 +200,7 @@ export const parseEmployeeFile = async (
       errors.push(`NIK atasan tidak valid: ${invalidApprovers.join(", ")}`);
     }
 
-    if (approverIds.includes(nationalId)) {
+    if (approverIds.includes(employeeNumber)) {
       errors.push("Atasan tidak boleh diri sendiri");
     }
 
@@ -205,13 +210,13 @@ export const parseEmployeeFile = async (
 
     return {
       row,
-      national_id: nationalId,
+      employee_number: employeeNumber,
       full_name: fullName,
       department_name: departmentName,
       department_id: departmentId,
       level,
       level_label: levelLabel || LEVEL_LABELS[EMPLOYEE_IMPORT_DEFAULT_LEVEL],
-      approver_national_ids: approverIds,
+      approver_employee_numbers: approverIds,
       errors,
     };
   });

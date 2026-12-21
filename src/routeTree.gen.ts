@@ -20,6 +20,7 @@ import { Route as AuthenticatedMasterEmployeesRouteImport } from './routes/_auth
 import { Route as AuthenticatedMasterGoodsCategoriesRouteImport } from './routes/_authenticated/master/goods-categories'
 import { Route as AuthenticatedMasterUsersRouteImport } from './routes/_authenticated/master/users'
 import { Route as AuthenticatedPermitsIndexRouteImport } from './routes/_authenticated/permits/index'
+import { Route as AuthenticatedPermitsPermitIdRouteImport } from './routes/_authenticated/permits/$permitId'
 import { Route as AuthenticatedPermitsApprovalsRouteImport } from './routes/_authenticated/permits/approvals'
 import { Route as AuthenticatedPermitsHistoryRouteImport } from './routes/_authenticated/permits/history'
 import { Route as AuthenticatedPermitsVerifyRouteImport } from './routes/_authenticated/permits/verify'
@@ -89,6 +90,12 @@ const AuthenticatedPermitsIndexRoute =
     path: '/permits/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPermitsPermitIdRoute =
+  AuthenticatedPermitsPermitIdRouteImport.update({
+    id: '/permits/$permitId',
+    path: '/permits/$permitId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPermitsApprovalsRoute =
   AuthenticatedPermitsApprovalsRouteImport.update({
     id: '/permits/approvals',
@@ -141,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/master/employees': typeof AuthenticatedMasterEmployeesRoute
   '/master/goods-categories': typeof AuthenticatedMasterGoodsCategoriesRoute
   '/master/users': typeof AuthenticatedMasterUsersRoute
+  '/permits/$permitId': typeof AuthenticatedPermitsPermitIdRoute
   '/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
   '/permits/history': typeof AuthenticatedPermitsHistoryRoute
   '/permits/verify': typeof AuthenticatedPermitsVerifyRoute
@@ -160,6 +168,7 @@ export interface FileRoutesByTo {
   '/master/employees': typeof AuthenticatedMasterEmployeesRoute
   '/master/goods-categories': typeof AuthenticatedMasterGoodsCategoriesRoute
   '/master/users': typeof AuthenticatedMasterUsersRoute
+  '/permits/$permitId': typeof AuthenticatedPermitsPermitIdRoute
   '/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
   '/permits/history': typeof AuthenticatedPermitsHistoryRoute
   '/permits/verify': typeof AuthenticatedPermitsVerifyRoute
@@ -181,6 +190,7 @@ export interface FileRoutesById {
   '/_authenticated/master/employees': typeof AuthenticatedMasterEmployeesRoute
   '/_authenticated/master/goods-categories': typeof AuthenticatedMasterGoodsCategoriesRoute
   '/_authenticated/master/users': typeof AuthenticatedMasterUsersRoute
+  '/_authenticated/permits/$permitId': typeof AuthenticatedPermitsPermitIdRoute
   '/_authenticated/permits/approvals': typeof AuthenticatedPermitsApprovalsRoute
   '/_authenticated/permits/history': typeof AuthenticatedPermitsHistoryRoute
   '/_authenticated/permits/verify': typeof AuthenticatedPermitsVerifyRoute
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/master/employees'
     | '/master/goods-categories'
     | '/master/users'
+    | '/permits/$permitId'
     | '/permits/approvals'
     | '/permits/history'
     | '/permits/verify'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/master/employees'
     | '/master/goods-categories'
     | '/master/users'
+    | '/permits/$permitId'
     | '/permits/approvals'
     | '/permits/history'
     | '/permits/verify'
@@ -241,6 +253,7 @@ export interface FileRouteTypes {
     | '/_authenticated/master/employees'
     | '/_authenticated/master/goods-categories'
     | '/_authenticated/master/users'
+    | '/_authenticated/permits/$permitId'
     | '/_authenticated/permits/approvals'
     | '/_authenticated/permits/history'
     | '/_authenticated/permits/verify'
@@ -338,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPermitsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/permits/$permitId': {
+      id: '/_authenticated/permits/$permitId'
+      path: '/permits/$permitId'
+      fullPath: '/permits/$permitId'
+      preLoaderRoute: typeof AuthenticatedPermitsPermitIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/permits/approvals': {
       id: '/_authenticated/permits/approvals'
       path: '/permits/approvals'
@@ -396,6 +416,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMasterEmployeesRoute: typeof AuthenticatedMasterEmployeesRoute
   AuthenticatedMasterGoodsCategoriesRoute: typeof AuthenticatedMasterGoodsCategoriesRoute
   AuthenticatedMasterUsersRoute: typeof AuthenticatedMasterUsersRoute
+  AuthenticatedPermitsPermitIdRoute: typeof AuthenticatedPermitsPermitIdRoute
   AuthenticatedPermitsApprovalsRoute: typeof AuthenticatedPermitsApprovalsRoute
   AuthenticatedPermitsHistoryRoute: typeof AuthenticatedPermitsHistoryRoute
   AuthenticatedPermitsVerifyRoute: typeof AuthenticatedPermitsVerifyRoute
@@ -414,6 +435,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMasterGoodsCategoriesRoute:
     AuthenticatedMasterGoodsCategoriesRoute,
   AuthenticatedMasterUsersRoute: AuthenticatedMasterUsersRoute,
+  AuthenticatedPermitsPermitIdRoute: AuthenticatedPermitsPermitIdRoute,
   AuthenticatedPermitsApprovalsRoute: AuthenticatedPermitsApprovalsRoute,
   AuthenticatedPermitsHistoryRoute: AuthenticatedPermitsHistoryRoute,
   AuthenticatedPermitsVerifyRoute: AuthenticatedPermitsVerifyRoute,

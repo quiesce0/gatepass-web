@@ -20,4 +20,5 @@ export const userOptionsQuery = () =>
   queryOptions({
     queryKey: USER_KEYS.options(),
     queryFn: ({ signal }) => userService.options(signal),
+    staleTime: Infinity,
   });

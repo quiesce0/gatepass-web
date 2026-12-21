@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { noop } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
 import { EmployeesPage } from "@/features/master/employees/components/employees-page";
 import { EMPLOYEE_PAGE_SIZE } from "@/features/master/employees/constants";
 import { employeeListQuery, employeeOptionsQuery } from "@/features/master/employees/queries";
@@ -26,10 +26,7 @@ export const Route = createFileRoute("/_authenticated/master/employees")({
       )
       .catch(noop);
 
-    await context.queryClient.query({
-      ...employeeOptionsQuery(),
-      staleTime: "static",
-    });
+    await context.queryClient.query(employeeOptionsQuery());
   },
 
   component: EmployeesPage,

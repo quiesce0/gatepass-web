@@ -1,4 +1,5 @@
 import {
+  Delete02Icon,
   Edit03Icon,
   FilterRemoveIcon,
   RefreshIcon,
@@ -23,6 +24,7 @@ import { ROLE_LABELS, USER_PAGE_SIZE, USER_STATUS_OPTIONS } from "../constants";
 import { useUserMutations } from "../hooks/use-user-mutations";
 import { userListQuery, userOptionsQuery } from "../queries";
 import type { RoleCode, User, UserListParams } from "../types";
+import { DeleteUserDialog } from "./delete-user-dialog";
 import { ResetPasswordDialog } from "./reset-password-dialog";
 import { UserFormDialog } from "./user-form-dialog";
 import { fromFilterValue } from "@/lib/utils/filter";
@@ -43,6 +45,9 @@ export const UsersPage = () => {
   const [resetting, setResetting] = useState<User | null>(null);
   const [isResetPasswordDialogOpen, setIsResetPasswordDialogOpen] = useState(false);
   const [resetDialogKey, setResetDialogKey] = useState(0);
+
+  const [deleting, setDeleting] = useState<User | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const { setParams, onSearch, resetFilters, hasFilter, inputKey } =
     useTableFilters<UserListParams>({
@@ -272,7 +277,9 @@ export const UsersPage = () => {
             cell: (user) => (
               <div className="min-w-0">
                 <p className="truncate text-xsm font-medium">{user.full_name}</p>
-                <p className="text-tiny tabular-nums text-muted-foreground">{user.national_id}</p>
+                <p className="text-tiny tabular-nums text-muted-foreground">
+                  {user.employee_number}
+                </p>
               </div>
             ),
           },
@@ -353,7 +360,7 @@ export const UsersPage = () => {
           {
             id: "actions",
             header: <span className="sr-only">Aksi</span>,
-            colClassName: "w-28",
+            colClassName: "w-36",
             cell: (user) => (
               <div
                 className="flex items-center justify-end gap-1"
@@ -374,7 +381,7 @@ export const UsersPage = () => {
                     }
                   />
                   <TooltipContent sideOffset={10}>
-                    {isActiveOf(user) ? "Nonaktifkan akun" : "Aktifkan akun"}
+                    {isActiveOf(user) ? "Nonaktifkan" : "Aktifkan"}
                   </TooltipContent>
                 </Tooltip>
 
@@ -391,7 +398,7 @@ export const UsersPage = () => {
                       </Button>
                     }
                   />
-                  <TooltipContent side="top">Ubah pengguna</TooltipContent>
+                  <TooltipContent side="top">Ubah</TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
@@ -409,6 +416,25 @@ export const UsersPage = () => {
                   />
                   <TooltipContent>Reset password</TooltipContent>
                 </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Hapus ${user.full_name}`}
+                        onClick={() => {
+                          setDeleting(user);
+                          setIsDeleteDialogOpen(true);
+                        }}
+                      >
+                        <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />
+                      </Button>
+                    }
+                  />
+                  <TooltipContent side="top">Hapus</TooltipContent>
+                </Tooltip>
               </div>
             ),
           },
@@ -420,6 +446,12 @@ export const UsersPage = () => {
         open={isUserDialogOpen}
         onOpenChange={setIsUserDialogOpen}
         user={editing}
+      />
+
+      <DeleteUserDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        user={deleting}
       />
 
       <ResetPasswordDialog

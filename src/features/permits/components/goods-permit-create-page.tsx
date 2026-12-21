@@ -1,12 +1,9 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { getPersona, MOCK_CATEGORIES, MOCK_EMPLOYEES, PERSONA_LABELS, type Persona } from "../mock";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { goodsPermitOptionsQuery } from "../queries";
 import { GoodsPermitForm } from "./goods-permit-form";
 
 export const GoodsPermitCreatePage = () => {
-  // PRATINJAU: ganti `persona` dengan data pengguna login (meQuery) saat API terhubung.
-  const [persona, setPersona] = useState<Persona>("staff");
-  const me = getPersona(persona);
+  const { data: options } = useSuspenseQuery(goodsPermitOptionsQuery());
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-4">
@@ -17,12 +14,7 @@ export const GoodsPermitCreatePage = () => {
         </p>
       </div>
 
-      <GoodsPermitForm
-        key={persona}
-        me={me}
-        employees={MOCK_EMPLOYEES}
-        categories={MOCK_CATEGORIES}
-      />
+      <GoodsPermitForm options={options} />
     </div>
   );
 };

@@ -31,7 +31,7 @@ export const LoginForm = () => {
 
   const form = useForm({
     defaultValues: {
-      national_id: "",
+      employee_number: "",
       password: "",
       remember_me: false,
     },
@@ -65,7 +65,7 @@ export const LoginForm = () => {
         </Alert>
       )}
 
-      <form.Field name="national_id">
+      <form.Field name="employee_number">
         {(field) => {
           const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 

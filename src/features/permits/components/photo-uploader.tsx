@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "cn";
+import { useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { cn } from "cn";
 import { PHOTO_ACCEPT, PHOTO_MAX_COUNT, PHOTO_MAX_SIZE_MB } from "../constants";
 
 type PhotoUploaderProps = {
@@ -9,39 +9,40 @@ type PhotoUploaderProps = {
   onChange: (files: File[]) => void;
 };
 
+const isAcceptedPhoto = (file: File) =>
+  PHOTO_ACCEPT.split(",").includes(file.type) && file.size <= PHOTO_MAX_SIZE_MB * 1024 * 1024;
+
+const PhotoPreview = ({ file, alt }: { file: File; alt: string }) => {
+  const attachPreview = (node: HTMLImageElement) => {
+    const url = URL.createObjectURL(file);
+
+    node.src = url;
+
+    return () => URL.revokeObjectURL(url);
+  };
+
+  return <img ref={attachPreview} alt={alt} className="size-full rounded-lg border object-cover" />;
+};
+
 export const PhotoUploader = ({ files, onChange }: PhotoUploaderProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-
-  const previews = useMemo(
-    () => files.map((file) => ({ file, url: URL.createObjectURL(file) })),
-    [files],
-  );
-
-  useEffect(() => () => previews.forEach((preview) => URL.revokeObjectURL(preview.url)), [previews]);
 
   const isFull = files.length >= PHOTO_MAX_COUNT;
 
-  const addFiles = (incoming: FileList | File[]) => {
-    const accepted: File[] = [];
-    let rejected = 0;
-
-    for (const file of Array.from(incoming)) {
-      const validType = PHOTO_ACCEPT.split(",").includes(file.type);
-      const validSize = file.size <= PHOTO_MAX_SIZE_MB * 1024 * 1024;
-
-      if (validType && validSize) accepted.push(file);
-      else rejected += 1;
-    }
-
+  const addFiles = (incoming: FileList) => {
+    const all = Array.from(incoming);
+    const accepted = all.filter(isAcceptedPhoto);
     const room = PHOTO_MAX_COUNT - files.length;
+    const rejected = all.length - accepted.length;
     const overflow = Math.max(0, accepted.length - room);
 
     onChange([...files, ...accepted.slice(0, room)]);
 
     const messages = [
-      rejected > 0 && `${rejected} berkas ditolak (hanya JPG, PNG, WebP maksimal ${PHOTO_MAX_SIZE_MB} MB).`,
+      rejected > 0 &&
+        `${rejected} berkas ditolak (hanya JPG, PNG, WebP maksimal ${PHOTO_MAX_SIZE_MB} MB).`,
       overflow > 0 && `${overflow} foto melebihi batas ${PHOTO_MAX_COUNT} foto.`,
     ].filter(Boolean);
 
@@ -59,17 +60,17 @@ export const PhotoUploader = ({ files, onChange }: PhotoUploaderProps) => {
       <div
         onDragOver={(e) => {
           e.preventDefault();
-          if (!isFull) setDragging(true);
+          if (!isFull) setIsDragging(true);
         }}
-        onDragLeave={() => setDragging(false)}
+        onDragLeave={() => setIsDragging(false)}
         onDrop={(e) => {
           e.preventDefault();
-          setDragging(false);
+          setIsDragging(false);
           if (!isFull) addFiles(e.dataTransfer.files);
         }}
         className={cn(
           "flex flex-col items-center gap-2 rounded-xl border border-dashed p-5 text-center transition-colors",
-          dragging && "border-primary bg-primary/5",
+          isDragging && "border-primary bg-primary/5",
           isFull && "opacity-60",
         )}
       >
@@ -77,10 +78,17 @@ export const PhotoUploader = ({ files, onChange }: PhotoUploaderProps) => {
           {isFull ? "Batas foto tercapai" : "Tarik foto ke sini atau pilih dari perangkat"}
         </p>
         <p className="text-xs text-muted-foreground">
-          {files.length}/{PHOTO_MAX_COUNT} foto, JPG, PNG, atau WebP, maksimal {PHOTO_MAX_SIZE_MB} MB
+          {files.length}/{PHOTO_MAX_COUNT} foto, JPG, PNG, atau WebP, maksimal {PHOTO_MAX_SIZE_MB}{" "}
+          MB
         </p>
 
-        <Button type="button" variant="outline" size="sm" disabled={isFull} onClick={() => inputRef.current?.click()}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isFull}
+          onClick={() => inputRef.current?.click()}
+        >
           Pilih foto
         </Button>
 
@@ -104,15 +112,14 @@ export const PhotoUploader = ({ files, onChange }: PhotoUploaderProps) => {
         </p>
       )}
 
-      {previews.length > 0 && (
+      {files.length > 0 && (
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {previews.map(({ file, url }, index) => (
-            <li key={`${file.name}-${file.lastModified}-${index}`} className="relative aspect-square">
-              <img
-                src={url}
-                alt={`Foto ${index + 1}: ${file.name}`}
-                className="size-full rounded-lg border object-cover"
-              />
+          {files.map((file, index) => (
+            <li
+              key={`${file.name}-${file.lastModified}-${index}`}
+              className="relative aspect-square"
+            >
+              <PhotoPreview file={file} alt={`Foto ${index + 1}: ${file.name}`} />
 
               <button
                 type="button"

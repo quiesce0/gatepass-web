@@ -1,4 +1,5 @@
 import {
+  Delete02Icon,
   Edit03Icon,
   FilterRemoveIcon,
   RefreshIcon,
@@ -27,6 +28,7 @@ import { EMPLOYEE_PAGE_SIZE, EMPLOYEE_STATUS_OPTIONS, LEVEL_LABELS } from "../co
 import { useEmployeeMutations } from "../hooks/use-employee-mutations";
 import { employeeListQuery, employeeOptionsQuery } from "../queries";
 import type { Employee, EmployeeLevel, EmployeeListParams } from "../types";
+import { DeleteEmployeeDialog } from "./delete-employee-dialog";
 import { EmployeeImportDialog } from "./employees-import-dialog";
 import { EmployeeFormDialog } from "./employee-form-dialog";
 
@@ -40,6 +42,9 @@ export const EmployeesPage = () => {
   const isXl = useBreakpoint("xl");
 
   const [editing, setEditing] = useState<Employee | null>(null);
+  const [deleting, setDeleting] = useState<Employee | null>(null);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deleteKey, setDeleteKey] = useState(0);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogKey, setDialogKey] = useState(0);
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -87,7 +92,7 @@ export const EmployeesPage = () => {
     update.mutate({
       id: employee.id,
       input: {
-        national_id: employee.national_id,
+        employee_number: employee.employee_number,
         full_name: employee.full_name,
         department_id: employee.department?.id ?? "",
         level: employee.level,
@@ -113,6 +118,12 @@ export const EmployeesPage = () => {
     setEditing(employee);
     setDialogKey((key) => key + 1);
     setIsDialogOpen(true);
+  };
+
+  const openDeleteDialog = (employee: Employee) => {
+    setDeleting(employee);
+    setDeleteKey((key) => key + 1);
+    setIsDeleteOpen(true);
   };
 
   const toolbar = (
@@ -300,7 +311,7 @@ export const EmployeesPage = () => {
               <div className="min-w-0">
                 <p className="truncate text-xsm font-medium">{employee.full_name}</p>
                 <p className="text-tiny tabular-nums text-muted-foreground">
-                  {employee.national_id}
+                  {employee.employee_number}
                 </p>
               </div>
             ),
@@ -371,7 +382,7 @@ export const EmployeesPage = () => {
           {
             id: "account",
             header: "Akun",
-            colClassName: "w-24",
+            colClassName: "w-32",
             cell: (employee) => (
               <span className="text-xsm text-muted-foreground">
                 {employee.has_account ? "Ada" : "Belum"}
@@ -391,7 +402,7 @@ export const EmployeesPage = () => {
           {
             id: "actions",
             header: <span className="sr-only">Aksi</span>,
-            colClassName: "w-24",
+            colClassName: "w-32",
             cell: (employee) => (
               <div
                 className="flex items-center justify-end gap-1"
@@ -412,7 +423,7 @@ export const EmployeesPage = () => {
                     }
                   />
                   <TooltipContent sideOffset={10}>
-                    {isActiveOf(employee) ? "Nonaktifkan karyawan" : "Aktifkan karyawan"}
+                    {isActiveOf(employee) ? "Nonaktifkan" : "Aktifkan"}
                   </TooltipContent>
                 </Tooltip>
 
@@ -429,12 +440,35 @@ export const EmployeesPage = () => {
                       </Button>
                     }
                   />
-                  <TooltipContent side="top">Ubah karyawan</TooltipContent>
+                  <TooltipContent side="top">Ubah</TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Hapus ${employee.full_name}`}
+                        onClick={() => openDeleteDialog(employee)}
+                      >
+                        <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />
+                      </Button>
+                    }
+                  />
+                  <TooltipContent side="top">Hapus</TooltipContent>
                 </Tooltip>
               </div>
             ),
           },
         ]}
+      />
+
+      <DeleteEmployeeDialog
+        key={`employee-delete-${deleteKey}`}
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        employee={deleting}
       />
 
       <EmployeeImportDialog

@@ -1,6 +1,6 @@
+import { cn } from "cn";
 import type { ReactNode } from "react";
 import { Label } from "@/components/ui/label";
-import { cn } from "cn";
 
 type FormSectionProps = {
   step: number;
@@ -10,7 +10,7 @@ type FormSectionProps = {
 };
 
 export const FormSection = ({ step, title, description, children }: FormSectionProps) => (
-  <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:p-5">
+  <section className="flex flex-col gap-4 rounded-xl border bg-card/80 p-4 sm:p-5">
     <header className="flex items-start gap-3">
       <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
         {step}
@@ -35,7 +35,14 @@ type FieldShellProps = {
   children: ReactNode;
 };
 
-export const FieldShell = ({ label, htmlFor, error, hint, className, children }: FieldShellProps) => (
+export const FieldShell = ({
+  label,
+  htmlFor,
+  error,
+  hint,
+  className,
+  children,
+}: FieldShellProps) => (
   <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
     <Label htmlFor={htmlFor}>{label}</Label>
 
@@ -58,6 +65,15 @@ export const errorText = (errors: unknown[]): string | undefined => {
 
   return (first as { message?: string } | undefined)?.message;
 };
+
+type FieldMeta = {
+  isTouched: boolean;
+  isValid: boolean;
+  errors: unknown[];
+};
+
+export const getFieldError = ({ isTouched, isValid, errors }: FieldMeta) =>
+  isTouched && !isValid ? errorText(errors) : undefined;
 
 export const invalidClass =
   "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20";

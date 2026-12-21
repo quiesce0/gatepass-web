@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { noop } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
 import { GoodsCategoriesPage } from "@/features/master/goods-categories/components/goods-categories-page";
 import { GOODS_CATEGORY_PAGE_SIZE } from "@/features/master/goods-categories/constants";
 import { goodsCategoryListQuery } from "@/features/master/goods-categories/queries";

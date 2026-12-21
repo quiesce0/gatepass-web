@@ -52,8 +52,8 @@ export const DeleteDepartmentDialog = ({
           <DialogTitle>Hapus {department?.name ?? ""}?</DialogTitle>
 
           <DialogDescription>
-            Departemen yang belum dipakai akan dihapus. Bila sudah dipakai karyawan atau izin,
-            departemen hanya dinonaktifkan.
+            Departemen yang belum dipakai akan dihapus dari daftar. Bila sudah dipakai karyawan atau
+            izin, departemen hanya dinonaktifkan.
           </DialogDescription>
         </DialogHeader>
 

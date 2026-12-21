@@ -14,7 +14,7 @@ export const useAuth = () => {
     mutationFn: (input: LoginCredentials) => authService.login(input),
     onSuccess: (user) => {
       queryClient.setQueryData(AUTH_KEYS.me, user);
-      toast.add(AUTH_TOAST.loginSuccess(getFirstName(user.full_name) || user.national_id));
+      toast.add(AUTH_TOAST.loginSuccess(getFirstName(user.full_name) || user.employee_number));
     },
   });
 
@@ -22,7 +22,9 @@ export const useAuth = () => {
     mutationFn: (input: ChangePasswordInput) => authService.changePassword(input),
     onSuccess: async () => {
       toast.add(AUTH_TOAST.passwordChanged);
-      await queryClient.invalidateQueries({ queryKey: AUTH_KEYS.me });
+      await queryClient.invalidateQueries({
+        queryKey: AUTH_KEYS.me,
+      });
     },
   });
 
@@ -30,9 +32,15 @@ export const useAuth = () => {
     mutationFn: () => authService.logout(),
     onSuccess: async () => {
       await queryClient.cancelQueries();
+
+      queryClient.removeQueries({
+        predicate: (query) => JSON.stringify(query.queryKey) !== JSON.stringify(AUTH_KEYS.me),
+      });
+
       queryClient.setQueryData(AUTH_KEYS.me, null);
+
       await router.navigate({ to: "/auth" });
-      queryClient.clear();
+
       toast.add(AUTH_TOAST.logoutSuccess);
     },
     onError: () => {
