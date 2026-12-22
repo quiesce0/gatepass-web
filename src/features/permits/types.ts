@@ -1,8 +1,14 @@
+import type { ComponentProps, ReactNode } from "react";
+import type { Input } from "@/components/ui/input";
+import type { Textarea } from "@/components/ui/textarea";
 import type { EmployeeLevel } from "../master/employees/types";
 
 export type PermitType = "EMPLOYEE" | "GOODS";
+
 export type PermitStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+
 export type ApprovalStage = "DEPARTMENT" | "HR";
+
 export type ApprovalStatus =
   | "WAITING"
   | "PENDING"
@@ -10,6 +16,7 @@ export type ApprovalStatus =
   | "REJECTED"
   | "SKIPPED"
   | "CANCELLED";
+
 export type OwnershipStatus = "NONE" | "BORROWED" | "PERSONAL" | "COOPERATIVE";
 
 export interface PersonRef {
@@ -42,7 +49,6 @@ export interface GoodsPermitOptions {
   categories: CategoryOption[];
 }
 
-/** Hasil pratinjau dari `GET /permits/goods/approval-flow`. */
 export interface PlannedApprovalStep {
   step_no: number;
   stage: ApprovalStage;
@@ -72,7 +78,12 @@ export interface PermitAttachment {
 }
 
 export interface PermitGoods {
-  category: { id: string; name: string; color: string; requires_vehicle: boolean } | null;
+  category: {
+    id: string;
+    name: string;
+    color: string;
+    requires_vehicle: boolean;
+  } | null;
   ownership_status: OwnershipStatus;
   borrow_note: string | null;
   vehicle_plate_no: string | null;
@@ -90,7 +101,10 @@ export interface Permit {
   created_at: string;
   requester?: PersonRef;
   department?: DepartmentRef | null;
-  created_by?: { id: string | null; full_name: string | null };
+  created_by?: {
+    id: string | null;
+    full_name: string | null;
+  };
   goods?: PermitGoods;
   items?: PermitItem[];
   attachments?: PermitAttachment[];
@@ -161,4 +175,88 @@ export interface CancelPermitDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   permit: Permit | null;
+}
+
+export interface FormSectionProps {
+  step: number;
+  title: string;
+  description?: string;
+  children: ReactNode;
+}
+
+export interface FieldShellProps {
+  label?: string;
+  htmlFor?: string;
+  error?: string;
+  hint?: string;
+  className?: string;
+  children: ReactNode;
+}
+
+export interface BaseFieldProps {
+  id: string;
+  label: string;
+  value: string;
+  error?: string;
+  onBlur: () => void;
+  onChange: (value: string) => void;
+}
+
+export interface TimeInputProps {
+  id?: string;
+  value: string;
+  onChange: (value: string) => void;
+  onBlur?: () => void;
+  invalid?: boolean;
+}
+
+export type TextFieldProps = BaseFieldProps &
+  Pick<ComponentProps<typeof Input>, "placeholder" | "maxLength" | "className">;
+
+export type TextareaFieldProps = BaseFieldProps &
+  Pick<ComponentProps<typeof Textarea>, "placeholder" | "maxLength" | "rows"> & {
+    hint?: string;
+  };
+
+export interface ApprovalFlowPreviewProps {
+  requesterId: string;
+}
+
+export interface RequesterFieldProps {
+  id: string;
+  requesters: GoodsPermitOptions["requesters"];
+  value: string;
+  error?: string;
+  disabled: boolean;
+  onChange: (id: string) => void;
+}
+
+export interface CategoryPickerProps {
+  categories: CategoryOption[];
+  value: string;
+  onChange: (id: string) => void;
+}
+
+export interface OwnershipPickerProps {
+  value: OwnershipStatus;
+  onChange: (value: OwnershipStatus) => void;
+}
+
+export interface GoodsItemRowsProps {
+  rows: ItemRow[];
+  onChange: (rows: ItemRow[]) => void;
+}
+
+export interface PhotoPreviewProps {
+  file: File;
+  alt: string;
+}
+
+export interface PhotoUploaderProps {
+  files: File[];
+  onChange: (files: File[]) => void;
+}
+
+export interface GoodsPermitFormProps {
+  options: GoodsPermitOptions;
 }

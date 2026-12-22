@@ -8,7 +8,13 @@ export const usePermitMutations = () => {
   const queryClient = useQueryClient();
 
   const refreshLists = () => {
-    void queryClient.invalidateQueries({ queryKey: PERMIT_KEYS.all });
+    void queryClient.invalidateQueries({
+      queryKey: PERMIT_KEYS.lists(),
+    });
+  };
+
+  const onError = (error: Error) => {
+    toast.add(PERMIT_TOAST.error(toErrorMessage(error)));
   };
 
   const createGoods = useMutation({
@@ -17,18 +23,24 @@ export const usePermitMutations = () => {
       toast.add(PERMIT_TOAST.submitted);
       refreshLists();
     },
+    onError,
   });
 
   const cancel = useMutation({
     mutationFn: (id: string) => permitService.cancel(id),
-    onSuccess: () => {
+    onSuccess: (permit) => {
       toast.add(PERMIT_TOAST.cancelled);
       refreshLists();
+
+      void queryClient.invalidateQueries({
+        queryKey: PERMIT_KEYS.detail(permit.id),
+      });
     },
-    onError: (error: Error) => {
-      toast.add(PERMIT_TOAST.error(toErrorMessage(error)));
-    },
+    onError,
   });
 
-  return { createGoods, cancel };
+  return {
+    createGoods,
+    cancel,
+  };
 };

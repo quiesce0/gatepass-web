@@ -8,7 +8,8 @@ import type {
 
 export const PERMIT_KEYS = {
   all: ["permits"] as const,
-  list: (params: PermitListParams) => [...PERMIT_KEYS.all, "list", params] as const,
+  lists: () => [...PERMIT_KEYS.all, "list"] as const,
+  list: (params: PermitListParams) => [...PERMIT_KEYS.lists(), params] as const,
   detail: (id: string) => [...PERMIT_KEYS.all, "detail", id] as const,
   goodsOptions: () => [...PERMIT_KEYS.all, "goods-options"] as const,
   approvalFlow: (requesterId: string) =>
@@ -26,7 +27,10 @@ export const PERMIT_STATUS_LABELS: Record<PermitStatus, string> = {
 
 export const PERMIT_STATUS_OPTIONS = (
   Object.entries(PERMIT_STATUS_LABELS) as [PermitStatus, string][]
-).map(([value, label]) => ({ value, label }));
+).map(([value, label]) => ({
+  value,
+  label,
+}));
 
 export const PERMIT_STATUS_BADGE: Record<
   PermitStatus,
@@ -52,6 +56,15 @@ export const APPROVAL_STATUS_LABELS: Record<ApprovalStatus, string> = {
   CANCELLED: "Dibatalkan",
 };
 
+export const APPROVAL_STATUS_DOT: Record<ApprovalStatus, string> = {
+  APPROVED: "bg-emerald-500",
+  PENDING: "bg-amber-500",
+  REJECTED: "bg-destructive",
+  WAITING: "bg-muted-foreground/40",
+  SKIPPED: "bg-muted-foreground/40",
+  CANCELLED: "bg-muted-foreground/40",
+};
+
 export const OWNERSHIP_OPTIONS: { value: OwnershipStatus; label: string }[] = [
   { value: "NONE", label: "Tidak ada" },
   { value: "BORROWED", label: "Dipinjam" },
@@ -60,7 +73,7 @@ export const OWNERSHIP_OPTIONS: { value: OwnershipStatus; label: string }[] = [
 ];
 
 export const OWNERSHIP_LABELS = Object.fromEntries(
-  OWNERSHIP_OPTIONS.map((option) => [option.value, option.label]),
+  OWNERSHIP_OPTIONS.map(({ value, label }) => [value, label]),
 ) as Record<OwnershipStatus, string>;
 
 export const MAX_ITEM_ROWS = 20;
@@ -72,11 +85,20 @@ export const PHOTO_ACCEPT = "image/jpeg,image/png,image/webp";
 export const TIME_24H_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export const PERMIT_TOAST = {
-  submitted: { title: "Izin berhasil diajukan", type: "success" },
-  cancelled: { title: "Izin dibatalkan", type: "success" },
+  submitted: {
+    title: "Izin berhasil diajukan",
+    type: "success",
+  },
+  cancelled: {
+    title: "Izin dibatalkan",
+    type: "success",
+  },
   error: (description: string) => ({
     title: "Gagal memproses izin",
     description,
     type: "error",
   }),
 };
+
+export const INVALID_CLASS =
+  "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20";

@@ -1,22 +1,32 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { cn } from "cn";
 import { DataTable } from "@/components/shared/data-table";
 import { OptionSelect } from "@/components/shared/option-select";
 import { TableActions } from "@/components/shared/table-actions";
 import { Pagination } from "@/components/shared/table-pagination";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTableFilters } from "@/hooks/use-table-filters";
 import { fromFilterValue } from "@/lib/utils/filter";
-import { PERMIT_PAGE_SIZE, PERMIT_STATUS_OPTIONS } from "../constants";
+import {
+  PERMIT_PAGE_SIZE,
+  PERMIT_STATUS_BADGE,
+  PERMIT_STATUS_LABELS,
+  PERMIT_STATUS_OPTIONS,
+} from "../constants";
 import { permitListQuery } from "../queries";
 import type { Permit, PermitListParams, PermitStatus } from "../types";
-import { PERMIT_COLUMNS } from "./permit-columns";
+import { formatPermitDateTime } from "../utils";
 
 const routeApi = getRouteApi("/_authenticated/permits/");
 
 const ALL = "all";
+
+const PermitStatusBadge = ({ status }: { status: PermitStatus }) => (
+  <Badge variant={PERMIT_STATUS_BADGE[status]}>{PERMIT_STATUS_LABELS[status]}</Badge>
+);
 
 export const PermitsPage = () => {
   const search = routeApi.useSearch();
@@ -39,16 +49,18 @@ export const PermitsPage = () => {
     isLoading,
     isFetching,
     refetch,
-  } = useQuery({
-    ...permitListQuery({
+  } = useQuery(
+    permitListQuery({
       ...search,
       per_page: PERMIT_PAGE_SIZE,
     }),
-    placeholderData: keepPreviousData,
-  });
+  );
 
   const openDetail = (permit: Permit) =>
-    navigate({ to: "/permits/$permitId", params: { permitId: permit.id } });
+    navigate({
+      to: "/permits/$permitId",
+      params: { permitId: permit.id },
+    });
 
   const toolbar = (
     <div className="flex min-w-0 flex-col gap-2.5 p-3 xl:flex-row xl:items-center">
@@ -56,7 +68,7 @@ export const PermitsPage = () => {
         key={inputKey}
         type="search"
         defaultValue={search.q}
-        onChange={(e) => onSearch(e.target.value)}
+        onChange={(event) => onSearch(event.target.value)}
         placeholder="Cari nomor izin"
         aria-label="Cari izin"
         className="w-full min-w-0 xl:max-w-xs"
@@ -99,7 +111,7 @@ export const PermitsPage = () => {
           </p>
         </div>
 
-        <Button className="w-full sm:w-auto" onClick={() => navigate({ to: "/permits/goods/new" })}>
+        <Button className="w-full sm:w-auto" onClick={() => navigate({ to: "/permits/create" })}>
           Ajukan izin barang
         </Button>
       </div>
@@ -122,7 +134,72 @@ export const PermitsPage = () => {
             />
           )
         }
-        columns={PERMIT_COLUMNS}
+        columns={[
+          {
+            id: "permit_no",
+            header: "No. izin",
+            colClassName: "w-[170px]",
+            cell: (permit) => (
+              <span className="block truncate text-xsm font-medium tabular-nums">
+                {permit.permit_no}
+              </span>
+            ),
+          },
+          {
+            id: "requester",
+            header: "Pemohon",
+            colClassName: "w-[220px]",
+            cell: (permit) => (
+              <div className="min-w-0">
+                <p className="truncate text-xsm font-medium">
+                  {permit.requester?.full_name ?? "-"}
+                </p>
+                <p className="truncate text-tiny text-muted-foreground">
+                  {[permit.requester?.employee_number, permit.department?.name]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+            ),
+          },
+          {
+            id: "category",
+            header: "Kategori",
+            colClassName: "w-[200px]",
+            cell: (permit) => {
+              const category = permit.goods?.category;
+
+              return category ? (
+                <div className="flex min-w-0 items-center gap-2">
+                  <span
+                    className="size-3 shrink-0 rounded-full border border-black/10"
+                    style={{ backgroundColor: category.color }}
+                    aria-hidden
+                  />
+                  <span className="truncate text-xsm">{category.name}</span>
+                </div>
+              ) : (
+                <span className="text-xsm text-muted-foreground">-</span>
+              );
+            },
+          },
+          {
+            id: "out",
+            header: "Waktu keluar",
+            colClassName: "w-[170px]",
+            cell: (permit) => (
+              <span className="text-xsm tabular-nums">
+                {formatPermitDateTime(permit.planned_out_at)}
+              </span>
+            ),
+          },
+          {
+            id: "status",
+            header: "Status",
+            colClassName: "w-32",
+            cell: (permit) => <PermitStatusBadge status={permit.status} />,
+          },
+        ]}
       />
     </div>
   );
