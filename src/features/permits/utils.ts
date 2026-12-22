@@ -1,20 +1,21 @@
 import { formatDate } from "@/lib/utils/date";
 import type { CategoryOption, GoodsPermitFormValues, ItemRow } from "./types";
 
-const DATE_TIME_PATTERN = "d MMM yyyy, HH:mm";
+const PERMIT_DATE_TIME_FORMAT = "d MMM yyyy, HH:mm";
+
+export const formatPermitDateTime = (value: string | null | undefined) =>
+  formatDate(value, PERMIT_DATE_TIME_FORMAT);
 
 export const todayString = () => formatDate(new Date(), "yyyy-MM-dd");
 
-export const formatPlannedTime = (value: string | null | undefined) =>
-  formatDate(value, DATE_TIME_PATTERN);
+export const formatBytes = (bytes: number): string => {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} KB`;
+  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
 
-export const formatDateTime = (value: string | null | undefined) =>
-  formatDate(value, DATE_TIME_PATTERN);
-
-export const formatBytes = (bytes: number) =>
-  bytes >= 1024 * 1024
-    ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
-    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
+};
 
 export const newItemRow = (): ItemRow => ({
   key: crypto.randomUUID(),
@@ -22,13 +23,14 @@ export const newItemRow = (): ItemRow => ({
   qty: "",
 });
 
-export const formatTime24 = (raw: string) => {
+export const formatTime24 = (raw: string): string => {
   const digits = raw.replace(/\D/g, "").slice(0, 4);
 
   return digits.length > 2 ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits;
 };
 
-export const isRowFilled = (row: ItemRow) => row.item_name.trim() !== "" || row.qty.trim() !== "";
+export const isRowFilled = (row: ItemRow): boolean =>
+  row.item_name.trim() !== "" || row.qty.trim() !== "";
 
 export const toGoodsPermitFormData = (
   values: GoodsPermitFormValues,
@@ -56,9 +58,9 @@ export const toGoodsPermitFormData = (
     body.append("vehicle_driver", values.vehicle_driver.trim());
   }
 
-  values.items.filter(isRowFilled).forEach((row, index) => {
-    body.append(`items[${index}][item_name]`, row.item_name.trim());
-    body.append(`items[${index}][qty]`, row.qty.trim());
+  values.items.filter(isRowFilled).forEach((item, index) => {
+    body.append(`items[${index}][item_name]`, item.item_name.trim());
+    body.append(`items[${index}][qty]`, item.qty.trim());
   });
 
   values.photos.forEach((photo, index) => {
@@ -67,3 +69,20 @@ export const toGoodsPermitFormData = (
 
   return body;
 };
+
+const errorText = (errors: unknown[]): string | undefined => {
+  const first = errors[0];
+
+  if (typeof first === "string") return first;
+
+  return (first as { message?: string } | undefined)?.message;
+};
+
+type FieldMeta = {
+  isTouched: boolean;
+  isValid: boolean;
+  errors: unknown[];
+};
+
+export const getFieldError = ({ isTouched, isValid, errors }: FieldMeta) =>
+  isTouched && !isValid ? errorText(errors) : undefined;

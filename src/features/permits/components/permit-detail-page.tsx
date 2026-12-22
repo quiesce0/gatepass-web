@@ -2,21 +2,101 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { HTTPError } from "ky";
 import { useState, type ReactNode } from "react";
+import { cn } from "cn";
+import { Dot } from "@/components/shared/status-dot";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { toErrorMessage } from "@/lib/utils/api";
-import { OWNERSHIP_LABELS } from "../constants";
+import {
+  APPROVAL_STAGE_LABELS,
+  APPROVAL_STATUS_DOT,
+  APPROVAL_STATUS_LABELS,
+  OWNERSHIP_LABELS,
+  PERMIT_STATUS_BADGE,
+  PERMIT_STATUS_LABELS,
+} from "../constants";
 import { permitDetailQuery } from "../queries";
-import { formatBytes, formatDateTime, formatPlannedTime } from "../utils";
-import { ApprovalFlow } from "./approval-flow";
-import { CancelPermitDialog } from "./cancel-permit-dialog";
-import { PermitStatusBadge } from "./permit-status-badge";
+import type { PermitApprovalStep, PermitStatus, PlannedApprovalStep } from "../types";
+import { formatBytes, formatPermitDateTime } from "../utils";
+import { CancelPermitDialog } from "../components/cancel-permit-dialog";
+
+type Step = PlannedApprovalStep | PermitApprovalStep;
+
+const PermitStatusBadge = ({ status }: { status: PermitStatus }) => (
+  <Badge variant={PERMIT_STATUS_BADGE[status]}>{PERMIT_STATUS_LABELS[status]}</Badge>
+);
+
+const describe = (step: Step) => {
+  const names = step.approvers.map((approver) => approver.full_name);
+
+  if (step.status === "SKIPPED") return "Dilewati";
+
+  if (step.stage === "HR") return null;
+
+  if (names.length === 0) {
+    return step.status === "PENDING"
+      ? "Tanpa atasan; hanya dapat diselesaikan lewat override admin."
+      : null;
+  }
+
+  return names.length > 1 ? `${names.join(" atau ")} (salah satu cukup menyetujui)` : names[0];
+};
+
+export const ApprovalFlow = ({ steps }: { steps: Step[] }) => (
+  <ol className="flex flex-col gap-3 rounded-lg bg-muted/40 p-3">
+    {steps.map((step) => {
+      const decidedAt = "decided_at" in step ? step.decided_at : null;
+      const decidedBy = "decided_by" in step ? step.decided_by : null;
+      const isOverride = "is_override" in step && step.is_override;
+      const detail = describe(step);
+
+      return (
+        <li key={step.step_no} className="flex items-start gap-3">
+          <Dot
+            active
+            className={cn(
+              "ml-0 mt-1.5 size-2.5 animate-none",
+              "after:hidden",
+              APPROVAL_STATUS_DOT[step.status],
+            )}
+          />
+
+          <div className="min-w-0 text-xs">
+            <p className="font-medium">
+              {APPROVAL_STAGE_LABELS[step.stage]}
+
+              <span className="ms-2 font-normal text-muted-foreground">
+                {APPROVAL_STATUS_LABELS[step.status]}
+              </span>
+
+              {isOverride && (
+                <span className="ms-2 font-normal text-destructive">(override admin)</span>
+              )}
+            </p>
+
+            {detail && <p className="text-muted-foreground">{detail}</p>}
+
+            {step.note && <p className="text-muted-foreground">{step.note}</p>}
+
+            {decidedAt && (
+              <p className="text-muted-foreground">
+                {decidedBy ? `${decidedBy}, ` : ""}
+                {formatPermitDateTime(decidedAt)}
+              </p>
+            )}
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+);
 
 const routeApi = getRouteApi("/_authenticated/permits/$permitId");
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5">
+  <section className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:p-5">
     <h2 className="text-sm font-semibold">{title}</h2>
     {children}
   </section>
@@ -25,7 +105,7 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
 const Field = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="flex min-w-0 flex-col gap-0.5">
     <dt className="text-xs text-muted-foreground">{label}</dt>
-    <dd className="text-sm break-words">{children}</dd>
+    <dd className="text-sm wrap-break-word">{children}</dd>
   </div>
 );
 
@@ -96,13 +176,13 @@ export const PermitDetailPage = () => {
           </div>
 
           <p className="text-sm text-muted-foreground">
-            Diajukan {formatDateTime(permit.created_at)}
+            Diajukan {formatPermitDateTime(permit.created_at)}
             {permit.created_by?.full_name ? ` oleh ${permit.created_by.full_name}` : ""}
           </p>
         </div>
 
         {permit.can_cancel && (
-          <Button variant="outline" className="w-full sm:w-auto" onClick={openCancelDialog}>
+          <Button variant="destructive" className="w-full sm:w-auto" onClick={openCancelDialog}>
             Batalkan izin
           </Button>
         )}
@@ -111,13 +191,18 @@ export const PermitDetailPage = () => {
       <Section title="Pemohon dan waktu">
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Pemohon">{permit.requester?.full_name ?? "-"}</Field>
+
           <Field label="NIK">{permit.requester?.employee_number ?? "-"}</Field>
+
           <Field label="Departemen">{permit.department?.name ?? "-"}</Field>
+
           <Field label="Keperluan">{permit.purpose}</Field>
-          <Field label="Waktu keluar">{formatPlannedTime(permit.planned_out_at)}</Field>
+
+          <Field label="Waktu keluar">{formatPermitDateTime(permit.planned_out_at)}</Field>
+
           <Field label="Waktu kembali">
             {permit.planned_return_at
-              ? formatPlannedTime(permit.planned_return_at)
+              ? formatPermitDateTime(permit.planned_return_at)
               : "Tidak kembali"}
           </Field>
         </dl>
@@ -149,6 +234,7 @@ export const PermitDetailPage = () => {
           {hasVehicle && (
             <>
               <Field label="No. Pol">{goods?.vehicle_plate_no}</Field>
+
               <Field label="Driver">{goods?.vehicle_driver}</Field>
             </>
           )}

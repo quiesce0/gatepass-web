@@ -24,7 +24,12 @@ export const permitService = {
     getData<Permit>(http.post("permits/goods", { body })),
 
   list: (params: PermitListParams, signal?: AbortSignal): Promise<PermitList> =>
-    http.get("permits", { searchParams: toSearchParams(params), signal }).json<PermitList>(),
+    http
+      .get("permits", {
+        searchParams: toSearchParams(params),
+        signal,
+      })
+      .json<PermitList>(),
 
   detail: (id: string, signal?: AbortSignal): Promise<Permit> =>
     getData<Permit>(http.get(`permits/${id}`, { signal })),

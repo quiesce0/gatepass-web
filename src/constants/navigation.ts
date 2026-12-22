@@ -34,7 +34,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     items: [
       {
         label: "Ajukan Izin",
-        to: "/permits/goods/new",
+        to: "/permits/create",
         icon: FileAddIcon,
         roles: ["admin", "hr", "employee"],
       },
@@ -51,17 +51,17 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
         roles: ["admin", "hr"],
       },
       {
+        label: "Verifikasi",
+        to: "/permits/verify",
+        icon: ScanLineIcon,
+        roles: ["admin", "security"],
+      },
+      {
         label: "Semua Pengajuan",
         to: "/permits",
         icon: Files01Icon,
         roles: ["admin", "hr", "security"],
         exact: true,
-      },
-      {
-        label: "Verifikasi",
-        to: "/permits/verify",
-        icon: ScanLineIcon,
-        roles: ["admin", "security"],
       },
     ],
   },
@@ -80,9 +80,9 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     label: "Master",
     items: [
       {
-        label: "Pengguna",
-        to: "/master/users",
-        icon: UserMultiple02Icon,
+        label: "Departemen",
+        to: "/master/departments",
+        icon: Building03Icon,
         roles: ["admin", "hr"],
       },
       {
@@ -91,12 +91,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
         icon: BriefcaseBusinessIcon,
         roles: ["admin", "hr"],
       },
-      {
-        label: "Departemen",
-        to: "/master/departments",
-        icon: Building03Icon,
-        roles: ["admin", "hr"],
-      },
+      { label: "Pengguna", to: "/master/users", icon: UserMultiple02Icon, roles: ["admin", "hr"] },
       {
         label: "Kategori Barang",
         to: "/master/goods-categories",
@@ -108,24 +103,14 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
   {
     label: "Sistem",
     items: [
+      { label: "Pengaturan", to: "/system/settings", icon: Settings01Icon, roles: ["admin"] },
       {
         label: "Percobaan Login",
         to: "/system/login-attempts",
         icon: SecurityCheckIcon,
         roles: ["admin"],
       },
-      {
-        label: "Backup Database",
-        to: "/system/backup",
-        icon: DatabaseIcon,
-        roles: ["admin"],
-      },
-      {
-        label: "Pengaturan",
-        to: "/system/settings",
-        icon: Settings01Icon,
-        roles: ["admin"],
-      },
+      { label: "Backup Database", to: "/system/backup", icon: DatabaseIcon, roles: ["admin"] },
     ],
   },
 ];

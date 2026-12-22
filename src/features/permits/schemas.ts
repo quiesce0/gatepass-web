@@ -1,5 +1,11 @@
 import * as v from "valibot";
-import { MAX_ITEM_ROWS, PHOTO_MAX_COUNT, TIME_24H_PATTERN } from "./constants";
+import {
+  MAX_ITEM_ROWS,
+  OWNERSHIP_OPTIONS,
+  PERMIT_STATUS_OPTIONS,
+  PHOTO_MAX_COUNT,
+  TIME_24H_PATTERN,
+} from "./constants";
 import { isRowFilled, todayString } from "./utils";
 
 const itemRowSchema = v.object({
@@ -7,6 +13,11 @@ const itemRowSchema = v.object({
   item_name: v.pipe(v.string(), v.trim()),
   qty: v.pipe(v.string(), v.trim()),
 });
+
+const ownershipStatusSchema = v.picklist(
+  OWNERSHIP_OPTIONS.map(({ value }) => value),
+  "Status barang tidak valid",
+);
 
 export const goodsPermitFormSchema = v.pipe(
   v.object({
@@ -36,10 +47,7 @@ export const goodsPermitFormSchema = v.pipe(
       v.nonEmpty("Keperluan wajib diisi"),
       v.maxLength(500, "Keperluan maksimal 500 karakter"),
     ),
-    ownership_status: v.picklist(
-      ["NONE", "BORROWED", "PERSONAL", "COOPERATIVE"],
-      "Status barang tidak valid",
-    ),
+    ownership_status: ownershipStatusSchema,
     borrow_note: v.pipe(v.string(), v.trim(), v.maxLength(255, "Catatan maksimal 255 karakter")),
     vehicle_plate_no: v.pipe(v.string(), v.trim(), v.maxLength(20, "No. Pol maksimal 20 karakter")),
     vehicle_driver: v.pipe(
@@ -51,7 +59,8 @@ export const goodsPermitFormSchema = v.pipe(
       v.array(itemRowSchema),
       v.maxLength(MAX_ITEM_ROWS, `Maksimal ${MAX_ITEM_ROWS} barang`),
       v.check(
-        (rows) => rows.every((row) => !isRowFilled(row) || (row.item_name && row.qty)),
+        (rows) =>
+          rows.every((row) => !isRowFilled(row) || (row.item_name !== "" && row.qty !== "")),
         "Lengkapi nama dan qty pada setiap baris barang",
       ),
       v.check(
@@ -130,7 +139,7 @@ export const permitSearchSchema = v.object({
   page: v.fallback(v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))), undefined),
   q: v.fallback(v.optional(v.pipe(v.string(), v.maxLength(100))), undefined),
   status: v.fallback(
-    v.optional(v.picklist(["PENDING", "APPROVED", "REJECTED", "CANCELLED"])),
+    v.optional(v.picklist(PERMIT_STATUS_OPTIONS.map(({ value }) => value))),
     undefined,
   ),
 });
