@@ -21,8 +21,8 @@ function Pagination({ meta, onPageChange, siblingCount = 1 }: PaginationProps) {
   const isFirst = current <= 1;
   const isLast = current >= last;
 
-  const handlePageChange = (page: number) => (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
+  const handlePageChange = (page: number) => (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
 
     if (page === current || page < 1 || page > last) return;
 

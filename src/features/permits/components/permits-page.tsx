@@ -5,28 +5,19 @@ import { DataTable } from "@/components/shared/data-table";
 import { OptionSelect } from "@/components/shared/option-select";
 import { TableActions } from "@/components/shared/table-actions";
 import { Pagination } from "@/components/shared/table-pagination";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTableFilters } from "@/hooks/use-table-filters";
 import { fromFilterValue } from "@/lib/utils/filter";
-import {
-  PERMIT_PAGE_SIZE,
-  PERMIT_STATUS_BADGE,
-  PERMIT_STATUS_LABELS,
-  PERMIT_STATUS_OPTIONS,
-} from "../constants";
+import { PERMIT_PAGE_SIZE, PERMIT_STATUS_OPTIONS } from "../constants";
 import { permitListQuery } from "../queries";
 import type { Permit, PermitListParams, PermitStatus } from "../types";
 import { formatPermitDateTime } from "../utils";
+import { PermitStatusBadge } from "./permit-status-badge";
 
 const routeApi = getRouteApi("/_authenticated/permits/");
 
 const ALL = "all";
-
-const PermitStatusBadge = ({ status }: { status: PermitStatus }) => (
-  <Badge variant={PERMIT_STATUS_BADGE[status]}>{PERMIT_STATUS_LABELS[status]}</Badge>
-);
 
 export const PermitsPage = () => {
   const search = routeApi.useSearch();
@@ -68,7 +59,7 @@ export const PermitsPage = () => {
         key={inputKey}
         type="search"
         defaultValue={search.q}
-        onChange={(event) => onSearch(event.target.value)}
+        onChange={(e) => onSearch(e.target.value)}
         placeholder="Cari nomor izin"
         aria-label="Cari izin"
         className="w-full min-w-0 xl:max-w-xs"

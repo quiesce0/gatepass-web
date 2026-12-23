@@ -1,8 +1,6 @@
-import { PackageIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useForm } from "@tanstack/react-form";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState } from "react";
 import * as v from "valibot";
 import { CheckboxField } from "@/components/shared/checkbox-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -18,33 +16,23 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { toErrorMessage } from "@/lib/utils/api";
-import { formatDate, toDate } from "@/lib/utils/date";
-import { OWNERSHIP_LABELS, PHOTO_MAX_COUNT } from "../constants";
+import { toDate } from "@/lib/utils/date";
 import { usePermitMutations } from "../hooks/use-permit-mutations";
 import { goodsPermitFormSchema, type GoodsPermitFormInput } from "../schemas";
 import type { GoodsPermitFormProps } from "../types";
+import { getFieldError, newItemRow, todayString, toGoodsPermitFormData } from "../utils";
 import {
-  getFieldError,
-  isRowFilled,
-  newItemRow,
-  todayString,
-  toGoodsPermitFormData,
-} from "../utils";
-import {
-  CategoryPicker,
   DateField,
   FieldShell,
   FormSection,
-  GoodsItemRows,
-  OwnershipPicker,
-  PhotoUploader,
-  RequesterField,
   TextareaField,
   TextField,
   TimeField,
-} from "./permit-form-fields";
-
-const CARD_CLASS = "rounded-lg border bg-background/20";
+} from "./form-fields";
+import { GoodsItemRows } from "./goods-item-rows";
+import { CategoryPicker, OwnershipPicker, RequesterField } from "./permit-pickers";
+import { PermitSummary } from "./permit-summary";
+import { PhotoUploader } from "./photo-uploader";
 
 const scrollToFirstError = () => {
   requestAnimationFrame(() => {
@@ -52,174 +40,6 @@ const scrollToFirstError = () => {
       .querySelector('form [aria-invalid="true"], form [role="alert"]')
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
   });
-};
-
-const SummaryGroup = ({
-  title,
-  meta,
-  children,
-}: {
-  title: string;
-  meta?: string;
-  children: ReactNode;
-}) => (
-  <section className="flex flex-col gap-1.5">
-    <div className="flex min-h-5 items-center justify-between gap-2">
-      <h3 className="text-tiny font-medium tracking-wide text-muted-foreground uppercase">
-        {title}
-      </h3>
-
-      {meta && <span className="rounded-full bg-muted px-2 text-tiny leading-5">{meta}</span>}
-    </div>
-
-    {children}
-  </section>
-);
-
-const ScheduleValue = ({ label, date, time }: { label: string; date?: string; time?: string }) => (
-  <div className="min-w-0 px-2.5">
-    <dt className="text-tiny leading-4 text-muted-foreground">{label}</dt>
-
-    {date === undefined ? (
-      <dd className="text-xsm leading-5 text-muted-foreground">-</dd>
-    ) : (
-      <dd className="text-xsm leading-5 font-medium tabular-nums">
-        {date ? formatDate(date, "d MMM yyyy") : "-"}, {time || "--:--"}
-      </dd>
-    )}
-  </div>
-);
-
-const InfoRow = ({ label, value }: { label: string; value: string }) => (
-  <div className="flex items-start justify-between gap-3 py-1.5 text-xsm leading-5">
-    <dt className="shrink-0 text-muted-foreground">{label}</dt>
-    <dd className="min-w-0 text-right wrap-break-word">{value || "-"}</dd>
-  </div>
-);
-
-const SummaryPhoto = ({ file, alt }: { file: File; alt: string }) => {
-  const [src, setSrc] = useState<string>();
-
-  useEffect(() => {
-    const url = URL.createObjectURL(file);
-    setSrc(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-
-  return (
-    <img
-      src={src}
-      alt={alt}
-      draggable={false}
-      className="aspect-square w-full rounded-md border object-cover select-none"
-    />
-  );
-};
-
-const PermitSummary = ({
-  values,
-  options,
-}: {
-  values: GoodsPermitFormInput;
-  options: GoodsPermitFormProps["options"];
-}) => {
-  const requester = options.requesters.find((item) => item.id === values.requester_id);
-  const category = options.categories.find((item) => item.id === values.category_id);
-  const items = values.items.filter(isRowFilled);
-
-  return (
-    <div className="flex flex-col gap-3">
-      <div className={`${CARD_CLASS} flex items-center justify-between gap-2 px-2.5 py-2`}>
-        <div className="min-w-0">
-          <p className="text-tiny leading-4 text-muted-foreground">Pemohon</p>
-          <p className="text-xsm leading-5 font-semibold wrap-break-word">
-            {requester?.full_name ?? "-"}
-          </p>
-        </div>
-
-        {category && (
-          <span
-            className="max-w-[60%] rounded-full border px-2 py-0.5 text-center text-tiny font-medium"
-            style={{
-              color: `color-mix(in oklab, ${category.color} 70%, var(--foreground))`,
-              borderColor: `color-mix(in oklab, ${category.color} 40%, transparent)`,
-              backgroundColor: `color-mix(in oklab, ${category.color} 15%, transparent)`,
-            }}
-          >
-            {category.name}
-          </span>
-        )}
-      </div>
-
-      <SummaryGroup title="Jadwal">
-        <dl className={`${CARD_CLASS} grid grid-cols-2 divide-x py-2`}>
-          <ScheduleValue label="Keluar" date={values.out_date} time={values.out_time} />
-
-          <ScheduleValue
-            label="Kembali"
-            date={values.has_return ? values.return_date : undefined}
-            time={values.return_time}
-          />
-        </dl>
-      </SummaryGroup>
-
-      <SummaryGroup title="Daftar barang" meta={`${items.length} jenis`}>
-        {items.length > 0 ? (
-          <ul className={`${CARD_CLASS} divide-y px-2.5 text-xsm leading-5`}>
-            {items.map((row) => (
-              <li key={row.key} className="flex items-start justify-between gap-3 py-1.5">
-                <span className="min-w-0 wrap-break-word">{row.item_name || "Tanpa nama"}</span>
-
-                <span className="max-w-1/2 text-right font-medium wrap-break-word tabular-nums">
-                  {row.qty || "-"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="flex flex-col items-center gap-1 rounded-lg border border-dashed py-2.5 text-muted-foreground">
-            <HugeiconsIcon icon={PackageIcon} strokeWidth={1.5} className="size-5" />
-            <p className="text-tiny">Belum ada barang ditambahkan</p>
-          </div>
-        )}
-      </SummaryGroup>
-
-      <SummaryGroup title="Informasi tambahan">
-        <div className={`${CARD_CLASS} px-2.5`}>
-          <dl className="divide-y">
-            {category?.requires_vehicle && (
-              <>
-                <InfoRow label="No. polisi" value={values.vehicle_plate_no} />
-                <InfoRow label="Pengemudi" value={values.vehicle_driver} />
-              </>
-            )}
-
-            <InfoRow label="Keperluan" value={values.purpose.trim()} />
-            <InfoRow label="Status barang" value={OWNERSHIP_LABELS[values.ownership_status]} />
-
-            {values.ownership_status === "BORROWED" && (
-              <InfoRow label="Catatan peminjaman" value={values.borrow_note.trim()} />
-            )}
-
-            <InfoRow label="Foto lampiran" value={`${values.photos.length} foto`} />
-          </dl>
-
-          {values.photos.length > 0 && (
-            <div className="grid grid-cols-5 gap-1.5 pb-2">
-              {values.photos.map((file, index) => (
-                <SummaryPhoto
-                  key={`${file.name}-${file.lastModified}-${index}`}
-                  file={file}
-                  alt={`Foto barang ${index + 1}`}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </SummaryGroup>
-    </div>
-  );
 };
 
 export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
@@ -298,9 +118,9 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
       <form
         className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]"
         noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
           form.handleSubmit();
         }}
       >
@@ -390,19 +210,6 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
                 </form.Field>
               </div>
 
-              <form.Field name="has_return">
-                {(field) => (
-                  <CheckboxField
-                    id={field.name}
-                    label="Barang akan dikembalikan"
-                    description="Isi perkiraan tanggal dan waktu barang kembali."
-                    checked={field.state.value}
-                    disabled={isPending}
-                    onCheckedChange={field.handleChange}
-                  />
-                )}
-              </form.Field>
-
               <form.Subscribe
                 selector={(state) => [state.values.has_return, state.values.out_date] as const}
               >
@@ -439,13 +246,28 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
                   )
                 }
               </form.Subscribe>
+
+              <form.Field name="has_return">
+                {(field) => (
+                  <CheckboxField
+                    id={field.name}
+                    label="Barang akan dikembalikan"
+                    description="Isi perkiraan tanggal dan waktu barang kembali."
+                    checked={field.state.value}
+                    disabled={isPending}
+                    onCheckedChange={field.handleChange}
+                  />
+                )}
+              </form.Field>
             </FormSection>
 
             <form.Subscribe selector={(state) => state.values.category_id}>
               {(categoryId) => {
-                const category = options.categories.find((item) => item.id === categoryId);
-                const requiresVehicle = category?.requires_vehicle ?? false;
-                const offset = requiresVehicle ? 1 : 0;
+                const requiresVehicle =
+                  options.categories.find((item) => item.id === categoryId)?.requires_vehicle ??
+                  false;
+
+                const offset = Number(requiresVehicle);
 
                 return (
                   <>
@@ -564,11 +386,23 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
                     <FormSection
                       step={6 + offset}
                       title="Foto barang"
-                      description={`Lampirkan foto barang sebagai dokumentasi. Maksimal ${PHOTO_MAX_COUNT} foto.`}
+                      description={`Lampirkan foto barang sebagai dokumentasi.`}
                     >
                       <form.Field name="photos">
                         {(field) => (
-                          <PhotoUploader files={field.state.value} onChange={field.handleChange} />
+                          <div className="space-y-2">
+                            <PhotoUploader
+                              files={field.state.value}
+                              onChange={field.handleChange}
+                              disabled={isPending}
+                            />
+
+                            {field.state.meta.errors.length > 0 && (
+                              <p className="text-sm text-destructive">
+                                {field.state.meta.errors.join(", ")}
+                              </p>
+                            )}
+                          </div>
                         )}
                       </form.Field>
                     </FormSection>
@@ -598,9 +432,9 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
             <div className="flex shrink-0 flex-col gap-2">
               <form.Subscribe selector={(state) => state.isSubmitting}>
                 {(isSubmitting) => (
-                  <Button type="submit" disabled={isSubmitting || isPending}>
-                    {(isSubmitting || isPending) && <Spinner />}
-                    {isSubmitting || isPending ? "Mengirim..." : "Ajukan izin"}
+                  <Button type="submit" disabled={isSubmitting}>
+                    {isSubmitting && <Spinner />}
+                    {isSubmitting ? "Mengirim..." : "Ajukan izin"}
                   </Button>
                 )}
               </form.Subscribe>
@@ -623,7 +457,7 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
           </DialogHeader>
 
           <DialogFooter>
-            <DialogClose render={<Button variant="outline">Lanjut mengisi</Button>} />
+            <DialogClose render={<Button variant="outline" />}>Lanjut mengisi</DialogClose>
 
             <Button variant="destructive" onClick={() => router.history.back()}>
               Ya, batalkan

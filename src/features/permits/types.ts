@@ -247,16 +247,38 @@ export interface GoodsItemRowsProps {
   onChange: (rows: ItemRow[]) => void;
 }
 
-export interface PhotoPreviewProps {
-  file: File;
-  alt: string;
-}
-
 export interface PhotoUploaderProps {
   files: File[];
   onChange: (files: File[]) => void;
+  disabled?: boolean;
+}
+
+export interface PhotoPreviewProps {
+  file: File;
+  alt?: string;
+  contain?: boolean;
 }
 
 export interface GoodsPermitFormProps {
   options: GoodsPermitOptions;
+}
+
+export interface PermitStatusBadgeProps {
+  status: PermitStatus;
+}
+
+export type ApprovalStep = PlannedApprovalStep | PermitApprovalStep;
+
+export interface ApprovalFlowProps {
+  steps: ApprovalStep[];
+}
+
+export interface PermitSummaryProps {
+  values: GoodsPermitFormValues;
+  options: GoodsPermitOptions;
+}
+
+export interface PhotoFile {
+  id: string;
+  file: File;
 }

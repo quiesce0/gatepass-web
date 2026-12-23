@@ -121,7 +121,7 @@ export const DatePicker = (props: DatePickerProps) => {
               disabled={disabled}
               aria-invalid={invalid}
               className={cn(
-                "h-8 w-full justify-between gap-2 px-3 font-normal",
+                "h-8.5 w-full justify-between gap-2 px-3 font-normal",
                 !hasValue && "text-muted-foreground",
                 invalid && "border-destructive",
                 className,
@@ -140,14 +140,14 @@ export const DatePicker = (props: DatePickerProps) => {
               tabIndex={0}
               aria-label="Hapus rentang tanggal"
               className="shrink-0 rounded-sm opacity-60 transition-opacity hover:opacity-100"
-              onClick={(event) => {
-                event.stopPropagation();
+              onClick={(e) => {
+                e.stopPropagation();
                 handleClear();
               }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  event.stopPropagation();
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  e.stopPropagation();
                   handleClear();
                 }
               }}
@@ -203,7 +203,7 @@ export const DatePicker = (props: DatePickerProps) => {
             disabled={disabled}
             aria-invalid={invalid}
             className={cn(
-              "h-8 w-full justify-between gap-2 px-3 font-normal",
+              "h-8.5 w-full justify-between gap-2 px-3 font-normal",
               !selectedDate && "text-muted-foreground",
               invalid && "border-destructive",
               className,

@@ -1,8 +1,8 @@
+import { useRef, useState, type DragEvent } from "react";
 import { Download01Icon, File01Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
-import { useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,7 @@ export const EmployeeImportDialog = ({
   const [serverErrors, setServerErrors] = useState<string[]>([]);
 
   const departments = (options?.departments ?? []).filter((department) => department.is_active);
+
   const rows = result?.ok ? result.rows : [];
   const invalidCount = rows.filter((row) => row.errors.length > 0).length;
   const validCount = rows.length - invalidCount;
@@ -52,22 +53,51 @@ export const EmployeeImportDialog = ({
   };
 
   const processFile = async (selected: File) => {
+    if (isBusy) return;
+
     setServerErrors([]);
 
     if (!/\.xlsx$/i.test(selected.name)) {
       setFile(null);
-      setResult({ ok: false, message: "Format file harus .xlsx." });
-
+      setResult({
+        ok: false,
+        message: "Format file harus .xlsx.",
+      });
       return;
     }
 
     setIsParsing(true);
     setFile(selected);
 
-    const parsed = await parseEmployeeFile(selected, departments);
+    try {
+      const parsed = await parseEmployeeFile(selected, departments);
+      setResult(parsed);
+    } finally {
+      setIsParsing(false);
+    }
+  };
 
-    setResult(parsed);
-    setIsParsing(false);
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = event.target.files?.[0];
+
+    event.target.value = "";
+
+    if (selected) {
+      void processFile(selected);
+    }
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+
+    if (isBusy) return;
+
+    const selected = event.dataTransfer.files[0];
+
+    if (selected) {
+      void processFile(selected);
+    }
   };
 
   const resetFile = () => {
@@ -81,6 +111,8 @@ export const EmployeeImportDialog = ({
   };
 
   const handleSubmit = async () => {
+    if (!canSubmit || isBusy) return;
+
     setServerErrors([]);
     setIsSubmitting(true);
 
@@ -140,61 +172,63 @@ export const EmployeeImportDialog = ({
                 ref={inputRef}
                 type="file"
                 accept=".xlsx"
-                className="sr-only"
+                className="hidden"
                 tabIndex={-1}
-                onChange={(e) => {
-                  const selected = e.target.files?.[0];
-
-                  e.target.value = "";
-
-                  if (selected) void processFile(selected);
-                }}
+                disabled={isBusy}
+                onChange={handleFileChange}
               />
 
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={() => inputRef.current?.click()}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
+              <div
+                role="button"
+                tabIndex={isBusy ? -1 : 0}
+                aria-label="Pilih atau seret file Excel untuk diimpor"
+                aria-disabled={isBusy}
+                onClick={() => {
+                  if (!isBusy) inputRef.current?.click();
                 }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
+                onKeyDown={(event) => {
+                  if (!isBusy && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault();
+                    inputRef.current?.click();
+                  }
+                }}
+                onDragOver={(event) => {
+                  event.preventDefault();
+
+                  if (!isBusy) setIsDragging(true);
+                }}
+                onDragLeave={(event) => {
+                  event.preventDefault();
                   setIsDragging(false);
-
-                  const dropped = e.dataTransfer.files[0];
-
-                  if (dropped) void processFile(dropped);
                 }}
+                onDrop={handleDrop}
                 className={cn(
-                  "flex h-48 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 text-center transition-colors",
-                  "hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                  "disabled:pointer-events-none disabled:opacity-60",
-                  isDragging && "border-primary bg-muted/50",
+                  "flex min-h-48 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-6 text-center transition-colors",
+                  "focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  isDragging
+                    ? "border-primary bg-primary/5"
+                    : "border-muted-foreground/50 hover:border-muted-foreground/75 hover:bg-muted/30",
+                  isBusy && "pointer-events-none cursor-not-allowed opacity-60",
                 )}
               >
-                {isParsing ? (
-                  <Spinner />
-                ) : (
-                  <HugeiconsIcon
-                    icon={Upload01Icon}
-                    strokeWidth={1.5}
-                    size={32}
-                    className="text-muted-foreground"
-                  />
-                )}
-
-                <div className="gap-0.5 flex flex-col">
-                  <span className="text-sm font-medium">
-                    {isParsing ? "Membaca file..." : "Tarik file ke sini atau klik untuk memilih"}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    Format .xlsx, maksimal {EMPLOYEE_IMPORT_MAX_ROWS} baris
-                  </span>
+                <div className="flex size-10 items-center justify-center rounded-full bg-foreground/10 text-muted-foreground">
+                  {isParsing ? (
+                    <Spinner />
+                  ) : (
+                    <HugeiconsIcon icon={Upload01Icon} size={20} strokeWidth={1.75} />
+                  )}
                 </div>
-              </button>
+
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">
+                    {isParsing ? "Membaca file..." : "Pilih atau seret file Excel ke sini"}
+                  </p>
+
+                  <p className="text-xs text-muted-foreground">
+                    Format .xlsx · Maksimal {EMPLOYEE_IMPORT_MAX_ROWS} baris
+                  </p>
+                </div>
+              </div>
 
               <div className="flex flex-col gap-2 rounded-lg border px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
@@ -211,6 +245,7 @@ export const EmployeeImportDialog = ({
                   size="sm"
                   className="w-full sm:w-auto"
                   onClick={handleDownloadTemplate}
+                  disabled={isBusy}
                 >
                   <HugeiconsIcon icon={Download01Icon} strokeWidth={2} />
                   Unduh template
@@ -286,13 +321,19 @@ export const EmployeeImportDialog = ({
                           <td className="px-3 py-2 tabular-nums text-muted-foreground">
                             {row.row}
                           </td>
+
                           <td className="px-3 py-2 tabular-nums">{row.employee_number || "-"}</td>
+
                           <td className="px-3 py-2">{row.full_name || "-"}</td>
+
                           <td className="px-3 py-2">{row.department_name || "-"}</td>
+
                           <td className="px-3 py-2">{row.level_label || "-"}</td>
+
                           <td className="px-3 py-2 tabular-nums">
                             {row.approver_employee_numbers.join(", ") || "-"}
                           </td>
+
                           <td className="px-3 py-2">
                             {isInvalid ? (
                               <ul className="flex list-disc flex-col gap-0.5 ps-3.5 text-destructive">
@@ -320,7 +361,6 @@ export const EmployeeImportDialog = ({
           {hasPreview && (
             <Button type="button" disabled={!canSubmit || isBusy} onClick={handleSubmit}>
               {isSubmitting && <Spinner />}
-
               {isSubmitting ? "Mengimpor..." : `Impor ${validCount} karyawan`}
             </Button>
           )}
