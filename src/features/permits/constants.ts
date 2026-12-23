@@ -99,6 +99,3 @@ export const PERMIT_TOAST = {
     type: "error",
   }),
 };
-
-export const INVALID_CLASS =
-  "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20";

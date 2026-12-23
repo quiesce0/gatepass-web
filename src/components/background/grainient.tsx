@@ -727,10 +727,10 @@ export const Grainient = ({
       if (!raf && !lost && visible && !document.hidden) raf = requestAnimationFrame(frame);
     }
 
-    const locate = (event: PointerEvent) => {
+    const locate = (e: PointerEvent) => {
       const rect = container.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / Math.max(1, rect.width);
-      const y = 1 - (event.clientY - rect.top) / Math.max(1, rect.height);
+      const x = (e.clientX - rect.left) / Math.max(1, rect.width);
+      const y = 1 - (e.clientY - rect.top) / Math.max(1, rect.height);
       pointer.inside = x >= 0 && x <= 1 && y >= 0 && y <= 1;
       pointer.x = x;
       pointer.y = y;
@@ -741,13 +741,13 @@ export const Grainient = ({
       }
     };
 
-    const onPointerMove = (event: PointerEvent) => {
-      locate(event);
+    const onPointerMove = (e: PointerEvent) => {
+      locate(e);
       if (pointer.inside || trail.length) wake();
     };
 
-    const onPointerDown = (event: PointerEvent) => {
-      locate(event);
+    const onPointerDown = (e: PointerEvent) => {
+      locate(e);
       const s = settingsRef.current;
       if (!pointer.inside || !s.clickSwirl || reduce) return;
       spins.unshift({

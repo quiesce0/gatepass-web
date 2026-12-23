@@ -2,96 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { HTTPError } from "ky";
 import { useState, type ReactNode } from "react";
-import { cn } from "cn";
-import { Dot } from "@/components/shared/status-dot";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { toErrorMessage } from "@/lib/utils/api";
-import {
-  APPROVAL_STAGE_LABELS,
-  APPROVAL_STATUS_DOT,
-  APPROVAL_STATUS_LABELS,
-  OWNERSHIP_LABELS,
-  PERMIT_STATUS_BADGE,
-  PERMIT_STATUS_LABELS,
-} from "../constants";
+import { OWNERSHIP_LABELS } from "../constants";
 import { permitDetailQuery } from "../queries";
-import type { PermitApprovalStep, PermitStatus, PlannedApprovalStep } from "../types";
 import { formatBytes, formatPermitDateTime } from "../utils";
-import { CancelPermitDialog } from "../components/cancel-permit-dialog";
-
-type Step = PlannedApprovalStep | PermitApprovalStep;
-
-const PermitStatusBadge = ({ status }: { status: PermitStatus }) => (
-  <Badge variant={PERMIT_STATUS_BADGE[status]}>{PERMIT_STATUS_LABELS[status]}</Badge>
-);
-
-const describe = (step: Step) => {
-  const names = step.approvers.map((approver) => approver.full_name);
-
-  if (step.status === "SKIPPED") return "Dilewati";
-
-  if (step.stage === "HR") return null;
-
-  if (names.length === 0) {
-    return step.status === "PENDING"
-      ? "Tanpa atasan; hanya dapat diselesaikan lewat override admin."
-      : null;
-  }
-
-  return names.length > 1 ? `${names.join(" atau ")} (salah satu cukup menyetujui)` : names[0];
-};
-
-export const ApprovalFlow = ({ steps }: { steps: Step[] }) => (
-  <ol className="flex flex-col gap-3 rounded-lg bg-muted/40 p-3">
-    {steps.map((step) => {
-      const decidedAt = "decided_at" in step ? step.decided_at : null;
-      const decidedBy = "decided_by" in step ? step.decided_by : null;
-      const isOverride = "is_override" in step && step.is_override;
-      const detail = describe(step);
-
-      return (
-        <li key={step.step_no} className="flex items-start gap-3">
-          <Dot
-            active
-            className={cn(
-              "ml-0 mt-1.5 size-2.5 animate-none",
-              "after:hidden",
-              APPROVAL_STATUS_DOT[step.status],
-            )}
-          />
-
-          <div className="min-w-0 text-xs">
-            <p className="font-medium">
-              {APPROVAL_STAGE_LABELS[step.stage]}
-
-              <span className="ms-2 font-normal text-muted-foreground">
-                {APPROVAL_STATUS_LABELS[step.status]}
-              </span>
-
-              {isOverride && (
-                <span className="ms-2 font-normal text-destructive">(override admin)</span>
-              )}
-            </p>
-
-            {detail && <p className="text-muted-foreground">{detail}</p>}
-
-            {step.note && <p className="text-muted-foreground">{step.note}</p>}
-
-            {decidedAt && (
-              <p className="text-muted-foreground">
-                {decidedBy ? `${decidedBy}, ` : ""}
-                {formatPermitDateTime(decidedAt)}
-              </p>
-            )}
-          </div>
-        </li>
-      );
-    })}
-  </ol>
-);
+import { ApprovalFlow } from "./approval-flow";
+import { CancelPermitDialog } from "./cancel-permit-dialog";
+import { PermitStatusBadge } from "./permit-status-badge";
 
 const routeApi = getRouteApi("/_authenticated/permits/$permitId");
 
@@ -160,7 +80,7 @@ export const PermitDetailPage = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             className="-ms-2 mb-1"
             onClick={() => router.history.back()}

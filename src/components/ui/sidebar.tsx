@@ -106,9 +106,9 @@ function SidebarProvider({
   };
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === SIDEBAR_KEYBOARD_SHORTCUT && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
         toggleSidebar();
       }
     };
@@ -286,8 +286,8 @@ function SidebarTrigger({ className, onClick, ...props }: ComponentProps<typeof 
       variant="ghost"
       size="icon-sm"
       className={cn(className)}
-      onClick={(event) => {
-        onClick?.(event);
+      onClick={(e) => {
+        onClick?.(e);
         toggleSidebar();
       }}
       {...props}
