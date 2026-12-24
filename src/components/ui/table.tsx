@@ -20,7 +20,7 @@ function Table({
       className={cn(
         "relative w-full min-w-0 overflow-hidden rounded-lg",
         "border border-border/60",
-        "bg-card/75 shadow-xs",
+        "bg-card/90 dark:bg-card/75 shadow-xs",
       )}
     >
       <div

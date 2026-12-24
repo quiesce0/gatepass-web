@@ -51,6 +51,8 @@ const toApproverLabel = (candidate: ApproverCandidate) =>
 export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFormDialogProps) => {
   const { create, update } = useEmployeeMutations();
   const { data: options } = useQuery(employeeOptionsQuery());
+  const departmentAnchor = useComboboxAnchor();
+  const levelAnchor = useComboboxAnchor();
   const approverAnchor = useComboboxAnchor();
 
   const [serverError, setServerError] = useState<string | null>(null);
@@ -254,6 +256,7 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                         }}
                       >
                         <ComboboxInput
+                          ref={departmentAnchor}
                           id={field.name}
                           placeholder={
                             hasDepartments ? "Cari departemen..." : "Tidak ada departemen tersedia"
@@ -264,7 +267,7 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                         />
 
                         {hasDepartments && (
-                          <ComboboxContent>
+                          <ComboboxContent anchor={departmentAnchor}>
                             <ComboboxEmpty>Departemen tidak ditemukan.</ComboboxEmpty>
 
                             <ComboboxList>
@@ -325,13 +328,14 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                         }}
                       >
                         <ComboboxInput
+                          ref={levelAnchor}
                           id={field.name}
                           placeholder="Pilih level"
                           disabled={isPending}
                           className="w-full"
                         />
 
-                        <ComboboxContent>
+                        <ComboboxContent anchor={levelAnchor}>
                           <ComboboxEmpty>Level tidak ditemukan.</ComboboxEmpty>
 
                           <ComboboxList>
@@ -448,11 +452,26 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                                   <ComboboxEmpty>Atasan tidak ditemukan.</ComboboxEmpty>
 
                                   <ComboboxList>
-                                    {(item) => (
-                                      <ComboboxItem key={item} value={item}>
-                                        {item}
-                                      </ComboboxItem>
-                                    )}
+                                    {(item) => {
+                                      const separatorIndex = item.indexOf(" - ");
+
+                                      return (
+                                        <ComboboxItem key={item} value={item}>
+                                          {separatorIndex === -1 ? (
+                                            item
+                                          ) : (
+                                            <>
+                                              <span className="truncate">
+                                                {item.slice(separatorIndex + 3)}
+                                              </span>
+                                              <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                                                {item.slice(0, separatorIndex)}
+                                              </span>
+                                            </>
+                                          )}
+                                        </ComboboxItem>
+                                      );
+                                    }}
                                   </ComboboxList>
                                 </ComboboxContent>
                               )}

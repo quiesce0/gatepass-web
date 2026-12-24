@@ -11,7 +11,6 @@ import { useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
 import { OptionSelect } from "@/components/shared/option-select";
 import { Pagination } from "@/components/shared/table-pagination";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -221,7 +220,7 @@ export const GoodsCategoriesPage = () => {
           {
             id: "name",
             header: "Kategori",
-            colClassName: "w-[280px]",
+            colClassName: "w-[17.5rem]",
             cell: (category) => (
               <div className="flex min-w-0 items-center gap-3">
                 <span
@@ -244,7 +243,7 @@ export const GoodsCategoriesPage = () => {
           {
             id: "color",
             header: "Warna",
-            colClassName: "w-[150px]",
+            colClassName: "w-[9.375rem]",
             cell: (category) => (
               <div className="flex flex-col">
                 <span className="text-xsm tabular-nums">{category.color}</span>
@@ -277,24 +276,14 @@ export const GoodsCategoriesPage = () => {
             header: "Status",
             colClassName: "w-28",
             cell: (category) => (
-              <Badge variant={isActiveOf(category) ? "success" : "destructive"}>
-                {isActiveOf(category) ? "Aktif" : "Nonaktif"}
-              </Badge>
-            ),
-          },
-          {
-            id: "actions",
-            header: <span className="sr-only">Aksi</span>,
-            colClassName: "w-28",
-            cell: (category) => (
               <div
-                className="flex items-center justify-end gap-1"
+                className="flex items-center gap-2"
                 onClick={(e) => e.stopPropagation()}
               >
                 <Tooltip>
                   <TooltipTrigger
                     render={
-                      <span className="flex items-center px-1">
+                      <span className="flex items-center">
                         <Switch
                           size="sm"
                           checked={isActiveOf(category)}
@@ -309,6 +298,21 @@ export const GoodsCategoriesPage = () => {
                     {isActiveOf(category) ? "Nonaktifkan" : "Aktifkan"}
                   </TooltipContent>
                 </Tooltip>
+                <span className="text-xs text-muted-foreground">
+                  {isActiveOf(category) ? "Aktif" : "Nonaktif"}
+                </span>
+              </div>
+            ),
+          },
+          {
+            id: "actions",
+            header: <span className="sr-only">Aksi</span>,
+            colClassName: "w-20",
+            cell: (category) => (
+              <div
+                className="flex items-center justify-end gap-1"
+                onClick={(e) => e.stopPropagation()}
+              >
 
                 <Tooltip>
                   <TooltipTrigger
@@ -335,7 +339,11 @@ export const GoodsCategoriesPage = () => {
                         aria-label={`Hapus ${category.name}`}
                         onClick={() => openDeleteDialog(category)}
                       >
-                        <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />
+                        <HugeiconsIcon
+                          icon={Delete02Icon}
+                          strokeWidth={2}
+                          className="text-destructive"
+                        />
                       </Button>
                     }
                   />

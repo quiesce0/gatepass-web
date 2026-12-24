@@ -14,7 +14,6 @@ import { useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
 import { OptionSelect } from "@/components/shared/option-select";
 import { Pagination } from "@/components/shared/table-pagination";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -37,6 +36,7 @@ const routeApi = getRouteApi("/_authenticated/master/employees");
 const ALL = "all";
 
 export const EmployeesPage = () => {
+  const { user: currentUser } = routeApi.useRouteContext();
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
   const isXl = useBreakpoint("xl");
@@ -79,6 +79,8 @@ export const EmployeesPage = () => {
 
   const { update, importEmployees } = useEmployeeMutations();
 
+  const isCurrentEmployee = (employee: Employee) => employee.id === currentUser.employee_id;
+
   const isActiveOf = (employee: Employee) => {
     const variables = update.variables;
 
@@ -89,6 +91,8 @@ export const EmployeesPage = () => {
   };
 
   const handleToggle = (employee: Employee, isActive: boolean) => {
+    if (isCurrentEmployee(employee)) return;
+
     update.mutate({
       id: employee.id,
       input: {
@@ -121,6 +125,8 @@ export const EmployeesPage = () => {
   };
 
   const openDeleteDialog = (employee: Employee) => {
+    if (isCurrentEmployee(employee)) return;
+
     setDeleting(employee);
     setDeleteKey((key) => key + 1);
     setIsDeleteOpen(true);
@@ -306,10 +312,17 @@ export const EmployeesPage = () => {
           {
             id: "name",
             header: "Karyawan",
-            colClassName: "w-[220px] sm:w-[250px]",
+            colClassName: "w-[13.75rem] sm:w-[15.625rem]",
             cell: (employee) => (
               <div className="min-w-0">
-                <p className="truncate text-xsm font-medium">{employee.full_name}</p>
+                <p className="truncate text-xsm font-medium">
+                  {employee.full_name}
+                  {isCurrentEmployee(employee) && (
+                    <span className="ml-1.5 text-tiny font-normal text-muted-foreground">
+                      (Anda)
+                    </span>
+                  )}
+                </p>
                 <p className="text-tiny tabular-nums text-muted-foreground">
                   {employee.employee_number}
                 </p>
@@ -319,7 +332,7 @@ export const EmployeesPage = () => {
           {
             id: "department",
             header: "Departemen",
-            colClassName: "w-[180px]",
+            colClassName: "w-[11.25rem]",
             cell: (employee) => (
               <span className="block truncate text-xsm">{employee.department?.name || "-"}</span>
             ),
@@ -327,13 +340,13 @@ export const EmployeesPage = () => {
           {
             id: "level",
             header: "Level",
-            colClassName: "w-[120px]",
+            colClassName: "w-[7.5rem]",
             cell: (employee) => <span className="text-xsm">{LEVEL_LABELS[employee.level]}</span>,
           },
           {
             id: "approver",
             header: "Atasan",
-            colClassName: "w-[200px]",
+            colClassName: "w-[12.5rem]",
             cell: (employee) => {
               if (employee.approvers.length === 0) {
                 if (employee.self_approve) {
@@ -393,40 +406,55 @@ export const EmployeesPage = () => {
             id: "status",
             header: "Status",
             colClassName: "w-28",
-            cell: (employee) => (
-              <Badge variant={isActiveOf(employee) ? "success" : "destructive"}>
-                {isActiveOf(employee) ? "Aktif" : "Nonaktif"}
-              </Badge>
-            ),
+            cell: (employee) => {
+              const isSelf = isCurrentEmployee(employee);
+              const isActive = isActiveOf(employee);
+
+              return (
+                <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <span className="flex items-center">
+                          <Switch
+                            size="sm"
+                            checked={isActive}
+                            disabled={isSelf || update.isPending}
+                            aria-label={
+                              isSelf
+                                ? "Akun sendiri tidak dapat dinonaktifkan"
+                                : `${isActive ? "Nonaktifkan" : "Aktifkan"} karyawan ${employee.full_name}`
+                            }
+                            onCheckedChange={(checked) => handleToggle(employee, checked)}
+                          />
+                        </span>
+                      }
+                    />
+                    <TooltipContent sideOffset={10}>
+                      {isSelf
+                        ? "Data sendiri tidak dapat dinonaktifkan"
+                        : isActive
+                          ? "Nonaktifkan"
+                          : "Aktifkan"}
+                    </TooltipContent>
+                  </Tooltip>
+
+                  <span className="text-xs text-muted-foreground">
+                    {isActive ? "Aktif" : "Nonaktif"}
+                  </span>
+                </div>
+              );
+            },
           },
           {
             id: "actions",
             header: <span className="sr-only">Aksi</span>,
-            colClassName: "w-32",
+            colClassName: "w-20",
             cell: (employee) => (
               <div
                 className="flex items-center justify-end gap-1"
                 onClick={(e) => e.stopPropagation()}
               >
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <span className="flex items-center px-1">
-                        <Switch
-                          size="sm"
-                          checked={isActiveOf(employee)}
-                          disabled={update.isPending}
-                          aria-label={`${isActiveOf(employee) ? "Nonaktifkan" : "Aktifkan"} karyawan ${employee.full_name}`}
-                          onCheckedChange={(checked) => handleToggle(employee, checked)}
-                        />
-                      </span>
-                    }
-                  />
-                  <TooltipContent sideOffset={10}>
-                    {isActiveOf(employee) ? "Nonaktifkan" : "Aktifkan"}
-                  </TooltipContent>
-                </Tooltip>
-
                 <Tooltip>
                   <TooltipTrigger
                     render={
@@ -443,21 +471,27 @@ export const EmployeesPage = () => {
                   <TooltipContent side="top">Ubah</TooltipContent>
                 </Tooltip>
 
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Hapus ${employee.full_name}`}
-                        onClick={() => openDeleteDialog(employee)}
-                      >
-                        <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />
-                      </Button>
-                    }
-                  />
-                  <TooltipContent side="top">Hapus</TooltipContent>
-                </Tooltip>
+                {!isCurrentEmployee(employee) && (
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Hapus ${employee.full_name}`}
+                          onClick={() => openDeleteDialog(employee)}
+                        >
+                          <HugeiconsIcon
+                            icon={Delete02Icon}
+                            strokeWidth={2}
+                            className="text-destructive"
+                          />
+                        </Button>
+                      }
+                    />
+                    <TooltipContent side="top">Hapus</TooltipContent>
+                  </Tooltip>
+                )}
               </div>
             ),
           },

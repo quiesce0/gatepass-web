@@ -1,70 +1,158 @@
+import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
-import { Dot } from "@/components/shared/status-dot";
-import { APPROVAL_STAGE_LABELS, APPROVAL_STATUS_DOT, APPROVAL_STATUS_LABELS } from "../constants";
+import { Badge } from "@/components/ui/badge";
+import {
+  APPROVAL_ALTERNATIVE_APPROVER_LABEL,
+  APPROVAL_EMPTY_DESCRIPTION,
+  APPROVAL_EMPTY_TITLE,
+  APPROVAL_NO_APPROVER_DESCRIPTION,
+  APPROVAL_OVERRIDE_LABEL,
+  APPROVAL_SKIPPED_DESCRIPTION,
+  APPROVAL_STAGE_LABELS,
+  APPROVAL_STATUS_BADGE,
+  APPROVAL_STATUS_LABELS,
+  APPROVAL_STEP_ICON,
+  APPROVAL_STEP_ICON_CLASS,
+  APPROVAL_STEP_LINE_CLASS,
+} from "../constants";
 import type { ApprovalFlowProps, ApprovalStep } from "../types";
 import { formatPermitDateTime } from "../utils";
 
-const describe = (step: ApprovalStep) => {
-  const names = step.approvers.map((approver) => approver.full_name);
-
-  if (step.status === "SKIPPED") return "Dilewati";
-
+const getApproverSummary = (step: ApprovalStep) => {
+  if (step.status === "SKIPPED") return APPROVAL_SKIPPED_DESCRIPTION;
   if (step.stage === "HR") return null;
 
+  const decidedBy = "decided_by" in step ? step.decided_by : null;
+  if (decidedBy) return decidedBy;
+
+  const names = step.approvers.map((approver) => approver.full_name);
+
   if (names.length === 0) {
-    return step.status === "PENDING"
-      ? "Tanpa atasan; hanya dapat diselesaikan lewat override admin."
-      : null;
+    return step.status === "PENDING" ? APPROVAL_NO_APPROVER_DESCRIPTION : null;
   }
 
-  return names.length > 1 ? `${names.join(" atau ")} (salah satu cukup menyetujui)` : names[0];
+  return names.length > 1
+    ? `${names.join(" / ")} (${APPROVAL_ALTERNATIVE_APPROVER_LABEL})`
+    : names[0];
 };
 
-export const ApprovalFlow = ({ steps }: ApprovalFlowProps) => (
-  <ol className="flex flex-col gap-3 rounded-lg bg-foreground/5 p-3">
-    {steps.map((step) => {
-      const decidedAt = "decided_at" in step ? step.decided_at : null;
-      const decidedBy = "decided_by" in step ? step.decided_by : null;
-      const isOverride = "is_override" in step && step.is_override;
-      const detail = describe(step);
+const getDecidedAt = (step: ApprovalStep) => {
+  return "decided_at" in step && step.decided_at ? step.decided_at : null;
+};
 
-      return (
-        <li key={step.step_no} className="flex items-start gap-3">
-          <Dot
-            active
+export const ApprovalFlow = ({ steps }: ApprovalFlowProps) => {
+  if (steps.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed bg-background/20 px-4 py-6 text-center">
+        <p className="text-sm font-medium text-foreground">{APPROVAL_EMPTY_TITLE}</p>
+        <p className="max-w-xs text-xs text-muted-foreground">{APPROVAL_EMPTY_DESCRIPTION}</p>
+      </div>
+    );
+  }
+
+  return (
+    <ol className="rounded-xl border bg-background/20 p-3.5 shadow-xs">
+      {steps.map((step, index) => {
+        const isLast = index === steps.length - 1;
+        const approverSummary = getApproverSummary(step);
+        const decidedAt = getDecidedAt(step);
+        const isOverride = "is_override" in step && step.is_override;
+        const isSkipped = step.status === "SKIPPED";
+        const hasSubContent = Boolean(approverSummary || decidedAt || step.note);
+
+        return (
+          <li
+            key={step.step_no}
             className={cn(
-              "ml-0 mt-1.5 size-2.5 animate-none",
-              "after:hidden",
-              APPROVAL_STATUS_DOT[step.status],
+              "relative flex gap-3",
+              hasSubContent ? "items-start" : "items-center",
+              !isLast && "pb-4.5",
             )}
-          />
+          >
+            {!isLast && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute top-6.5 bottom-1 left-3 w-px -translate-x-1/2 transition-colors",
+                  APPROVAL_STEP_LINE_CLASS[step.status],
+                )}
+              />
+            )}
 
-          <div className="min-w-0 text-xs">
-            <p className="font-medium">
-              {APPROVAL_STAGE_LABELS[step.stage]}
-
-              <span className="ms-2 font-normal text-muted-foreground">
-                {APPROVAL_STATUS_LABELS[step.status]}
-              </span>
-
-              {isOverride && (
-                <span className="ms-2 font-normal text-destructive">(override admin)</span>
+            <span
+              className={cn(
+                "relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border ring-2 ring-card transition-all",
+                APPROVAL_STEP_ICON_CLASS[step.status],
               )}
-            </p>
+            >
+              <HugeiconsIcon icon={APPROVAL_STEP_ICON[step.status]} size={12} strokeWidth={2.25} />
+            </span>
 
-            {detail && <p className="text-muted-foreground">{detail}</p>}
+            <div className={cn("flex min-w-0 flex-1 flex-col gap-0.5", hasSubContent && "pt-0.5")}>
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={cn(
+                    "text-xs font-semibold leading-none sm:text-xsm",
+                    isSkipped ? "text-muted-foreground" : "text-foreground",
+                  )}
+                >
+                  {APPROVAL_STAGE_LABELS[step.stage]}
+                </span>
 
-            {step.note && <p className="text-muted-foreground">{step.note}</p>}
+                <div className="flex shrink-0 items-center gap-1">
+                  {isOverride && (
+                    <Badge variant="destructive" size="sm">
+                      {APPROVAL_OVERRIDE_LABEL}
+                    </Badge>
+                  )}
 
-            {decidedAt && (
-              <p className="text-muted-foreground">
-                {decidedBy ? `${decidedBy}, ` : ""}
-                {formatPermitDateTime(decidedAt)}
-              </p>
-            )}
-          </div>
-        </li>
-      );
-    })}
-  </ol>
-);
+                  <Badge variant={APPROVAL_STATUS_BADGE[step.status]} size="sm">
+                    {APPROVAL_STATUS_LABELS[step.status]}
+                  </Badge>
+                </div>
+              </div>
+
+              {(approverSummary || decidedAt) && (
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                  {approverSummary && (
+                    <span
+                      className={cn(
+                        decidedAt &&
+                          step.stage !== "HR" &&
+                          !isSkipped &&
+                          "font-medium text-foreground/80",
+                      )}
+                    >
+                      {approverSummary}
+                    </span>
+                  )}
+
+                  {approverSummary && decidedAt && (
+                    <span aria-hidden="true" className="text-border">
+                      •
+                    </span>
+                  )}
+
+                  {decidedAt && (
+                    <time
+                      dateTime={decidedAt}
+                      className="text-tiny tabular-nums text-muted-foreground/80"
+                    >
+                      {formatPermitDateTime(decidedAt)}
+                    </time>
+                  )}
+                </div>
+              )}
+
+              {step.note && (
+                <p className="mt-0.5 border-l-2 border-border pl-2.5 text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
+                  {step.note}
+                </p>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+};

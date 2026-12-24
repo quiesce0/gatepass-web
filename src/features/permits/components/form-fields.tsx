@@ -17,7 +17,7 @@ export const INVALID_CLASS =
   "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20";
 
 export const FormSection = ({ step, title, description, children }: FormSectionProps) => (
-  <section className="flex flex-col gap-4 rounded-lg border bg-card/75 p-4 sm:p-5">
+  <section className="flex flex-col gap-4 rounded-lg border bg-card/90 dark:bg-card/75 p-4 sm:p-5">
     <header className="flex items-center gap-3">
       <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold tabular-nums text-primary-foreground">
         {step}

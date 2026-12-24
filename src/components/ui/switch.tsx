@@ -1,23 +1,15 @@
-import { useState } from "react";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
-import * as m from "motion/react-m";
+import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
+import * as m from "motion/react-m";
+import { useState } from "react";
+import { switchThumbVariants, switchVariants } from "./variants/switch-variants";
 
 type RootProps = SwitchPrimitive.Root.Props;
 type CheckedChangeHandler = NonNullable<RootProps["onCheckedChange"]>;
 type CheckedChangeDetails = Parameters<CheckedChangeHandler>[1];
 
 type SwitchSize = "sm" | "default";
-
-const SIZE_CLASSES: Record<SwitchSize, string> = {
-  sm: "h-3.5 w-6",
-  default: "h-[18px] w-8",
-};
-
-const THUMB_SIZE_CLASSES: Record<SwitchSize, string> = {
-  sm: "size-3",
-  default: "size-4",
-};
 
 const THUMB_TRANSLATE: Record<SwitchSize, number> = {
   sm: 10,
@@ -29,15 +21,15 @@ function Switch({
   checked: checkedProp,
   defaultChecked = false,
   onCheckedChange,
+  variant = "default",
   size = "default",
   disabled,
   ...props
-}: RootProps & {
-  size?: SwitchSize;
-}) {
+}: RootProps & VariantProps<typeof switchVariants>) {
   const [uncontrolledChecked, setUncontrolledChecked] = useState(defaultChecked);
 
   const checked = checkedProp ?? uncontrolledChecked;
+  const resolvedSize: SwitchSize = size ?? "default";
 
   const handleCheckedChange = (nextChecked: boolean, eventDetails: CheckedChangeDetails) => {
     if (checkedProp === undefined) {
@@ -51,26 +43,13 @@ function Switch({
     <SwitchPrimitive.Root
       nativeButton
       data-slot="switch"
-      data-size={size}
+      data-variant={variant}
+      data-size={resolvedSize}
       checked={checked}
       disabled={disabled}
       onCheckedChange={handleCheckedChange}
       render={<m.button whileTap={disabled ? undefined : { scale: 0.94 }} />}
-      className={cn(
-        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent",
-        "transition-colors outline-none",
-        "after:absolute after:-inset-x-3 after:-inset-y-2",
-        "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
-        "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
-        "data-checked:bg-primary data-unchecked:bg-input",
-        "dark:data-unchecked:bg-input/80",
-        "data-disabled:cursor-not-allowed data-disabled:opacity-50",
-        "group-has-focus-visible/field-label:border-transparent",
-        "group-has-focus-visible/field-label:ring-0",
-        "dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
-        SIZE_CLASSES[size],
-        className,
-      )}
+      className={cn(switchVariants({ variant, size: resolvedSize }), className)}
       {...props}
     >
       <SwitchPrimitive.Thumb
@@ -79,7 +58,7 @@ function Switch({
           <m.span
             initial={false}
             animate={{
-              x: checked ? THUMB_TRANSLATE[size] : 0,
+              x: checked ? THUMB_TRANSLATE[resolvedSize] : 0,
             }}
             transition={{
               type: "spring",
@@ -88,15 +67,10 @@ function Switch({
             }}
           />
         }
-        className={cn(
-          "pointer-events-none block shrink-0 rounded-full bg-background ring-0",
-          "dark:data-checked:bg-primary-foreground",
-          "dark:data-unchecked:bg-foreground",
-          THUMB_SIZE_CLASSES[size],
-        )}
+        className={cn(switchThumbVariants({ variant, size: resolvedSize }))}
       />
     </SwitchPrimitive.Root>
   );
 }
 
-export { Switch };
+export { Switch, switchThumbVariants, switchVariants };

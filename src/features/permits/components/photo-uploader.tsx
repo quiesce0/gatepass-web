@@ -158,7 +158,7 @@ export const PhotoUploader = ({ files, onChange, disabled = false }: PhotoUpload
               disabled && "pointer-events-none cursor-not-allowed opacity-50",
             )}
           >
-            <div className="flex size-10 items-center justify-center rounded-full bg-foreground/10 text-muted-foreground">
+            <div className="flex size-10 items-center justify-center rounded-full bg-foreground/5 text-muted-foreground">
               {" "}
               <HugeiconsIcon icon={Upload01Icon} size={20} />
             </div>

@@ -13,13 +13,13 @@ import { useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
 import { OptionSelect } from "@/components/shared/option-select";
 import { Pagination } from "@/components/shared/table-pagination";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
 import { useTableFilters } from "@/hooks/use-table-filters";
+import { fromFilterValue } from "@/lib/utils/filter";
 import { ROLE_LABELS, USER_PAGE_SIZE, USER_STATUS_OPTIONS } from "../constants";
 import { useUserMutations } from "../hooks/use-user-mutations";
 import { userListQuery, userOptionsQuery } from "../queries";
@@ -27,13 +27,13 @@ import type { RoleCode, User, UserListParams } from "../types";
 import { DeleteUserDialog } from "./delete-user-dialog";
 import { ResetPasswordDialog } from "./reset-password-dialog";
 import { UserFormDialog } from "./user-form-dialog";
-import { fromFilterValue } from "@/lib/utils/filter";
 
 const routeApi = getRouteApi("/_authenticated/master/users");
 
 const ALL = "all";
 
 export const UsersPage = () => {
+  const { user: currentUser } = routeApi.useRouteContext();
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
   const isXl = useBreakpoint("xl");
@@ -78,24 +78,29 @@ export const UsersPage = () => {
 
   const { update } = useUserMutations();
 
-  const isActiveOf = (user: User) => {
+  const isCurrentUser = (target: User) => target.id === currentUser.id;
+
+  const isActiveOf = (target: User) => {
     const variables = update.variables;
 
     const isSettling =
-      variables?.id === user.id && (update.isPending || (update.isSuccess && isFetching));
+      variables?.id === target.id && (update.isPending || (update.isSuccess && isFetching));
 
-    return isSettling ? (variables.input.is_active ?? user.is_active) : user.is_active;
+    return isSettling ? (variables.input.is_active ?? target.is_active) : target.is_active;
   };
 
-  const handleToggle = (user: User, isActive: boolean) =>
+  const handleToggle = (target: User, isActive: boolean) => {
+    if (isCurrentUser(target)) return;
+
     update.mutate({
-      id: user.id,
+      id: target.id,
       input: {
-        email: user.email ?? "",
-        roles: user.roles.map((role) => role.code),
+        email: target.email ?? "",
+        roles: target.roles.map((role) => role.code),
         is_active: isActive,
       },
     });
+  };
 
   const openCreateDialog = () => {
     setEditing(null);
@@ -103,16 +108,23 @@ export const UsersPage = () => {
     setIsUserDialogOpen(true);
   };
 
-  const openEditDialog = (user: User) => {
-    setEditing(user);
+  const openEditDialog = (target: User) => {
+    setEditing(target);
     setUserDialogKey((key) => key + 1);
     setIsUserDialogOpen(true);
   };
 
-  const openResetPasswordDialog = (user: User) => {
-    setResetting(user);
+  const openResetPasswordDialog = (target: User) => {
+    setResetting(target);
     setResetDialogKey((key) => key + 1);
     setIsResetPasswordDialogOpen(true);
+  };
+
+  const openDeleteDialog = (target: User) => {
+    if (isCurrentUser(target)) return;
+
+    setDeleting(target);
+    setIsDeleteDialogOpen(true);
   };
 
   const toolbar = (
@@ -254,7 +266,7 @@ export const UsersPage = () => {
         )}
         data={users?.data ?? []}
         isLoading={isFetching}
-        getRowKey={(user) => user.id}
+        getRowKey={(target) => target.id}
         toolbar={toolbar}
         onRowClick={openEditDialog}
         footer={
@@ -273,12 +285,19 @@ export const UsersPage = () => {
           {
             id: "name",
             header: "Karyawan",
-            colClassName: "w-[220px] sm:w-[250px]",
-            cell: (user) => (
+            colClassName: "w-[13.75rem] sm:w-[15.625rem]",
+            cell: (target) => (
               <div className="min-w-0">
-                <p className="truncate text-xsm font-medium">{user.full_name}</p>
+                <p className="truncate text-xsm font-medium">
+                  {target.full_name}
+                  {isCurrentUser(target) && (
+                    <span className="ml-1.5 text-tiny font-normal text-muted-foreground">
+                      (Anda)
+                    </span>
+                  )}
+                </p>
                 <p className="text-tiny tabular-nums text-muted-foreground">
-                  {user.employee_number}
+                  {target.employee_number}
                 </p>
               </div>
             ),
@@ -286,29 +305,29 @@ export const UsersPage = () => {
           {
             id: "email",
             header: "Email",
-            colClassName: "w-[200px]",
-            cell: (user) => (
+            colClassName: "w-[12.5rem]",
+            cell: (target) => (
               <span className="block truncate text-xsm text-muted-foreground">
-                {user.email || "-"}
+                {target.email || "-"}
               </span>
             ),
           },
           {
             id: "department",
             header: "Departemen",
-            colClassName: "w-[180px]",
-            cell: (user) => (
-              <span className="block truncate text-xsm">{user.department?.name || "-"}</span>
+            colClassName: "w-[11.25rem]",
+            cell: (target) => (
+              <span className="block truncate text-xsm">{target.department?.name || "-"}</span>
             ),
           },
           {
             id: "roles",
             header: "Role",
-            colClassName: "w-[160px]",
+            colClassName: "w-[10rem]",
             className: "whitespace-normal",
-            cell: (user) => {
-              const visibleRoles = user.roles.slice(0, 2);
-              const remainingRoles = user.roles.slice(2);
+            cell: (target) => {
+              const visibleRoles = target.roles.slice(0, 2);
+              const remainingRoles = target.roles.slice(2);
 
               return (
                 <div className="flex flex-col items-start gap-0 text-xs leading-3.5">
@@ -351,17 +370,51 @@ export const UsersPage = () => {
             id: "status",
             header: "Status",
             colClassName: "w-28",
-            cell: (user) => (
-              <Badge variant={user.is_active ? "success" : "destructive"}>
-                {user.is_active ? "Aktif" : "Nonaktif"}
-              </Badge>
-            ),
+            cell: (target) => {
+              const isSelf = isCurrentUser(target);
+              const isActive = isActiveOf(target);
+
+              return (
+                <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <span className="flex items-center">
+                          <Switch
+                            size="sm"
+                            checked={isActive}
+                            disabled={isSelf || update.isPending}
+                            aria-label={
+                              isSelf
+                                ? "Akun sendiri tidak dapat dinonaktifkan"
+                                : `${isActive ? "Nonaktifkan" : "Aktifkan"} akun ${target.full_name}`
+                            }
+                            onCheckedChange={(checked) => handleToggle(target, checked)}
+                          />
+                        </span>
+                      }
+                    />
+                    <TooltipContent sideOffset={10}>
+                      {isSelf
+                        ? "Akun sendiri tidak dapat dinonaktifkan"
+                        : isActive
+                          ? "Nonaktifkan"
+                          : "Aktifkan"}
+                    </TooltipContent>
+                  </Tooltip>
+
+                  <span className="text-xs text-muted-foreground">
+                    {isActive ? "Aktif" : "Nonaktif"}
+                  </span>
+                </div>
+              );
+            },
           },
           {
             id: "actions",
             header: <span className="sr-only">Aksi</span>,
-            colClassName: "w-36",
-            cell: (user) => (
+            colClassName: "w-28",
+            cell: (target) => (
               <div
                 className="flex items-center justify-end gap-1"
                 onClick={(e) => e.stopPropagation()}
@@ -369,30 +422,11 @@ export const UsersPage = () => {
                 <Tooltip>
                   <TooltipTrigger
                     render={
-                      <span className="flex items-center px-1">
-                        <Switch
-                          size="sm"
-                          checked={isActiveOf(user)}
-                          disabled={update.isPending}
-                          aria-label={`${isActiveOf(user) ? "Nonaktifkan" : "Aktifkan"} akun ${user.full_name}`}
-                          onCheckedChange={(checked) => handleToggle(user, checked)}
-                        />
-                      </span>
-                    }
-                  />
-                  <TooltipContent sideOffset={10}>
-                    {isActiveOf(user) ? "Nonaktifkan" : "Aktifkan"}
-                  </TooltipContent>
-                </Tooltip>
-
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Ubah ${user.full_name}`}
-                        onClick={() => openEditDialog(user)}
+                        aria-label={`Ubah ${target.full_name}`}
+                        onClick={() => openEditDialog(target)}
                       >
                         <HugeiconsIcon icon={Edit03Icon} strokeWidth={2} />
                       </Button>
@@ -407,8 +441,8 @@ export const UsersPage = () => {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Reset password ${user.full_name}`}
-                        onClick={() => openResetPasswordDialog(user)}
+                        aria-label={`Reset password ${target.full_name}`}
+                        onClick={() => openResetPasswordDialog(target)}
                       >
                         <HugeiconsIcon icon={ResetPasswordIcon} strokeWidth={2} />
                       </Button>
@@ -417,24 +451,27 @@ export const UsersPage = () => {
                   <TooltipContent>Reset password</TooltipContent>
                 </Tooltip>
 
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Hapus ${user.full_name}`}
-                        onClick={() => {
-                          setDeleting(user);
-                          setIsDeleteDialogOpen(true);
-                        }}
-                      >
-                        <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />
-                      </Button>
-                    }
-                  />
-                  <TooltipContent side="top">Hapus</TooltipContent>
-                </Tooltip>
+                {!isCurrentUser(target) && (
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Hapus ${target.full_name}`}
+                          onClick={() => openDeleteDialog(target)}
+                        >
+                          <HugeiconsIcon
+                            icon={Delete02Icon}
+                            strokeWidth={2}
+                            className="text-destructive"
+                          />
+                        </Button>
+                      }
+                    />
+                    <TooltipContent side="top">Hapus</TooltipContent>
+                  </Tooltip>
+                )}
               </div>
             ),
           },

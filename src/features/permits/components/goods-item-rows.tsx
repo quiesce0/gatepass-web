@@ -90,9 +90,10 @@ export const GoodsItemRows = ({ rows, onChange }: GoodsItemRowsProps) => {
             <Button
               type="button"
               variant="destructive"
-              size="icon"
-              className="size-9 shrink-0"
+              size="icon-lg"
+              className="shrink-0"
               onClick={() => remove(row.key)}
+              disabled={rows.length === 1}
               aria-label={`Hapus barang ${index + 1}`}
             >
               <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />
@@ -105,7 +106,7 @@ export const GoodsItemRows = ({ rows, onChange }: GoodsItemRowsProps) => {
         type="button"
         variant="outline"
         size="sm"
-        className="self-start"
+        className="w-full"
         disabled={rows.length >= MAX_ITEM_ROWS}
         onClick={appendRowAndFocus}
       >

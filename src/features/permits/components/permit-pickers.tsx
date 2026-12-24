@@ -9,7 +9,9 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  useComboboxAnchor,
 } from "@/components/ui/combobox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
@@ -63,6 +65,7 @@ export const RequesterField = ({
     label: `${requester.employee_number} - ${requester.full_name}`,
   }));
 
+  const anchor = useComboboxAnchor();
   const canPick = options.length > 1;
   const selected = requesters.find((requester) => requester.id === value);
   const selectedOption = options.find((option) => option.id === value);
@@ -83,6 +86,7 @@ export const RequesterField = ({
           }
         >
           <ComboboxInput
+            ref={anchor}
             id={id}
             placeholder="Cari NIK atau nama..."
             disabled={!canPick || disabled}
@@ -90,7 +94,7 @@ export const RequesterField = ({
             className={cn("w-full", error && INVALID_CLASS)}
           />
 
-          <ComboboxContent>
+          <ComboboxContent anchor={anchor}>
             <ComboboxEmpty>Karyawan tidak ditemukan.</ComboboxEmpty>
 
             <ComboboxList>
@@ -99,9 +103,16 @@ export const RequesterField = ({
 
                 return (
                   <ComboboxItem key={item} value={item}>
-                    <span className="tabular-nums">{item.slice(0, separatorIndex)}</span>
-                    <span className="text-muted-foreground">-</span>
-                    <span>{item.slice(separatorIndex + 3)}</span>
+                    {separatorIndex === -1 ? (
+                      item
+                    ) : (
+                      <>
+                        <span className="truncate">{item.slice(separatorIndex + 3)}</span>
+                        <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                          {item.slice(0, separatorIndex)}
+                        </span>
+                      </>
+                    )}
                   </ComboboxItem>
                 );
               }}
@@ -135,9 +146,10 @@ export const RequesterField = ({
 };
 
 export const CategoryPicker = ({ categories, value, onChange }: CategoryPickerProps) => (
-  <div
-    role="radiogroup"
+  <RadioGroup
     aria-label="Kategori barang"
+    value={value}
+    onValueChange={(nextValue) => onChange(String(nextValue))}
     className="grid grid-cols-1 gap-2 sm:grid-cols-2"
   >
     {categories.map((category) => {
@@ -156,35 +168,13 @@ export const CategoryPicker = ({ categories, value, onChange }: CategoryPickerPr
               : "bg-background/20 hover:border-foreground/25 hover:bg-muted/40",
           )}
         >
-          <input
-            type="radio"
-            name="category_id"
+          <RadioGroupItem
             value={category.id}
-            className="sr-only"
-            checked={selected}
-            onChange={() => onChange(category.id)}
+            className="mt-1 data-checked:border-(--category) **:data-[slot=radio-group-indicator]:bg-(--category)"
           />
 
-          <span
-            aria-hidden="true"
-            className={cn(
-              "mt-1 flex size-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
-              selected ? "border-(--category)" : "border-muted-foreground/30",
-            )}
-          >
-            <span
-              className={cn(
-                "size-2 rounded-full bg-(--category) transition-transform",
-                selected ? "scale-100" : "scale-0",
-              )}
-            />
-          </span>
-
           <span className="flex min-w-0 flex-1 flex-col gap-px">
-            <span className="flex items-center justify-between gap-2">
-              <span className="text-xsm font-semibold">{category.name}</span>
-              <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-(--category)" />
-            </span>
+            <span className="text-xsm font-semibold">{category.name}</span>
 
             {category.description && (
               <span className="text-xs leading-relaxed text-muted-foreground">
@@ -195,14 +185,15 @@ export const CategoryPicker = ({ categories, value, onChange }: CategoryPickerPr
         </label>
       );
     })}
-  </div>
+  </RadioGroup>
 );
 
 export const OwnershipPicker = ({ value, onChange }: OwnershipPickerProps) => (
   <FieldShell label="Status barang">
-    <div
-      role="radiogroup"
+    <RadioGroup
       aria-label="Status barang"
+      value={value}
+      onValueChange={(nextValue) => onChange(nextValue as OwnershipPickerProps["value"])}
       className="grid grid-cols-2 gap-2 sm:grid-cols-4"
     >
       {OWNERSHIP_OPTIONS.map((option) => {
@@ -214,41 +205,18 @@ export const OwnershipPicker = ({ value, onChange }: OwnershipPickerProps) => (
             className={cn(
               "group flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-1.5 transition-all duration-200",
               "has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
+              "has-disabled:cursor-not-allowed has-disabled:opacity-60",
               selected
                 ? "border-foreground/35 bg-muted/30 text-foreground shadow-sm"
                 : "border-border/60 text-muted-foreground hover:border-foreground/25 hover:text-foreground",
             )}
           >
-            <input
-              type="radio"
-              name="ownership_status"
-              value={option.value}
-              className="sr-only"
-              checked={selected}
-              onChange={() => onChange(option.value)}
-            />
-
-            <span
-              aria-hidden="true"
-              className={cn(
-                "flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors",
-                selected
-                  ? "border-foreground"
-                  : "border-muted-foreground/40 group-hover:border-foreground/50",
-              )}
-            >
-              <span
-                className={cn(
-                  "size-2 rounded-full bg-foreground transition-transform",
-                  selected ? "scale-100" : "scale-0",
-                )}
-              />
-            </span>
+            <RadioGroupItem value={option.value} />
 
             <span className="min-w-0 text-xsm font-medium leading-tight">{option.label}</span>
           </label>
         );
       })}
-    </div>
+    </RadioGroup>
   </FieldShell>
 );

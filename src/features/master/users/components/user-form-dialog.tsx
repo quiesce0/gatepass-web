@@ -13,6 +13,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  useComboboxAnchor,
 } from "@/components/ui/combobox";
 import {
   Dialog,
@@ -44,6 +45,7 @@ export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps
   const { create, update } = useUserMutations();
   const { data: options } = useQuery(userOptionsQuery());
 
+  const employeeAnchor = useComboboxAnchor();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const isPending = create.isPending || update.isPending;
@@ -186,6 +188,7 @@ export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps
                           }}
                         >
                           <ComboboxInput
+                            ref={employeeAnchor}
                             id={field.name}
                             placeholder={
                               hasEmployees
@@ -198,7 +201,7 @@ export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps
                           />
 
                           {hasEmployees && (
-                            <ComboboxContent>
+                            <ComboboxContent anchor={employeeAnchor}>
                               <ComboboxEmpty>Karyawan tidak ditemukan.</ComboboxEmpty>
 
                               <ComboboxList>
@@ -207,11 +210,18 @@ export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps
 
                                   return (
                                     <ComboboxItem key={item} value={item}>
-                                      <span className="tabular-nums">
-                                        {item.slice(0, separatorIndex)}
-                                      </span>
-                                      <span className="text-muted-foreground">-</span>
-                                      <span>{item.slice(separatorIndex + 3)}</span>
+                                      {separatorIndex === -1 ? (
+                                        item
+                                      ) : (
+                                        <>
+                                          <span className="truncate">
+                                            {item.slice(separatorIndex + 3)}
+                                          </span>
+                                          <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                                            {item.slice(0, separatorIndex)}
+                                          </span>
+                                        </>
+                                      )}
                                     </ComboboxItem>
                                   );
                                 }}
