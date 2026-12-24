@@ -1,4 +1,5 @@
-import { useForm } from "@tanstack/react-form";
+import { useForm, useSelector } from "@tanstack/react-form";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import * as v from "valibot";
@@ -18,6 +19,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toErrorMessage } from "@/lib/utils/api";
 import { toDate } from "@/lib/utils/date";
 import { usePermitMutations } from "../hooks/use-permit-mutations";
+import { approvalFlowQuery } from "../queries";
 import { goodsPermitFormSchema, type GoodsPermitFormInput } from "../schemas";
 import type { GoodsPermitFormProps } from "../types";
 import { getFieldError, newItemRow, todayString, toGoodsPermitFormData } from "../utils";
@@ -104,6 +106,24 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
     },
   });
 
+  const requesterId = useSelector(form.store, (state) => state.values.requester_id);
+
+  const { data: approvalSteps, isError: isApprovalFlowError } = useQuery(
+    approvalFlowQuery(requesterId),
+  );
+
+  const departmentStep = approvalSteps?.find((step) => step.stage === "DEPARTMENT");
+
+  const hasNoSupervisor =
+    isApprovalFlowError ||
+    Boolean(
+      departmentStep &&
+      departmentStep.status === "PENDING" &&
+      departmentStep.approvers.length === 0,
+    );
+
+  const isOtherFieldsDisabled = isPending || hasNoSupervisor;
+
   const handleCancel = () => {
     if (form.state.isDirty) {
       setIsCancelOpen(true);
@@ -124,8 +144,8 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
           form.handleSubmit();
         }}
       >
-        <fieldset disabled={isPending} className="contents">
-          <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
+          <fieldset disabled={isPending} className="contents">
             <FormSection
               step={1}
               title="Data pemohon"
@@ -147,7 +167,9 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
                 )}
               </form.Field>
             </FormSection>
+          </fieldset>
 
+          <fieldset disabled={isOtherFieldsDisabled} className="contents">
             <FormSection
               step={2}
               title="Kategori barang"
@@ -254,7 +276,7 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
                     label="Barang akan dikembalikan"
                     description="Isi perkiraan tanggal dan waktu barang kembali."
                     checked={field.state.value}
-                    disabled={isPending}
+                    disabled={isOtherFieldsDisabled}
                     onCheckedChange={field.handleChange}
                   />
                 )}
@@ -303,7 +325,7 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
                                 error={getFieldError(field.state.meta)}
                                 onBlur={field.handleBlur}
                                 onChange={field.handleChange}
-                                placeholder="Nama lengkap pengemudi"
+                                placeholder="Joshua Rosfield"
                                 maxLength={100}
                               />
                             )}
@@ -386,7 +408,7 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
                     <FormSection
                       step={6 + offset}
                       title="Foto barang"
-                      description={`Lampirkan foto barang sebagai dokumentasi.`}
+                      description="Lampirkan foto barang sebagai dokumentasi."
                     >
                       <form.Field name="photos">
                         {(field) => (
@@ -394,7 +416,7 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
                             <PhotoUploader
                               files={field.state.value}
                               onChange={field.handleChange}
-                              disabled={isPending}
+                              disabled={isOtherFieldsDisabled}
                             />
 
                             {field.state.meta.errors.length > 0 && (
@@ -410,10 +432,10 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
                 );
               }}
             </form.Subscribe>
-          </div>
-        </fieldset>
+          </fieldset>
+        </div>
 
-        <aside className="flex min-w-0 flex-col self-start rounded-xl border bg-card/75 xl:sticky xl:top-16 xl:max-h-[calc(100dvh-5rem)] xl:w-full">
+        <aside className="flex min-w-0 flex-col self-start rounded-xl border bg-card/90 dark:bg-card/75 xl:sticky xl:top-16 xl:max-h-[calc(100dvh-5rem)] xl:w-full">
           <h2 className="shrink-0 px-3 pt-3 pb-2 text-sm font-semibold">Ringkasan pengajuan</h2>
 
           <div className="min-h-0 overflow-y-auto px-3">
@@ -432,7 +454,7 @@ export const GoodsPermitForm = ({ options }: GoodsPermitFormProps) => {
             <div className="flex shrink-0 flex-col gap-2">
               <form.Subscribe selector={(state) => state.isSubmitting}>
                 {(isSubmitting) => (
-                  <Button type="submit" disabled={isSubmitting}>
+                  <Button type="submit" disabled={isSubmitting || hasNoSupervisor}>
                     {isSubmitting && <Spinner />}
                     {isSubmitting ? "Mengirim..." : "Ajukan izin"}
                   </Button>

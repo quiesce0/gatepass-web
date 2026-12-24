@@ -1,3 +1,5 @@
+import { Cancel01Icon, Clock01Icon, MinusSignIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import type { IconSvgElement } from "@hugeicons/react";
 import type {
   ApprovalStage,
   ApprovalStatus,
@@ -34,12 +36,12 @@ export const PERMIT_STATUS_OPTIONS = (
 
 export const PERMIT_STATUS_BADGE: Record<
   PermitStatus,
-  "secondary" | "success" | "destructive" | "outline"
+  "secondary" | "success" | "warning" | "destructive"
 > = {
-  PENDING: "secondary",
+  PENDING: "warning",
   APPROVED: "success",
   REJECTED: "destructive",
-  CANCELLED: "outline",
+  CANCELLED: "secondary",
 };
 
 export const APPROVAL_STAGE_LABELS: Record<ApprovalStage, string> = {
@@ -56,6 +58,18 @@ export const APPROVAL_STATUS_LABELS: Record<ApprovalStatus, string> = {
   CANCELLED: "Dibatalkan",
 };
 
+export const APPROVAL_STATUS_BADGE: Record<
+  ApprovalStatus,
+  "secondary" | "success" | "warning" | "destructive"
+> = {
+  WAITING: "secondary",
+  PENDING: "warning",
+  APPROVED: "success",
+  REJECTED: "destructive",
+  SKIPPED: "secondary",
+  CANCELLED: "secondary",
+};
+
 export const APPROVAL_STATUS_DOT: Record<ApprovalStatus, string> = {
   APPROVED: "bg-emerald-500",
   PENDING: "bg-amber-500",
@@ -64,6 +78,45 @@ export const APPROVAL_STATUS_DOT: Record<ApprovalStatus, string> = {
   SKIPPED: "bg-muted-foreground/40",
   CANCELLED: "bg-muted-foreground/40",
 };
+
+export const APPROVAL_STEP_ICON: Record<ApprovalStatus, IconSvgElement> = {
+  WAITING: Clock01Icon,
+  PENDING: Clock01Icon,
+  APPROVED: Tick02Icon,
+  REJECTED: Cancel01Icon,
+  SKIPPED: MinusSignIcon,
+  CANCELLED: MinusSignIcon,
+};
+
+export const APPROVAL_STEP_ICON_CLASS: Record<ApprovalStatus, string> = {
+  WAITING: "border-border bg-muted text-muted-foreground",
+  PENDING: "border-warning/30 bg-warning/10 text-warning",
+  APPROVED: "border-success/30 bg-success/10 text-success",
+  REJECTED: "border-destructive/30 bg-destructive/10 text-destructive",
+  SKIPPED: "border-border bg-muted text-muted-foreground",
+  CANCELLED: "border-border bg-muted text-muted-foreground",
+};
+
+export const APPROVAL_STEP_LINE_CLASS: Record<ApprovalStatus, string> = {
+  WAITING: "bg-border",
+  PENDING: "bg-warning/40",
+  APPROVED: "bg-success/40",
+  REJECTED: "bg-destructive/40",
+  SKIPPED: "bg-border",
+  CANCELLED: "bg-border",
+};
+
+export const APPROVAL_EMPTY_TITLE = "Belum ada alur persetujuan";
+export const APPROVAL_EMPTY_DESCRIPTION = "Informasi persetujuan belum tersedia.";
+
+export const APPROVAL_SKIPPED_DESCRIPTION = "Tahap persetujuan ini dilewati.";
+
+export const APPROVAL_NO_APPROVER_DESCRIPTION =
+  "Tidak ada atasan yang ditentukan. Persetujuan hanya dapat diselesaikan melalui override admin.";
+
+export const APPROVAL_OVERRIDE_LABEL = "Override admin";
+
+export const APPROVAL_ALTERNATIVE_APPROVER_LABEL = "Salah satu approver dapat menyetujui";
 
 export const OWNERSHIP_OPTIONS: { value: OwnershipStatus; label: string }[] = [
   { value: "NONE", label: "Tidak ada" },

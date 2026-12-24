@@ -12,7 +12,6 @@ import { useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
 import { OptionSelect } from "@/components/shared/option-select";
 import { Pagination } from "@/components/shared/table-pagination";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -221,7 +220,7 @@ export const DepartmentsPage = () => {
           {
             id: "name",
             header: "Departemen",
-            colClassName: "w-[220px]",
+            colClassName: "w-[13.75rem]",
             cell: (department) => (
               <span className="block truncate text-xsm font-medium">{department.name}</span>
             ),
@@ -239,24 +238,14 @@ export const DepartmentsPage = () => {
             header: "Status",
             colClassName: "w-28",
             cell: (department) => (
-              <Badge variant={isActiveOf(department) ? "success" : "destructive"}>
-                {isActiveOf(department) ? "Aktif" : "Nonaktif"}
-              </Badge>
-            ),
-          },
-          {
-            id: "actions",
-            header: <span className="sr-only">Aksi</span>,
-            colClassName: "w-28",
-            cell: (department) => (
               <div
-                className="flex items-center justify-end gap-1"
+                className="flex items-center gap-2"
                 onClick={(e) => e.stopPropagation()}
               >
                 <Tooltip>
                   <TooltipTrigger
                     render={
-                      <span className="flex items-center px-1">
+                      <span className="flex items-center">
                         <Switch
                           size="sm"
                           checked={isActiveOf(department)}
@@ -271,6 +260,21 @@ export const DepartmentsPage = () => {
                     {isActiveOf(department) ? "Nonaktifkan" : "Aktifkan"}
                   </TooltipContent>
                 </Tooltip>
+                <span className="text-xs text-muted-foreground">
+                  {isActiveOf(department) ? "Aktif" : "Nonaktif"}
+                </span>
+              </div>
+            ),
+          },
+          {
+            id: "actions",
+            header: <span className="sr-only">Aksi</span>,
+            colClassName: "w-20",
+            cell: (department) => (
+              <div
+                className="flex items-center justify-end gap-1"
+                onClick={(e) => e.stopPropagation()}
+              >
 
                 <Tooltip>
                   <TooltipTrigger
@@ -297,7 +301,11 @@ export const DepartmentsPage = () => {
                         aria-label={`Hapus ${department.name}`}
                         onClick={() => openDeleteDialog(department)}
                       >
-                        <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />
+                        <HugeiconsIcon
+                          icon={Delete02Icon}
+                          strokeWidth={2}
+                          className="text-destructive"
+                        />
                       </Button>
                     }
                   />

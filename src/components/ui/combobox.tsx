@@ -1,5 +1,5 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
-import { type ComponentProps, useRef } from "react";
+import { type ComponentProps, type Ref, useRef } from "react";
 import { ArrowDown01Icon, Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as m from "motion/react-m";
@@ -66,13 +66,15 @@ function ComboboxInput({
   disabled = false,
   showTrigger = true,
   showClear = false,
+  ref,
   ...props
-}: ComboboxPrimitive.Input.Props & {
+}: Omit<ComboboxPrimitive.Input.Props, "ref"> & {
+  ref?: Ref<HTMLDivElement>;
   showTrigger?: boolean;
   showClear?: boolean;
 }) {
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    <InputGroup ref={ref} className={cn("w-auto", className)}>
       <ComboboxPrimitive.Input render={<InputGroupInput disabled={disabled} />} {...props} />
 
       <InputGroupAddon align="inline-end">

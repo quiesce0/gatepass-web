@@ -65,7 +65,10 @@ export const LoginForm = () => {
         </Alert>
       )}
 
-      <form.Field name="employee_number">
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(isSubmitting) => (
+          <fieldset disabled={isSubmitting || isRouterLoading} className="contents">
+            <form.Field name="employee_number">
         {(field) => {
           const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
@@ -204,6 +207,9 @@ export const LoginForm = () => {
           </div>
         )}
       </form.Field>
+          </fieldset>
+        )}
+      </form.Subscribe>
 
       <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
         {([canSubmit, isSubmitting]) => (

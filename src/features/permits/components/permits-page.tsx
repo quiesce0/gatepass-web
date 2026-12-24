@@ -95,7 +95,7 @@ export const PermitsPage = () => {
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-lg font-semibold tracking-tight">Izin Keluar</h1>
+          <h1 className="text-lg font-semibold tracking-tight">Semua Pengajuan</h1>
           <p className="text-sm text-muted-foreground">
             Daftar izin yang Anda ajukan atau yang dapat Anda lihat. Klik baris untuk melihat
             detail.
@@ -129,23 +129,28 @@ export const PermitsPage = () => {
           {
             id: "permit_no",
             header: "No. izin",
-            colClassName: "w-[170px]",
+            colClassName: "w-[11.875rem]",
             cell: (permit) => (
-              <span className="block truncate text-xsm font-medium tabular-nums">
-                {permit.permit_no}
-              </span>
+              <div className="min-w-0">
+                <p className="truncate font-mono text-xsm leading-5 font-medium tabular-nums">
+                  {permit.permit_no}
+                </p>
+                <p className="truncate text-tiny leading-4 text-muted-foreground">
+                  Diajukan {formatPermitDateTime(permit.created_at)}
+                </p>
+              </div>
             ),
           },
           {
             id: "requester",
             header: "Pemohon",
-            colClassName: "w-[220px]",
+            colClassName: "w-[13.75rem]",
             cell: (permit) => (
               <div className="min-w-0">
-                <p className="truncate text-xsm font-medium">
+                <p className="truncate text-xsm leading-5 font-medium">
                   {permit.requester?.full_name ?? "-"}
                 </p>
-                <p className="truncate text-tiny text-muted-foreground">
+                <p className="truncate text-tiny leading-4 text-muted-foreground">
                   {[permit.requester?.employee_number, permit.department?.name]
                     .filter(Boolean)
                     .join(" · ")}
@@ -156,7 +161,7 @@ export const PermitsPage = () => {
           {
             id: "category",
             header: "Kategori",
-            colClassName: "w-[200px]",
+            colClassName: "w-[12.5rem]",
             cell: (permit) => {
               const category = permit.goods?.category;
 
@@ -177,7 +182,7 @@ export const PermitsPage = () => {
           {
             id: "out",
             header: "Waktu keluar",
-            colClassName: "w-[170px]",
+            colClassName: "w-[10.625rem]",
             cell: (permit) => (
               <span className="text-xsm tabular-nums">
                 {formatPermitDateTime(permit.planned_out_at)}

@@ -1,50 +1,93 @@
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import type { DashboardTrendPoint } from "../types";
 import { dayOfMonth, formatShortDate } from "../utils";
 
+type ChartTooltipProps = {
+  active?: boolean;
+  payload?: Array<{ payload: DashboardTrendPoint }>;
+};
+
+const ChartTooltip = ({ active, payload }: ChartTooltipProps) => {
+  if (!active || !payload?.length) {
+    return null;
+  }
+
+  const point = payload[0].payload;
+
+  return (
+    <div className="rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+      <p className="font-medium">{formatShortDate(point.date)}</p>
+      <p className="mt-0.5 tabular-nums text-muted-foreground">
+        <span className="font-semibold text-foreground">{point.total}</span> izin keluar
+      </p>
+    </div>
+  );
+};
+
 export const TrendChart = ({ points }: { points: DashboardTrendPoint[] }) => {
-  const max = Math.max(...points.map((point) => point.total), 1);
   const total = points.reduce((sum, point) => sum + point.total, 0);
 
   if (total === 0) {
     return (
-      <p className="rounded-lg border border-dashed p-6 text-center text-xs text-muted-foreground">
+      <div className="flex h-60 items-center justify-center rounded-xl border border-dashed bg-muted/20 p-6 text-center text-xs text-muted-foreground">
         Belum ada izin dalam {points.length} hari terakhir.
-      </p>
+      </div>
     );
   }
 
   return (
     <div
       role="img"
-      aria-label={`Izin per hari selama ${points.length} hari terakhir, total ${total}`}
-      className="flex flex-col gap-1"
+      aria-label={`Tren izin per hari selama ${points.length} hari terakhir, total ${total}`}
+      className="h-64 w-full"
     >
-      <div className="flex h-36 items-end gap-1">
-        {points.map((point) => (
-          <div
-            key={point.date}
-            title={`${formatShortDate(point.date)}: ${point.total} izin`}
-            className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
-          >
-            {point.total > 0 && (
-              <span className="text-tiny tabular-nums text-muted-foreground">{point.total}</span>
-            )}
-
-            <div
-              className={point.total > 0 ? "w-full rounded-t bg-primary/80" : "w-full bg-muted"}
-              style={{ height: point.total > 0 ? `${Math.max((point.total / max) * 85, 4)}%` : "2px" }}
-            />
-          </div>
-        ))}
-      </div>
-
-      <div className="flex gap-1 text-tiny tabular-nums text-muted-foreground">
-        {points.map((point, index) => (
-          <span key={point.date} className="min-w-0 flex-1 text-center">
-            {index % 2 === points.length % 2 ? dayOfMonth(point.date) : ""}
-          </span>
-        ))}
-      </div>
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={points} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
+          <defs>
+            <linearGradient id="dashboardTrendFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.25} />
+              <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
+          <XAxis
+            dataKey="date"
+            tickFormatter={(value: string) => String(dayOfMonth(value))}
+            tickLine={false}
+            axisLine={false}
+            interval="preserveStartEnd"
+            minTickGap={18}
+            tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+          />
+          <YAxis
+            allowDecimals={false}
+            tickLine={false}
+            axisLine={false}
+            width={36}
+            tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+          />
+          <Tooltip
+            cursor={{ stroke: "var(--border)", strokeWidth: 1, strokeDasharray: "3 3" }}
+            content={<ChartTooltip />}
+          />
+          <Area
+            type="monotone"
+            dataKey="total"
+            stroke="var(--primary)"
+            strokeWidth={2}
+            fill="url(#dashboardTrendFill)"
+            activeDot={{ r: 4, strokeWidth: 0, fill: "var(--primary)" }}
+          />
+        </AreaChart>
+      </ResponsiveContainer>
     </div>
   );
 };

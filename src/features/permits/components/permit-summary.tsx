@@ -126,7 +126,7 @@ export const PermitSummary = ({ values, options }: PermitSummaryProps) => {
             ))}
           </ul>
         ) : (
-          <div className="flex flex-col items-center gap-1 rounded-lg border border-dashed py-2.5 text-muted-foreground">
+          <div className="flex flex-col items-center gap-1 rounded-lg border border-dashed py-2.5 text-muted-foreground border-muted-foreground/50">
             <HugeiconsIcon icon={PackageIcon} strokeWidth={1.5} size={18} />
             <p className="text-tiny">Belum ada barang ditambahkan</p>
           </div>

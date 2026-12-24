@@ -263,7 +263,7 @@ function Sidebar({
           data-slot="sidebar-inner"
           className={cn(
             "flex size-full flex-col",
-            "bg-sidebar/60 backdrop-blur-xs transform-gpu",
+            "bg-sidebar/95 dark:bg-sidebar/60 backdrop-blur-xs transform-gpu",
             "shadow-sm",
             "group-data-[variant=floating]:rounded-lg",
             "group-data-[variant=inset]:rounded-lg",
