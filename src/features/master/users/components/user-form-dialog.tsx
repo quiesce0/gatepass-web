@@ -41,7 +41,7 @@ const FORM_ID = "user-form";
 const INVALID_CLASS =
   "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20";
 
-export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps) => {
+export const UserFormDialog = ({ open, onOpenChange, user, currentUser }: UserFormDialogProps) => {
   const { create, update } = useUserMutations();
   const { data: options } = useQuery(userOptionsQuery());
 
@@ -51,6 +51,8 @@ export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps
   const isPending = create.isPending || update.isPending;
   const temporaryPassword = create.data?.temporary_password ?? null;
   const isCreated = temporaryPassword !== null;
+
+  const isCurrentUser = user?.id === currentUser.id;
 
   const handleOpenChange = (next: boolean, details?: { reason?: string }) => {
     if (!next) {
@@ -414,9 +416,13 @@ export const UserFormDialog = ({ open, onOpenChange, user }: UserFormDialogProps
                     <CheckboxField
                       id={field.name}
                       label="Status aktif"
-                      description="Akun nonaktif tidak dapat masuk dan sesinya diputus."
+                      description={
+                        isCurrentUser
+                          ? "Status akun sendiri tidak dapat diubah."
+                          : "Akun nonaktif tidak dapat masuk dan sesinya diputus."
+                      }
                       checked={field.state.value}
-                      disabled={isPending}
+                      disabled={isPending || isCurrentUser}
                       onCheckedChange={field.handleChange}
                     />
                   )}

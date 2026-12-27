@@ -93,6 +93,7 @@ export interface EmployeeFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   employee: Employee | null;
+  currentUserId: string;
 }
 
 export interface EmployeeImportRow {

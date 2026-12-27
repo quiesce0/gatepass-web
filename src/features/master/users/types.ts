@@ -81,6 +81,7 @@ export interface UserFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   user: User | null;
+  currentUser: User;
 }
 
 export interface ResetPasswordDialogProps {

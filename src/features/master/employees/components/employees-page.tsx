@@ -3,8 +3,8 @@ import {
   Edit03Icon,
   FilterRemoveIcon,
   RefreshIcon,
-  UserRemove01Icon,
   Upload01Icon,
+  UserRemove01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -19,17 +19,17 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { buttonVariants } from "@/components/ui/variants/button-variants";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
 import { useTableFilters } from "@/hooks/use-table-filters";
-import { buttonVariants } from "@/components/ui/variants/button-variants";
 import { fromFilterValue } from "@/lib/utils/filter";
 import { EMPLOYEE_PAGE_SIZE, EMPLOYEE_STATUS_OPTIONS, LEVEL_LABELS } from "../constants";
 import { useEmployeeMutations } from "../hooks/use-employee-mutations";
 import { employeeListQuery, employeeOptionsQuery } from "../queries";
 import type { Employee, EmployeeLevel, EmployeeListParams } from "../types";
 import { DeleteEmployeeDialog } from "./delete-employee-dialog";
-import { EmployeeImportDialog } from "./employees-import-dialog";
 import { EmployeeFormDialog } from "./employee-form-dialog";
+import { EmployeeImportDialog } from "./employees-import-dialog";
 
 const routeApi = getRouteApi("/_authenticated/master/employees");
 
@@ -42,11 +42,13 @@ export const EmployeesPage = () => {
   const isXl = useBreakpoint("xl");
 
   const [editing, setEditing] = useState<Employee | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [dialogKey, setDialogKey] = useState(0);
+
   const [deleting, setDeleting] = useState<Employee | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deleteKey, setDeleteKey] = useState(0);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [dialogKey, setDialogKey] = useState(0);
+
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [importKey, setImportKey] = useState(0);
 
@@ -107,11 +109,6 @@ export const EmployeesPage = () => {
     });
   };
 
-  const openImportDialog = () => {
-    setImportKey((key) => key + 1);
-    setIsImportOpen(true);
-  };
-
   const openCreateDialog = () => {
     setEditing(null);
     setDialogKey((key) => key + 1);
@@ -132,13 +129,18 @@ export const EmployeesPage = () => {
     setIsDeleteOpen(true);
   };
 
+  const openImportDialog = () => {
+    setImportKey((key) => key + 1);
+    setIsImportOpen(true);
+  };
+
   const toolbar = (
     <div className={cn("flex min-w-0 flex-col gap-2.5 p-3", isXl && "xl:flex-row xl:items-center")}>
       <Input
         key={inputKey}
         type="search"
         defaultValue={search.q}
-        onChange={(e) => onSearch(e.target.value)}
+        onChange={(event) => onSearch(event.target.value)}
         placeholder="Cari NIK atau nama"
         aria-label="Cari karyawan"
         className="w-full min-w-0 xl:max-w-xs"
@@ -411,7 +413,7 @@ export const EmployeesPage = () => {
               const isActive = isActiveOf(employee);
 
               return (
-                <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center gap-2" onClick={(event) => event.stopPropagation()}>
                   <Tooltip>
                     <TooltipTrigger
                       render={
@@ -453,7 +455,7 @@ export const EmployeesPage = () => {
             cell: (employee) => (
               <div
                 className="flex items-center justify-end gap-1"
-                onClick={(e) => e.stopPropagation()}
+                onClick={(event) => event.stopPropagation()}
               >
                 <Tooltip>
                   <TooltipTrigger
@@ -515,10 +517,11 @@ export const EmployeesPage = () => {
       />
 
       <EmployeeFormDialog
-        key={`employee-form-${dialogKey}`}
+        key={dialogKey}
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         employee={editing}
+        currentUserId={currentUser.employee_id}
       />
     </div>
   );

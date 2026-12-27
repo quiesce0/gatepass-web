@@ -1,5 +1,6 @@
-import { type NavItem, SIDEBAR_NAV_GROUPS } from "@/constants/navigation";
+import { SIDEBAR_NAV_GROUPS } from "@/constants/navigation";
 import type { User } from "@/features/master/users/types";
+import type { NavItem } from "@/types/constants/navigation";
 
 type AccessUser = Pick<User, "roles" | "is_approver">;
 

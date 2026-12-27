@@ -37,7 +37,11 @@ import { LEVEL_LABELS } from "../constants";
 import { useEmployeeMutations } from "../hooks/use-employee-mutations";
 import { employeeOptionsQuery } from "../queries";
 import { employeeFormSchema } from "../schemas";
-import type { ApproverCandidate, EmployeeFormDialogProps, EmployeeLevel } from "../types";
+import type {
+  ApproverCandidate,
+  EmployeeFormDialogProps,
+  EmployeeLevel,
+} from "../types";
 import { eligibleApprovers, LEVEL_RANK } from "../utils";
 
 const FORM_ID = "employee-form";
@@ -48,9 +52,15 @@ const INVALID_CLASS =
 const toApproverLabel = (candidate: ApproverCandidate) =>
   `${candidate.employee_number} - ${candidate.full_name}`;
 
-export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFormDialogProps) => {
+export const EmployeeFormDialog = ({
+  open,
+  onOpenChange,
+  employee,
+  currentUserId,
+}: EmployeeFormDialogProps) => {
   const { create, update } = useEmployeeMutations();
   const { data: options } = useQuery(employeeOptionsQuery());
+
   const departmentAnchor = useComboboxAnchor();
   const levelAnchor = useComboboxAnchor();
   const approverAnchor = useComboboxAnchor();
@@ -58,9 +68,11 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
   const [serverError, setServerError] = useState<string | null>(null);
 
   const isPending = create.isPending || update.isPending;
+  const isCurrentEmployee = employee?.id === currentUserId;
 
   const departments = (options?.departments ?? []).filter(
-    (department) => department.is_active || department.id === employee?.department?.id,
+    (department) =>
+      department.is_active || department.id === employee?.department?.id,
   );
 
   const departmentOptions = departments.map((department) => ({
@@ -76,11 +88,16 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
   const candidateById = new Map<string, ApproverCandidate>();
 
   for (const approver of options?.approvers ?? []) {
-    candidateById.set(approver.id, { ...approver, is_active: true });
+    candidateById.set(approver.id, {
+      ...approver,
+      is_active: true,
+    });
   }
 
   for (const approver of employee?.approvers ?? []) {
-    if (!candidateById.has(approver.id)) candidateById.set(approver.id, approver);
+    if (!candidateById.has(approver.id)) {
+      candidateById.set(approver.id, approver);
+    }
   }
 
   const candidates = [...candidateById.values()];
@@ -118,11 +135,13 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
         if (employee) {
           if (formApi.state.isDefaultValue) {
             onOpenChange(false);
-
             return;
           }
 
-          await update.mutateAsync({ id: employee.id, input: parsed });
+          await update.mutateAsync({
+            id: employee.id,
+            input: parsed,
+          });
         } else {
           await create.mutateAsync(parsed);
         }
@@ -138,7 +157,9 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="w-full max-w-lg">
         <DialogHeader>
-          <DialogTitle>{employee ? `Ubah ${employee.full_name}` : "Tambah karyawan"}</DialogTitle>
+          <DialogTitle>
+            {employee ? `Ubah ${employee.full_name}` : "Tambah karyawan"}
+          </DialogTitle>
 
           <DialogDescription>
             {employee
@@ -150,9 +171,9 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
         <form
           id={FORM_ID}
           className="flex flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
+          onSubmit={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
             form.handleSubmit();
           }}
         >
@@ -165,7 +186,8 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
 
             <form.Field name="employee_number">
               {(field) => {
-                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid;
 
                 return (
                   <div className="flex flex-col gap-1.5">
@@ -176,9 +198,10 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                       name={field.name}
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      onChange={(e) => {
-                        const numericValue = e.target.value.replace(/\D/g, "");
-                        field.handleChange(numericValue);
+                      onChange={(event) => {
+                        field.handleChange(
+                          event.target.value.replace(/\D/g, ""),
+                        );
                       }}
                       type="text"
                       inputMode="numeric"
@@ -203,7 +226,8 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
 
             <form.Field name="full_name">
               {(field) => {
-                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid;
 
                 return (
                   <div className="flex flex-col gap-1.5">
@@ -214,7 +238,9 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                       name={field.name}
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
+                      onChange={(event) =>
+                        field.handleChange(event.target.value)
+                      }
                       placeholder="Cloud Strife"
                       autoComplete="off"
                       disabled={isPending}
@@ -235,10 +261,13 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <form.Field name="department_id">
                 {(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
+
                   const selectedDepartment = departmentOptions.find(
                     (department) => department.id === field.state.value,
                   );
+
                   const hasDepartments = departmentOptions.length > 0;
 
                   return (
@@ -246,10 +275,14 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                       <Label htmlFor={field.name}>Departemen</Label>
 
                       <Combobox
-                        items={departmentOptions.map((department) => department.label)}
+                        items={departmentOptions.map(
+                          (department) => department.label,
+                        )}
                         value={selectedDepartment?.label ?? null}
                         onValueChange={(value) => {
-                          const department = departmentOptions.find((item) => item.label === value);
+                          const department = departmentOptions.find(
+                            (item) => item.label === value,
+                          );
 
                           field.handleChange(department?.id ?? "");
                           field.handleBlur();
@@ -259,7 +292,9 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                           ref={departmentAnchor}
                           id={field.name}
                           placeholder={
-                            hasDepartments ? "Cari departemen..." : "Tidak ada departemen tersedia"
+                            hasDepartments
+                              ? "Cari departemen..."
+                              : "Tidak ada departemen tersedia"
                           }
                           aria-invalid={isInvalid}
                           disabled={!hasDepartments || isPending}
@@ -268,7 +303,9 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
 
                         {hasDepartments && (
                           <ComboboxContent anchor={departmentAnchor}>
-                            <ComboboxEmpty>Departemen tidak ditemukan.</ComboboxEmpty>
+                            <ComboboxEmpty>
+                              Departemen tidak ditemukan.
+                            </ComboboxEmpty>
 
                             <ComboboxList>
                               {(item) => (
@@ -305,7 +342,9 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                         items={levelOptions.map((level) => level.label)}
                         value={selectedLevel?.label ?? null}
                         onValueChange={(value) => {
-                          const level = levelOptions.find((item) => item.label === value);
+                          const level = levelOptions.find(
+                            (item) => item.label === value,
+                          );
 
                           if (!level) return;
 
@@ -317,13 +356,16 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
 
                           form.setFieldValue(
                             "approver_ids",
-                            form.getFieldValue("approver_ids").filter((id) => {
-                              const candidate = candidateById.get(id);
+                            form
+                              .getFieldValue("approver_ids")
+                              .filter((id) => {
+                                const candidate = candidateById.get(id);
 
-                              return candidate
-                                ? LEVEL_RANK[candidate.level] > LEVEL_RANK[level.value]
-                                : false;
-                            }),
+                                return candidate
+                                  ? LEVEL_RANK[candidate.level] >
+                                  LEVEL_RANK[level.value]
+                                  : false;
+                              }),
                           );
                         }}
                       >
@@ -336,7 +378,9 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                         />
 
                         <ComboboxContent anchor={levelAnchor}>
-                          <ComboboxEmpty>Level tidak ditemukan.</ComboboxEmpty>
+                          <ComboboxEmpty>
+                            Level tidak ditemukan.
+                          </ComboboxEmpty>
 
                           <ComboboxList>
                             {(item) => (
@@ -360,27 +404,44 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                 hasApprovers: state.values.approver_ids.length > 0,
               })}
             >
-              {({ level, selfApprove, hasApprovers: hasSelectedApprovers }) =>
+              {({ level, selfApprove, hasApprovers }) =>
                 level === "MANAGER" ? (
                   <p className="text-xs text-muted-foreground">
-                    Manager tidak memiliki atasan; tahap persetujuan atasan dilewati.
+                    Manager tidak memiliki atasan; tahap persetujuan atasan
+                    dilewati.
                   </p>
                 ) : (
                   <>
                     <form.Field name="approver_ids">
                       {(field) => {
-                        const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-                        const approverOptions = eligibleApprovers(candidates, level).map(
-                          (candidate) => ({
-                            id: candidate.id,
-                            label: toApproverLabel(candidate),
-                          }),
-                        );
+                        const isInvalid =
+                          field.state.meta.isTouched &&
+                          !field.state.meta.isValid;
+
+                        const approverOptions = eligibleApprovers(
+                          candidates,
+                          level,
+                        ).map((candidate) => ({
+                          id: candidate.id,
+                          label: toApproverLabel(candidate),
+                        }));
+
                         const selectedLabels = field.state.value
-                          .map((id) => approverOptions.find((option) => option.id === id)?.label)
-                          .filter((label): label is string => label !== undefined);
-                        const hasApprovers = approverOptions.length > 0;
-                        const isDisabled = !hasApprovers || isPending || selfApprove;
+                          .map(
+                            (id) =>
+                              approverOptions.find(
+                                (option) => option.id === id,
+                              )?.label,
+                          )
+                          .filter(
+                            (label): label is string => label !== undefined,
+                          );
+
+                        const hasAvailableApprovers =
+                          approverOptions.length > 0;
+
+                        const isApproverDisabled =
+                          !hasAvailableApprovers || isPending || selfApprove;
 
                         return (
                           <div className="flex flex-col gap-1.5">
@@ -389,14 +450,21 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                             <Combobox
                               multiple
                               autoHighlight
-                              items={approverOptions.map((option) => option.label)}
+                              items={approverOptions.map(
+                                (option) => option.label,
+                              )}
                               value={selectedLabels}
                               onValueChange={(values: string[]) => {
                                 const ids = values
                                   .map(
-                                    (value) => approverOptions.find((o) => o.label === value)?.id,
+                                    (value) =>
+                                      approverOptions.find(
+                                        (option) => option.label === value,
+                                      )?.id,
                                   )
-                                  .filter((id): id is string => id !== undefined);
+                                  .filter(
+                                    (id): id is string => id !== undefined,
+                                  );
 
                                 field.handleChange(ids);
                                 field.handleBlur();
@@ -404,21 +472,33 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                             >
                               <ComboboxChips
                                 ref={approverAnchor}
-                                className={cn("w-full", isInvalid && INVALID_CLASS)}
+                                className={cn(
+                                  "w-full",
+                                  isInvalid && INVALID_CLASS,
+                                )}
                               >
                                 <ComboboxValue>
                                   {(values: string[]) => (
                                     <Fragment>
                                       {values.map((value) => {
-                                        const separatorIndex = value.indexOf(" - ");
+                                        const separatorIndex =
+                                          value.indexOf(" - ");
 
                                         return (
                                           <ComboboxChip key={value}>
                                             <span className="tabular-nums">
                                               {value.slice(0, separatorIndex)}
                                             </span>
-                                            <span className="text-muted-foreground">-</span>
-                                            <span>{value.slice(separatorIndex + 3)}</span>
+
+                                            <span className="text-muted-foreground">
+                                              -
+                                            </span>
+
+                                            <span>
+                                              {value.slice(
+                                                separatorIndex + 3,
+                                              )}
+                                            </span>
                                           </ComboboxChip>
                                         );
                                       })}
@@ -430,16 +510,16 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                                             ? undefined
                                             : selfApprove
                                               ? "Dinonaktifkan karena setujui izin sendiri aktif"
-                                              : hasApprovers
+                                              : hasAvailableApprovers
                                                 ? "Cari NIK atau nama atasan..."
                                                 : "Tidak ada atasan tersedia"
                                         }
                                         aria-invalid={isInvalid}
-                                        disabled={isDisabled}
+                                        disabled={isApproverDisabled}
                                       />
 
                                       <ComboboxTrigger
-                                        disabled={isDisabled}
+                                        disabled={isApproverDisabled}
                                         className="ml-auto size-6 shrink-0 text-muted-foreground/70"
                                       />
                                     </Fragment>
@@ -447,23 +527,32 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                                 </ComboboxValue>
                               </ComboboxChips>
 
-                              {hasApprovers && !selfApprove && (
+                              {hasAvailableApprovers && !selfApprove && (
                                 <ComboboxContent anchor={approverAnchor}>
-                                  <ComboboxEmpty>Atasan tidak ditemukan.</ComboboxEmpty>
+                                  <ComboboxEmpty>
+                                    Atasan tidak ditemukan.
+                                  </ComboboxEmpty>
 
                                   <ComboboxList>
                                     {(item) => {
-                                      const separatorIndex = item.indexOf(" - ");
+                                      const separatorIndex =
+                                        item.indexOf(" - ");
 
                                       return (
-                                        <ComboboxItem key={item} value={item}>
+                                        <ComboboxItem
+                                          key={item}
+                                          value={item}
+                                        >
                                           {separatorIndex === -1 ? (
                                             item
                                           ) : (
                                             <>
                                               <span className="truncate">
-                                                {item.slice(separatorIndex + 3)}
+                                                {item.slice(
+                                                  separatorIndex + 3,
+                                                )}
                                               </span>
+
                                               <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
                                                 {item.slice(0, separatorIndex)}
                                               </span>
@@ -477,9 +566,10 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                               )}
                             </Combobox>
 
-                            {!hasApprovers && !selfApprove && (
+                            {!hasAvailableApprovers && !selfApprove && (
                               <p className="text-xs text-muted-foreground">
-                                Belum ada atasan dengan level lebih tinggi yang tersedia.
+                                Belum ada atasan dengan level lebih tinggi
+                                yang tersedia.
                               </p>
                             )}
 
@@ -496,7 +586,9 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                     {level === "SUPERVISOR" && (
                       <form.Field name="self_approve">
                         {(field) => {
-                          const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+                          const isInvalid =
+                            field.state.meta.isTouched &&
+                            !field.state.meta.isValid;
 
                           return (
                             <div className="flex flex-col gap-1.5">
@@ -504,12 +596,15 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                                 id={field.name}
                                 label="Setujui izin sendiri"
                                 description={
-                                  hasSelectedApprovers
+                                  hasApprovers
                                     ? "Kosongkan atasan terlebih dahulu untuk memakai opsi ini."
                                     : "Tahap atasan otomatis disetujui saat karyawan ini mengajukan izin."
                                 }
                                 checked={field.state.value}
-                                disabled={isPending || (hasSelectedApprovers && !field.state.value)}
+                                disabled={
+                                  isPending ||
+                                  (hasApprovers && !field.state.value)
+                                }
                                 onCheckedChange={field.handleChange}
                               />
 
@@ -534,9 +629,13 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                   <CheckboxField
                     id={field.name}
                     label="Status aktif"
-                    description="Jika dinonaktifkan, akun tidak muncul di pilihan pengajuan izin."
+                    description={
+                      isCurrentEmployee
+                        ? "Status akun sendiri tidak dapat dinonaktifkan."
+                        : "Jika dinonaktifkan, akun tidak muncul di pilihan pengajuan izin."
+                    }
                     checked={field.state.value}
-                    disabled={isPending}
+                    disabled={isPending || isCurrentEmployee}
                     onCheckedChange={field.handleChange}
                   />
                 )}
@@ -546,9 +645,14 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
         </form>
 
         <DialogFooter>
-          <DialogClose disabled={isPending} render={<Button variant="outline">Batal</Button>} />
+          <DialogClose
+            disabled={isPending}
+            render={<Button variant="outline">Batal</Button>}
+          />
 
-          <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
+          <form.Subscribe
+            selector={(state) => [state.canSubmit, state.isSubmitting]}
+          >
             {([canSubmit, isSubmitting]) => (
               <Button
                 type="submit"
@@ -556,7 +660,6 @@ export const EmployeeFormDialog = ({ open, onOpenChange, employee }: EmployeeFor
                 disabled={!canSubmit || isSubmitting || isPending}
               >
                 {(isSubmitting || isPending) && <Spinner />}
-
                 {isSubmitting || isPending ? "Menyimpan..." : "Simpan"}
               </Button>
             )}

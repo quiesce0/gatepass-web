@@ -483,6 +483,7 @@ export const UsersPage = () => {
         open={isUserDialogOpen}
         onOpenChange={setIsUserDialogOpen}
         user={editing}
+        currentUser={currentUser}
       />
 
       <DeleteUserDialog

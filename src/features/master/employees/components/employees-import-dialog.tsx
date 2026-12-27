@@ -1,8 +1,8 @@
-import { useRef, useState, type DragEvent } from "react";
 import { Download01Icon, File01Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
+import { useRef, useState, type DragEvent } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,15 +27,16 @@ export const EmployeeImportDialog = ({
   onOpenChange,
   onConfirm,
 }: EmployeeImportDialogProps) => {
-  const { data: options } = useQuery(employeeOptionsQuery());
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const { data: options } = useQuery(employeeOptionsQuery());
 
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<EmployeeImportResult | null>(null);
+  const [serverErrors, setServerErrors] = useState<string[]>([]);
   const [isParsing, setIsParsing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [serverErrors, setServerErrors] = useState<string[]>([]);
 
   const departments = (options?.departments ?? []).filter((department) => department.is_active);
 
@@ -100,7 +101,7 @@ export const EmployeeImportDialog = ({
     }
   };
 
-  const resetFile = () => {
+  const handleResetFile = () => {
     setFile(null);
     setResult(null);
     setServerErrors([]);
@@ -279,7 +280,7 @@ export const EmployeeImportDialog = ({
                     variant="ghost"
                     size="sm"
                     disabled={isSubmitting}
-                    onClick={resetFile}
+                    onClick={handleResetFile}
                   >
                     Ganti file
                   </Button>
