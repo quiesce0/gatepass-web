@@ -103,7 +103,7 @@ export const PermitsPage = () => {
         </div>
 
         <Button className="w-full sm:w-auto" onClick={() => navigate({ to: "/permits/create" })}>
-          Ajukan izin barang
+          Ajukan izin
         </Button>
       </div>
 

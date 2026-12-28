@@ -47,7 +47,6 @@ const ThemedBackground = () => {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
   const isLowEnd = isLowEndDevice();
-  console.log(isLowEnd);
 
   return (
     <div

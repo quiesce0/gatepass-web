@@ -51,7 +51,7 @@ export const ApprovalFlow = ({ steps }: ApprovalFlowProps) => {
   }
 
   return (
-    <ol className="rounded-xl border bg-background/20 p-3.5 shadow-xs">
+    <ol className="flex flex-col gap-0 rounded-xl border bg-background/20 p-3.5 shadow-xs">
       {steps.map((step, index) => {
         const isLast = index === steps.length - 1;
         const approverSummary = getApproverSummary(step);
@@ -64,16 +64,16 @@ export const ApprovalFlow = ({ steps }: ApprovalFlowProps) => {
           <li
             key={step.step_no}
             className={cn(
-              "relative flex gap-3",
+              "relative flex gap-2.5",
               hasSubContent ? "items-start" : "items-center",
-              !isLast && "pb-4.5",
+              !isLast && "pb-2.5",
             )}
           >
             {!isLast && (
               <span
                 aria-hidden="true"
                 className={cn(
-                  "absolute top-6.5 bottom-1 left-3 w-px -translate-x-1/2 transition-colors",
+                  "absolute top-6 bottom-0 left-3 w-px -translate-x-1/2 transition-colors",
                   APPROVAL_STEP_LINE_CLASS[step.status],
                 )}
               />
@@ -85,10 +85,19 @@ export const ApprovalFlow = ({ steps }: ApprovalFlowProps) => {
                 APPROVAL_STEP_ICON_CLASS[step.status],
               )}
             >
-              <HugeiconsIcon icon={APPROVAL_STEP_ICON[step.status]} size={12} strokeWidth={2.25} />
+              <HugeiconsIcon
+                icon={APPROVAL_STEP_ICON[step.status]}
+                size={12}
+                strokeWidth={2.25}
+              />
             </span>
 
-            <div className={cn("flex min-w-0 flex-1 flex-col gap-0.5", hasSubContent && "pt-0.5")}>
+            <div
+              className={cn(
+                "flex min-w-0 flex-1 flex-col gap-1",
+                hasSubContent && "pt-0.5",
+              )}
+            >
               <div className="flex items-center justify-between gap-2">
                 <span
                   className={cn(
@@ -118,9 +127,9 @@ export const ApprovalFlow = ({ steps }: ApprovalFlowProps) => {
                     <span
                       className={cn(
                         decidedAt &&
-                          step.stage !== "HR" &&
-                          !isSkipped &&
-                          "font-medium text-foreground/80",
+                        step.stage !== "HR" &&
+                        !isSkipped &&
+                        "font-medium text-foreground/80",
                       )}
                     >
                       {approverSummary}
@@ -145,7 +154,7 @@ export const ApprovalFlow = ({ steps }: ApprovalFlowProps) => {
               )}
 
               {step.note && (
-                <p className="mt-0.5 border-l-2 border-border pl-2.5 text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
+                <p className="flex border-l-2 border-border pl-2.5 text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
                   {step.note}
                 </p>
               )}
