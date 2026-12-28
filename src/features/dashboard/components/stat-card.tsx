@@ -20,7 +20,7 @@ export const StatCard = ({
 }: StatCardProps) => (
   <div
     className={cn(
-      "flex h-full min-w-0 flex-col justify-between gap-3 rounded-2xl border bg-card p-4 transition-all",
+      "flex h-full min-w-0 flex-col justify-between gap-3 rounded-2xl border bg-card/95 dark:bg-card/75 p-4 transition-all",
       tone === "highlight" && "border-primary/40 bg-primary/5",
       tone === "danger" && "border-destructive/40 bg-destructive/5",
       interactive && "hover:border-primary/50 hover:bg-muted/30",
