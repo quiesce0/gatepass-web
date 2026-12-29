@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as ErrorRouteImport } from './routes/error'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
+import { Route as VerifyTokenRouteImport } from './routes/verify/$token'
 import { Route as AuthenticatedAnalyticsReportsRouteImport } from './routes/_authenticated/analytics/reports'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedMasterDepartmentsRouteImport } from './routes/_authenticated/master/departments'
@@ -46,6 +47,11 @@ const ErrorRoute = ErrorRouteImport.update({
 const AuthIndexRoute = AuthIndexRouteImport.update({
   id: '/auth/',
   path: '/auth/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyTokenRoute = VerifyTokenRouteImport.update({
+  id: '/verify/$token',
+  path: '/verify/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAnalyticsReportsRoute =
@@ -142,6 +148,7 @@ const AuthenticatedSystemSettingsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/error': typeof ErrorRoute
+  '/verify/$token': typeof VerifyTokenRoute
   '/auth/': typeof AuthIndexRoute
   '/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
   '/master/departments': typeof AuthenticatedMasterDepartmentsRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/error': typeof ErrorRoute
+  '/verify/$token': typeof VerifyTokenRoute
   '/auth': typeof AuthIndexRoute
   '/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
   '/master/departments': typeof AuthenticatedMasterDepartmentsRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/error': typeof ErrorRoute
+  '/verify/$token': typeof VerifyTokenRoute
   '/auth/': typeof AuthIndexRoute
   '/_authenticated/analytics/reports': typeof AuthenticatedAnalyticsReportsRoute
   '/_authenticated/master/departments': typeof AuthenticatedMasterDepartmentsRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/error'
+    | '/verify/$token'
     | '/auth/'
     | '/analytics/reports'
     | '/master/departments'
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/error'
+    | '/verify/$token'
     | '/auth'
     | '/analytics/reports'
     | '/master/departments'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/error'
+    | '/verify/$token'
     | '/auth/'
     | '/_authenticated/analytics/reports'
     | '/_authenticated/master/departments'
@@ -269,6 +281,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ErrorRoute: typeof ErrorRoute
+  VerifyTokenRoute: typeof VerifyTokenRoute
   AuthIndexRoute: typeof AuthIndexRoute
 }
 
@@ -300,6 +313,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth/'
       preLoaderRoute: typeof AuthIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify/$token': {
+      id: '/verify/$token'
+      path: '/verify/$token'
+      fullPath: '/verify/$token'
+      preLoaderRoute: typeof VerifyTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/analytics/reports': {
@@ -454,6 +474,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ErrorRoute: ErrorRoute,
+  VerifyTokenRoute: VerifyTokenRoute,
   AuthIndexRoute: AuthIndexRoute,
 }
 export const routeTree = rootRouteImport
