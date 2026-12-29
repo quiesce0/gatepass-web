@@ -1,25 +1,18 @@
-import {
-  ArrowRight01Icon,
-  Cancel01Icon,
-  FilterRemoveIcon,
-  RefreshIcon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons";
+import { Archive04Icon, FilterRemoveIcon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTableFilters } from "@/hooks/use-table-filters";
 import type { Permit } from "@/features/permits/types";
-import { formatPermitDateTime } from "@/features/permits/utils";
 import { toErrorMessage } from "@/lib/utils/api";
 import { useApprovalMutations } from "../hooks/use-approval-mutations";
 import { approvalsQuery } from "../queries";
 import type { ApprovalAction, ApprovalSearch } from "../types";
+import { ApprovalCard } from "./approval-card";
 
 const routeApi = getRouteApi("/_authenticated/permits/approvals");
 
@@ -28,13 +21,12 @@ export const ApprovalsPage = () => {
   const navigate = routeApi.useNavigate();
   const { decide } = useApprovalMutations();
 
-  const { onSearch, resetFilters, hasFilter, inputKey } =
-    useTableFilters<ApprovalSearch>({
-      search,
-      updateSearch: (updater, replace) => navigate({ search: updater, replace }),
-      filterKeys: ["q"],
-      searchKey: "q",
-    });
+  const { onSearch, resetFilters, hasFilter, inputKey } = useTableFilters<ApprovalSearch>({
+    search,
+    updateSearch: (updater, replace) => navigate({ search: updater, replace }),
+    filterKeys: ["q"],
+    searchKey: "q",
+  });
 
   const {
     data: approvals,
@@ -149,158 +141,22 @@ export const ApprovalsPage = () => {
               isFetching && "opacity-70",
             )}
           >
-            {approvals.data.map((permit) => {
-              const decision = approvals.decisions[permit.id];
-              const category = permit.goods?.category;
-              const isManagerialStep = decision?.step_no === 1;
-
-              return (
-                <article
-                  key={permit.id}
-                  role="link"
-                  tabIndex={0}
-                  onClick={() => openDetail(permit)}
-                  onKeyDown={(e) => {
-                    if (e.target !== e.currentTarget) return;
-
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      openDetail(permit);
-                    }
-                  }}
-                  className="group grid min-w-0 cursor-pointer grid-rows-[auto_1fr_auto] gap-3.5 border-r border-b border-border/60 p-4 outline-none transition-colors duration-300 ease-out hover:bg-foreground/5 has-[[data-slot=card-actions]:hover]:bg-transparent motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                >
-                  <div className="flex min-w-0 items-start justify-between gap-3">
-                    <div className="grid min-w-0 gap-0.5">
-                      <span className="truncate font-mono text-sm font-semibold tracking-tight tabular-nums">
-                        {permit.permit_no}
-                      </span>
-                      <span className="text-tiny text-muted-foreground">
-                        Diajukan {formatPermitDateTime(permit.created_at)}
-                      </span>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      <Badge variant={isManagerialStep ? "secondary" : "outline"}>
-                        {isManagerialStep ? "Atasan" : "Personalia"}
-                      </Badge>
-                      <HugeiconsIcon
-                        icon={ArrowRight01Icon}
-                        size={17}
-                        strokeWidth={1.8}
-                        className="text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-foreground"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid min-w-0 grid-cols-2 content-start gap-3">
-                    <div className="grid min-w-0 content-start gap-0.5">
-                      <span className="text-tiny text-muted-foreground">
-                        Pemohon
-                      </span>
-                      <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
-                        <span className="min-w-0 truncate text-xsm font-medium">
-                          {permit.requester?.full_name ?? "-"}
-                        </span>
-                        <span className="shrink-0 font-mono text-tiny tabular-nums text-muted-foreground">
-                          {permit.requester?.employee_number ?? "-"}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="grid min-w-0 content-start gap-0.5">
-                      <span className="text-tiny text-muted-foreground">
-                        Departemen
-                      </span>
-                      <span className="line-clamp-2 text-xsm font-medium">
-                        {permit.department?.name ?? "-"}
-                      </span>
-                    </div>
-
-                    <div className="grid min-w-0 content-start gap-0.5">
-                      <span className="text-tiny text-muted-foreground">
-                        Kategori
-                      </span>
-                      {category ? (
-                        <div className="flex min-w-0 items-center gap-1.5">
-                          <span
-                            className="size-2 shrink-0 rounded-full border border-black/10"
-                            style={{ backgroundColor: category.color }}
-                            aria-hidden
-                          />
-                          <span className="truncate text-xsm font-medium">
-                            {category.name}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-xsm text-muted-foreground">
-                          -
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="grid min-w-0 content-start gap-0.5">
-                      <span className="text-tiny text-muted-foreground">
-                        Waktu keluar
-                      </span>
-                      <span className="text-xsm font-medium tabular-nums">
-                        {formatPermitDateTime(permit.planned_out_at)}
-                      </span>
-                    </div>
-
-                    <div className="col-span-2 grid min-w-0 content-start gap-0.5">
-                      <span className="text-tiny text-muted-foreground">
-                        Keperluan
-                      </span>
-                      <p className="line-clamp-2 text-sm leading-relaxed">
-                        {permit.purpose}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div
-                    data-slot="card-actions"
-                    className="grid cursor-default grid-cols-2 gap-2"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <Button
-                      variant="destructive"
-                      className="w-full"
-                      disabled={decide.isPending || !decision}
-                      onClick={() => submit(permit, "reject")}
-                    >
-                      <HugeiconsIcon
-                        icon={Cancel01Icon}
-                        size={15}
-                        strokeWidth={2}
-                      />
-                      Tolak
-                    </Button>
-
-                    <Button
-                      className="w-full"
-                      disabled={decide.isPending || !decision}
-                      onClick={() => submit(permit, "approve")}
-                    >
-                      <HugeiconsIcon
-                        icon={Tick02Icon}
-                        size={15}
-                        strokeWidth={2}
-                      />
-                      Setujui
-                    </Button>
-                  </div>
-                </article>
-              );
-            })}
+            {approvals.data.map((permit) => (
+              <ApprovalCard
+                key={permit.id}
+                permit={permit}
+                stepNo={approvals.decisions[permit.id]?.step_no}
+                isPending={decide.isPending}
+                onOpen={openDetail}
+                onSubmit={submit}
+              />
+            ))}
           </div>
         ) : (
           !error && (
-            <div className="grid min-h-48 place-content-center gap-1.5 text-center">
-              <p className="text-sm font-medium">Tidak ada persetujuan</p>
-              <p className="text-xs text-muted-foreground">
-                Belum ada izin yang memerlukan keputusan.
-              </p>
+            <div className="flex flex-col min-h-48 items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+              <HugeiconsIcon icon={Archive04Icon} strokeWidth={1.5} size={24} />
+              <span>Tidak ada data</span>
             </div>
           )
         )}

@@ -33,3 +33,11 @@ export interface DecisionInput {
 export interface ApprovalActionsProps {
   permitId: string;
 }
+
+export interface ApprovalCardProps {
+  permit: Permit;
+  stepNo?: number;
+  isPending: boolean;
+  onOpen: (permit: Permit) => void;
+  onSubmit: (permit: Permit, action: ApprovalAction) => void;
+}
