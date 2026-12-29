@@ -88,6 +88,7 @@ export interface PermitGoods {
   borrow_note: string | null;
   vehicle_plate_no: string | null;
   vehicle_driver: string | null;
+  items_count?: string | number;
 }
 
 export interface Permit {
@@ -101,15 +102,13 @@ export interface Permit {
   created_at: string;
   requester?: PersonRef;
   department?: DepartmentRef | null;
-  created_by?: {
-    id: string | null;
-    full_name: string | null;
-  };
+  created_by?: { id: string | null; employee_id: string | null; full_name: string | null };
   goods?: PermitGoods;
   items?: PermitItem[];
   attachments?: PermitAttachment[];
   approval_steps?: PermitApprovalStep[];
   can_cancel?: boolean;
+  verify_token?: string;
 }
 
 export interface PermitListParams {
@@ -117,6 +116,7 @@ export interface PermitListParams {
   per_page?: number;
   q?: string;
   status?: PermitStatus;
+  scope?: "mine";
 }
 
 export interface PermitList {
@@ -281,4 +281,10 @@ export interface PermitSummaryProps {
 export interface PhotoFile {
   id: string;
   file: File;
+}
+
+export interface PermitHistorySearch extends Pick<PermitListParams, "q" | "status" | "page"> {}
+
+export interface PermitQrProps {
+  token: string;
 }

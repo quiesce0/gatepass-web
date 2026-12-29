@@ -14,6 +14,7 @@ import { formatBytes, formatPermitDateTime } from "../utils";
 import { ApprovalFlow } from "./approval-flow";
 import { CancelPermitDialog } from "./cancel-permit-dialog";
 import { PermitStatusBadge } from "./permit-status-badge";
+import { PermitQr } from "./permit-qr";
 
 const routeApi = getRouteApi("/_authenticated/permits/$permitId");
 
@@ -322,6 +323,8 @@ export const PermitDetailPage = () => {
           <ApprovalFlow steps={approvalSteps} />
         </Section>
       )}
+
+      {permit.verify_token && <PermitQr token={permit.verify_token} />}
 
       <CancelPermitDialog
         key={`cancel-permit-${cancelKey}`}
