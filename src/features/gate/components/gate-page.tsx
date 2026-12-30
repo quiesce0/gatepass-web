@@ -1,23 +1,24 @@
-import { ScanLineIcon } from "@hugeicons/core-free-icons";
+import { FilterRemoveIcon, RefreshIcon, ScanLineIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { cn } from "cn";
 import { useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
-import { TableActions } from "@/components/shared/table-actions";
 import { Pagination } from "@/components/shared/table-pagination";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useBreakpoint } from "@/hooks/use-breakpoint";
+import { useTableFilters } from "@/hooks/use-table-filters";
 import { formatPermitDateTime } from "@/features/permits/utils";
 import { toErrorMessage } from "@/lib/utils/api";
 import { ACTION_LABELS, GATE_TABS } from "../constants";
 import { useGateMutations } from "../hooks/use-gate-mutations";
 import { gateListQuery } from "../queries";
-import type { GatePermit } from "../types";
+import type { GateListParams, GatePermit } from "../types";
 import { extractCode } from "../utils";
-import { GatePermitDialog } from "./gate-permit-dialog";
 import { GateScannerDialog } from "./gate-scanner-dialog";
 
 const routeApi = getRouteApi("/_authenticated/permits/verify");
@@ -25,36 +26,39 @@ const routeApi = getRouteApi("/_authenticated/permits/verify");
 export const GatePage = () => {
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
+  const isXl = useBreakpoint("xl");
   const tab = search.tab ?? "expected";
 
-  const [code, setCode] = useState("");
-  const [selected, setSelected] = useState<GatePermit | null>(null);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [scannerKey, setScannerKey] = useState(0);
+
+  const { setParams, onSearch, resetFilters, hasFilter, inputKey } =
+    useTableFilters<GateListParams>({
+      search,
+      updateSearch: (updater, replace) =>
+        navigate({
+          search: updater,
+          replace,
+        }),
+      filterKeys: ["q"],
+      searchKey: "q",
+    });
 
   const { data, error, isLoading, isFetching, refetch } = useQuery({
     ...gateListQuery(search),
     placeholderData: keepPreviousData,
   });
 
-  const { lookup, record } = useGateMutations();
+  const { record } = useGateMutations();
 
-  const check = (value: string) => {
-    const found = extractCode(value);
-
-    if (!found || lookup.isPending) return;
-
-    lookup.mutate(found, {
-      onSuccess: (response) => {
-        setSelected(response.data);
-        setCode("");
-      },
-    });
-  };
+  const openVerify = (token: string) => navigate({ to: "/verify/$token", params: { token } });
 
   const handleScan = (value: string) => {
+    const token = extractCode(value);
+
     setIsScannerOpen(false);
-    check(value);
+
+    if (token) openVerify(token);
   };
 
   const openScanner = () => {
@@ -65,68 +69,98 @@ export const GatePage = () => {
   const submit = (permit: GatePermit) => {
     if (!permit.gate.action) return;
 
-    record.mutate(
-      { permitId: permit.id, direction: permit.gate.action },
-      { onSuccess: () => setSelected(null) },
-    );
+    record.mutate({ permitId: permit.id, direction: permit.gate.action });
   };
 
   const toolbar = (
-    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 p-3">
-      <div className="flex gap-2">
-        {GATE_TABS.map((option) => (
-          <Button
-            key={option.value}
-            size="sm"
-            variant={tab === option.value ? "default" : "outline"}
-            onClick={() => navigate({ search: { tab: option.value } })}
-          >
-            {option.label}
-          </Button>
-        ))}
-      </div>
-      <TableActions
-        hasFilter={false}
-        isFetching={isFetching}
-        refreshLabel="Refresh daftar verifikasi"
-        onReset={() => {}}
-        onRefresh={() => refetch()}
+    <div className={cn("flex min-w-0 flex-col gap-2.5 p-3", isXl && "xl:flex-row xl:items-center")}>
+      <Input
+        key={inputKey}
+        type="search"
+        defaultValue={search.q}
+        onChange={(event) => onSearch(event.target.value)}
+        placeholder="Cari nomor izin"
+        aria-label="Cari izin"
+        className="w-full min-w-0 xl:max-w-xs"
       />
+
+      <div
+        className={cn(
+          "grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2",
+          isXl && "xl:flex xl:flex-1 xl:items-center xl:justify-end",
+        )}
+      >
+        <div className="col-span-2 flex min-w-0 items-center gap-1.5">
+          {GATE_TABS.map((option) => (
+            <Button
+              key={option.value}
+              variant={tab === option.value ? "default" : "outline"}
+              onClick={() => setParams({ tab: option.value })}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </div>
+
+        <div className={cn("col-span-1 flex items-center justify-end gap-1.5", isXl && "xl:ml-1")}>
+          {hasFilter && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={resetFilters}
+                    aria-label="Reset filter"
+                  >
+                    <HugeiconsIcon icon={FilterRemoveIcon} strokeWidth={2} />
+                  </Button>
+                }
+              />
+              <TooltipContent side="top">Reset filter</TooltipContent>
+            </Tooltip>
+          )}
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => refetch()}
+                  disabled={isFetching}
+                  aria-label="Refresh daftar verifikasi"
+                >
+                  <HugeiconsIcon
+                    icon={RefreshIcon}
+                    strokeWidth={2}
+                    className={isFetching ? "animate-spin" : ""}
+                  />
+                </Button>
+              }
+            />
+            <TooltipContent side="top">Refresh data</TooltipContent>
+          </Tooltip>
+        </div>
+      </div>
     </div>
   );
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div className="min-w-0">
-        <h1 className="text-lg font-semibold tracking-tight">Verifikasi</h1>
-        <p className="text-sm text-muted-foreground">
-          Pindai QR atau ketik nomor izin, lalu cocokkan barangnya.
-        </p>
-      </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-lg font-semibold tracking-tight">Verifikasi</h1>
+          <p className="text-sm text-muted-foreground">
+            Kelola pencatatan barang keluar dan masuk berdasarkan surat izin.
+          </p>
+        </div>
 
-      <form
-        className="flex flex-col gap-2 sm:flex-row"
-        onSubmit={(event) => {
-          event.preventDefault();
-          check(code);
-        }}
-      >
-        <Input
-          autoFocus
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          placeholder="Nomor izin, contoh IB/2026/12/0001"
-          aria-label="Nomor izin"
-          className="sm:max-w-sm"
-        />
-        <Button type="submit" disabled={lookup.isPending || !code.trim()}>
-          Cek izin
-        </Button>
-        <Button type="button" variant="outline" onClick={openScanner}>
+        <Button className="w-full sm:w-auto" onClick={openScanner}>
           <HugeiconsIcon icon={ScanLineIcon} strokeWidth={2} />
           Pindai QR
         </Button>
-      </form>
+      </div>
 
       {error && (
         <Alert variant="destructive">
@@ -140,15 +174,15 @@ export const GatePage = () => {
           isFetching && !isLoading && "opacity-70",
         )}
         data={data?.data ?? []}
-        isLoading={isLoading}
+        isLoading={isFetching}
         getRowKey={(permit) => permit.id}
         toolbar={toolbar}
-        onRowClick={setSelected}
+        onRowClick={(permit) => openVerify(permit.verify_token)}
         footer={
           data && (
             <Pagination
               meta={data.meta}
-              onPageChange={(page) => navigate({ search: { tab, page } })}
+              onPageChange={(page) => setParams({ page }, { resetPage: false })}
             />
           )
         }
@@ -158,7 +192,14 @@ export const GatePage = () => {
             header: "No. izin",
             colClassName: "w-[11.875rem]",
             cell: (permit) => (
-              <span className="font-mono text-xsm font-medium">{permit.permit_no}</span>
+              <div className="min-w-0">
+                <p className="truncate font-mono text-xsm leading-5 font-medium tabular-nums">
+                  {permit.permit_no}
+                </p>
+                <p className="truncate text-tiny leading-4 text-muted-foreground">
+                  Dijadwalkan {formatPermitDateTime(permit.planned_out_at)}
+                </p>
+              </div>
             ),
           },
           {
@@ -167,11 +208,13 @@ export const GatePage = () => {
             colClassName: "w-[13.75rem]",
             cell: (permit) => (
               <div className="min-w-0">
-                <p className="truncate text-xsm font-medium">
+                <p className="truncate text-xsm leading-5 font-medium">
                   {permit.requester?.full_name ?? "-"}
                 </p>
-                <p className="truncate text-tiny text-muted-foreground">
-                  {permit.department?.name}
+                <p className="truncate text-tiny leading-4 text-muted-foreground">
+                  {[permit.requester?.employee_number, permit.department?.name]
+                    .filter(Boolean)
+                    .join(" · ") || "-"}
                 </p>
               </div>
             ),
@@ -180,9 +223,22 @@ export const GatePage = () => {
             id: "category",
             header: "Kategori",
             colClassName: "w-[12.5rem]",
-            cell: (permit) => (
-              <span className="block truncate text-xsm">{permit.goods?.category?.name ?? "-"}</span>
-            ),
+            cell: (permit) => {
+              const category = permit.goods?.category;
+
+              return category ? (
+                <div className="flex min-w-0 items-center gap-2">
+                  <span
+                    className="size-3 shrink-0 rounded-full border border-black/10"
+                    style={{ backgroundColor: category.color }}
+                    aria-hidden
+                  />
+                  <span className="truncate text-xsm">{category.name}</span>
+                </div>
+              ) : (
+                <span className="text-xsm text-muted-foreground">-</span>
+              );
+            },
           },
           {
             id: "time",
@@ -205,20 +261,18 @@ export const GatePage = () => {
             cell: (permit) =>
               permit.gate.action && (
                 <div className="flex justify-end" onClick={(event) => event.stopPropagation()}>
-                  <Button size="sm" disabled={record.isPending} onClick={() => submit(permit)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={record.isPending}
+                    onClick={() => submit(permit)}
+                  >
                     {ACTION_LABELS[permit.gate.action]}
                   </Button>
                 </div>
               ),
           },
         ]}
-      />
-
-      <GatePermitDialog
-        permit={selected}
-        isPending={record.isPending}
-        onClose={() => setSelected(null)}
-        onRecord={submit}
       />
 
       <GateScannerDialog

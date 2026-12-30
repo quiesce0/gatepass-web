@@ -146,6 +146,10 @@ export const PERMIT_TOAST = {
     title: "Izin dibatalkan",
     type: "success",
   },
+  emailResent: {
+    title: "Email approval dikirim ulang",
+    type: "success",
+  },
   error: (description: string) => ({
     title: "Gagal memproses izin",
     description,

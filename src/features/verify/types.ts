@@ -1,3 +1,4 @@
+import type { ApprovalStep } from "@/features/permits/types";
 import type { GateDirection } from "@/features/gate/types";
 
 export type VerifyStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
@@ -8,18 +9,20 @@ export interface VerifyPermit {
   purpose: string;
   planned_out_at: string;
   planned_return_at: string | null;
+  created_at: string;
+  created_by_name: string | null;
+  requires_return: boolean;
   requester_name: string | null;
   department_name: string | null;
   category_name: string | null;
   vehicle_plate_no: string | null;
   vehicle_driver: string | null;
   items: { id: string; item_name: string; qty: string }[];
-  approvals: {
-    stage: "DEPARTMENT" | "HR";
-    status: string;
-    decided_by: string | null;
-    decided_at: string | null;
-  }[];
+  approvals: Extract<ApprovalStep, { decided_by: unknown }>[];
+  requester_number: string | null;
+  ownership_status: string | null;
+  borrow_note: string | null;
+  categories: { name: string; description: string | null; selected: boolean }[];
   logs: { direction: GateDirection; logged_at: string }[];
   can_verify: boolean;
 }
@@ -35,4 +38,28 @@ export interface PermitDocumentProps {
 
 export interface VerifyActionsProps {
   token: string;
+}
+
+export interface PdfCheckProps {
+  checked: boolean;
+  label: string;
+  hint?: string | null;
+}
+
+export interface PdfStampProps {
+  title: string;
+  role: string;
+  tone: "blue" | "green";
+  name?: string | null;
+  time?: string | null;
+}
+
+export interface PdfLineProps {
+  label: string;
+  value?: string | null;
+}
+
+export interface PrintPermitButtonProps {
+  token: string;
+  permitNo: string;
 }
