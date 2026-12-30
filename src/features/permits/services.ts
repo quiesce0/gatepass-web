@@ -35,4 +35,7 @@ export const permitService = {
     getData<Permit>(http.get(`permits/${id}`, { signal })),
 
   cancel: (id: string): Promise<Permit> => getData<Permit>(http.post(`permits/${id}/cancel`)),
+
+  resendEmail: (id: string): Promise<{ message: string }> =>
+    http.post(`permits/${id}/resend-email`).json<{ message: string }>(),
 };

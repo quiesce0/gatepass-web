@@ -1,26 +1,19 @@
-import { pdf } from "@react-pdf/renderer";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { cn } from "cn";
-import { QRCodeCanvas } from "qrcode.react";
-import { useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { LOG_LABELS } from "@/features/gate/constants";
+import { ApprovalFlow } from "@/features/permits/components/approval-flow";
+import { FormSection } from "@/features/permits/components/form-fields";
+import { PermitStatusBadge } from "@/features/permits/components/permit-status-badge";
 import { formatPermitDateTime } from "@/features/permits/utils";
-import { toast } from "@/lib/toast";
-import { VERIFY_STATUS } from "../constants";
 import { verifyQuery } from "../queries";
-import { PermitDocument } from "./permit-document";
-import { VerifyActions } from "./verify-actions";
+import { VerifyActions, VerifyPhotos } from "./verify-actions";
 
 const routeApi = getRouteApi("/verify/$token");
 
 export const VerifyPage = () => {
   const { token } = routeApi.useParams();
   const { data, isLoading, isError } = useQuery(verifyQuery(token));
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isDownloading, setIsDownloading] = useState(false);
   const permit = data?.data;
 
   if (isLoading) return <p className="p-8 text-center text-sm">Memuat...</p>;
@@ -35,29 +28,10 @@ export const VerifyPage = () => {
     );
   }
 
-  const status = VERIFY_STATUS[permit.status];
-
-  const download = async () => {
-    if (!canvasRef.current) return;
-
-    setIsDownloading(true);
-
-    try {
-      const qrImage = canvasRef.current.toDataURL("image/png");
-      const blob = await pdf(<PermitDocument permit={permit} qrImage={qrImage} />).toBlob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-
-      link.href = url;
-      link.download = `${permit.permit_no.replaceAll("/", "-")}.pdf`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch {
-      toast.add({ title: "Gagal membuat PDF.", type: "error" });
-    } finally {
-      setIsDownloading(false);
-    }
-  };
+  const isOffSchedule =
+    permit.status === "APPROVED" &&
+    !permit.logs.some((log) => log.direction === "OUT") &&
+    new Date(permit.planned_out_at.replace(" ", "T")).toDateString() !== new Date().toDateString();
 
   const details = [
     ["Pemohon", permit.requester_name],
@@ -71,56 +45,79 @@ export const VerifyPage = () => {
   ];
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
-      <div className={cn("rounded-lg border-2 p-4 text-center", status.className)}>
-        <p className="text-xl font-semibold">{status.label}</p>
-        <p className="font-mono text-sm">{permit.permit_no}</p>
+    <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-4 p-4 sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-lg font-semibold tracking-tight">Verifikasi Surat Izin</h1>
+          <p className="font-mono text-sm text-muted-foreground">{permit.permit_no}</p>
+        </div>
+        <PermitStatusBadge status={permit.status} />
       </div>
 
-      <dl className="divide-y rounded-lg border text-sm">
-        {details
-          .filter(([, value]) => value)
-          .map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-4 p-3">
-              <dt className="shrink-0 text-muted-foreground">{label}</dt>
-              <dd className="min-w-0 break-words text-right">{value}</dd>
-            </div>
-          ))}
-      </dl>
-
-      {permit.items.length > 0 && (
-        <ul className="divide-y rounded-lg border text-sm">
-          {permit.items.map((item) => (
-            <li key={item.id} className="flex justify-between gap-4 p-3">
-              <span className="min-w-0 break-words">{item.item_name}</span>
-              <span className="shrink-0 font-medium">{item.qty}</span>
-            </li>
-          ))}
-        </ul>
+      {isOffSchedule && (
+        <Alert variant="destructive">
+          <AlertDescription>Bukan jadwal keluar hari ini.</AlertDescription>
+        </Alert>
       )}
 
-      {permit.logs.map((log) => (
-        <p key={log.direction} className="text-center text-sm text-muted-foreground">
-          {LOG_LABELS[log.direction]} {formatPermitDateTime(log.logged_at)}
-        </p>
-      ))}
+      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <FormSection step={1} title="Detail izin" description="Pemohon, keperluan, dan jadwal.">
+            <dl className="grid gap-4 sm:grid-cols-2">
+              {details
+                .filter(([, value]) => value)
+                .map(([label, value]) => (
+                  <div key={label} className="min-w-0">
+                    <dt className="text-xs text-muted-foreground">{label}</dt>
+                    <dd className="text-sm font-medium wrap-break-word">{value}</dd>
+                  </div>
+                ))}
+            </dl>
+          </FormSection>
 
-      {permit.can_verify && <VerifyActions token={token} />}
+          <FormSection step={2} title="Barang" description="Cocokkan nama dan jumlahnya.">
+            {permit.items.length > 0 ? (
+              <ul className="divide-y rounded-lg border text-sm">
+                {permit.items.map((item) => (
+                  <li key={item.id} className="flex justify-between gap-4 px-3 py-2">
+                    <span className="min-w-0 wrap-break-word">{item.item_name}</span>
+                    <span className="shrink-0 font-medium">{item.qty}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">Tidak ada rincian barang.</p>
+            )}
+            {permit.can_verify && <VerifyPhotos token={token} />}
+          </FormSection>
+        </div>
 
-      {permit.status === "APPROVED" && (
-        <>
-          <Button variant="outline" disabled={isDownloading} onClick={download}>
-            {isDownloading ? "Menyiapkan..." : "Unduh surat (PDF)"}
-          </Button>
-          <QRCodeCanvas
-            ref={canvasRef}
-            value={`${window.location.origin}/verify/${token}`}
-            size={384}
-            className="hidden"
-            style={{ display: "none" }}
-          />
-        </>
-      )}
+        <div className="flex min-w-0 flex-col gap-4">
+          <FormSection step={3} title="Persetujuan" description="Alur dan penyetuju.">
+            <p className="text-xs text-muted-foreground">
+              Diajukan oleh {permit.created_by_name ?? "-"} ·{" "}
+              {formatPermitDateTime(permit.created_at)}
+            </p>
+            <ApprovalFlow steps={permit.approvals} />
+          </FormSection>
+
+          <FormSection step={4} title="Pos Security" description="Catatan keluar dan kembali.">
+            {permit.logs.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Belum ada catatan.</p>
+            ) : (
+              permit.logs.map((log) => (
+                <div key={log.direction} className="flex justify-between gap-4 text-sm">
+                  <span className="font-medium">{LOG_LABELS[log.direction]}</span>
+                  <span className="tabular-nums text-muted-foreground">
+                    {formatPermitDateTime(log.logged_at)}
+                  </span>
+                </div>
+              ))
+            )}
+            {permit.can_verify && <VerifyActions token={token} />}
+          </FormSection>
+        </div>
+      </div>
     </main>
   );
 };

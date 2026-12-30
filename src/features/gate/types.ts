@@ -8,7 +8,10 @@ export type GateDirection = "OUT" | "IN";
 export interface GateSearch {
   tab?: GateTab;
   page?: number;
+  q?: string;
 }
+
+export type GateListParams = GateSearch;
 
 export interface GatePermit {
   id: string;
@@ -30,6 +33,7 @@ export interface GatePermit {
   logs: { direction: GateDirection; logged_at: string; officer: string | null }[];
   requires_return: boolean;
   gate: { action: GateDirection | null; message: string | null };
+  verify_token: string;
 }
 
 export interface GateList {
@@ -50,13 +54,6 @@ export interface GateScannerDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onScan: (code: string) => void;
-}
-
-export interface GatePermitDialogProps {
-  permit: GatePermit | null;
-  isPending: boolean;
-  onClose: () => void;
-  onRecord: (permit: GatePermit) => void;
 }
 
 export interface GatePhotoProps {

@@ -14,6 +14,11 @@ import { permitListQuery } from "../queries";
 import type { Permit, PermitListParams, PermitStatus } from "../types";
 import { formatPermitDateTime } from "../utils";
 import { PermitStatusBadge } from "./permit-status-badge";
+import { LoaderCircleIcon, MailSend01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { PrintPermitButton } from "@/features/verify/components/print-permit-button";
+import { usePermitMutations } from "../hooks/use-permit-mutations";
 
 const routeApi = getRouteApi("/_authenticated/permits/");
 
@@ -22,6 +27,7 @@ const ALL = "all";
 export const PermitsPage = () => {
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
+  const { resendEmail } = usePermitMutations();
 
   const { setParams, onSearch, resetFilters, hasFilter, inputKey } =
     useTableFilters<PermitListParams>({
@@ -97,8 +103,7 @@ export const PermitsPage = () => {
         <div className="min-w-0">
           <h1 className="text-lg font-semibold tracking-tight">Semua Pengajuan</h1>
           <p className="text-sm text-muted-foreground">
-            Daftar izin yang Anda ajukan atau yang dapat Anda lihat. Klik baris untuk melihat
-            detail.
+            Daftar seluruh izin yang telah dibuat. Klik baris untuk melihat detail.
           </p>
         </div>
 
@@ -194,6 +199,44 @@ export const PermitsPage = () => {
             header: "Status",
             colClassName: "w-32",
             cell: (permit) => <PermitStatusBadge status={permit.status} />,
+          },
+          {
+            id: "actions",
+            header: <span className="sr-only">Aksi</span>,
+            colClassName: "w-16",
+            cell: (permit) =>
+              (permit.verify_token || permit.status === "PENDING") && (
+                <div
+                  className="flex justify-end gap-1"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  {permit.status === "PENDING" && (
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label="Kirim ulang email approval"
+                            disabled={resendEmail.isPending}
+                            onClick={() => resendEmail.mutate(permit.id)}
+                          >
+                            <HugeiconsIcon
+                              icon={resendEmail.isPending ? LoaderCircleIcon : MailSend01Icon}
+                              strokeWidth={2}
+                              className={resendEmail.isPending ? "animate-spin" : undefined}
+                            />
+                          </Button>
+                        }
+                      />
+                      <TooltipContent>Kirim ulang email</TooltipContent>
+                    </Tooltip>
+                  )}
+                  {permit.verify_token && (
+                    <PrintPermitButton token={permit.verify_token} permitNo={permit.permit_no} />
+                  )}
+                </div>
+              ),
           },
         ]}
       />

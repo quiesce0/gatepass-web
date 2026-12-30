@@ -2,8 +2,16 @@ import { http } from "@/lib/http";
 import type { GateList, GateRecordInput, GateResponse, GateSearch } from "./types";
 
 export const gateService = {
-  list: ({ tab = "expected", page = 1 }: GateSearch) =>
-    http.get("gate/permits", { searchParams: { tab, page: String(page) } }).json<GateList>(),
+  list: ({ tab = "expected", page = 1, q }: GateSearch) =>
+    http
+      .get("gate/permits", {
+        searchParams: {
+          tab,
+          page: String(page),
+          ...(q && { q }),
+        },
+      })
+      .json<GateList>(),
   lookup: (code: string) =>
     http.get("gate/lookup", { searchParams: { code } }).json<GateResponse>(),
   record: ({ permitId, direction }: GateRecordInput) =>

@@ -39,8 +39,17 @@ export const usePermitMutations = () => {
     onError,
   });
 
+  const resendEmail = useMutation({
+    mutationFn: (id: string) => permitService.resendEmail(id),
+    onSuccess: () => {
+      toast.add(PERMIT_TOAST.emailResent);
+    },
+    onError,
+  });
+
   return {
     createGoods,
     cancel,
+    resendEmail,
   };
 };
