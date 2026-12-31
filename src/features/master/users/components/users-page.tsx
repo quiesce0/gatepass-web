@@ -264,7 +264,9 @@ export const UsersPage = () => {
           "min-w-255 table-fixed transition-opacity",
           isFetching && !isLoading && "opacity-70",
         )}
-        data={users?.data ?? []}
+        data={[...(users?.data ?? [])].sort(
+          (a, b) => Number(isCurrentUser(b)) - Number(isCurrentUser(a)),
+        )}
         isLoading={isFetching}
         getRowKey={(target) => target.id}
         toolbar={toolbar}

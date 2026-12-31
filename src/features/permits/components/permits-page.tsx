@@ -17,7 +17,7 @@ import { PermitStatusBadge } from "./permit-status-badge";
 import { LoaderCircleIcon, MailSend01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { PrintPermitButton } from "@/features/verify/components/print-permit-button";
+import { PrintPermitButton } from "./print-permit-button";
 import { usePermitMutations } from "../hooks/use-permit-mutations";
 
 const routeApi = getRouteApi("/_authenticated/permits/");
@@ -233,7 +233,11 @@ export const PermitsPage = () => {
                     </Tooltip>
                   )}
                   {permit.verify_token && (
-                    <PrintPermitButton token={permit.verify_token} permitNo={permit.permit_no} />
+                    <PrintPermitButton
+                      permitId={permit.id}
+                      token={permit.verify_token}
+                      permitNo={permit.permit_no}
+                    />
                   )}
                 </div>
               ),

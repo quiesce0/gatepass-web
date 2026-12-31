@@ -1,4 +1,4 @@
-import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { GatePhoto } from "@/features/gate/components/gate-photo";
 import { OWNERSHIP_LABELS } from "@/features/permits/constants";
 import { ApprovalFlow } from "@/features/permits/components/approval-flow";
@@ -18,6 +19,7 @@ import { permitDetailQuery } from "../queries";
 import { usePermitMutations } from "../hooks/use-permit-mutations";
 import { CancelPermitDialog } from "./cancel-permit-dialog";
 import { PermitQr } from "./permit-qr";
+import { PrintPermitButton } from "./print-permit-button";
 
 const routeApi = getRouteApi("/_authenticated/permits/$permitId");
 
@@ -25,7 +27,13 @@ export const PermitDetailPage = () => {
   const { permitId } = routeApi.useParams();
   const router = useRouter();
 
-  const { data: permit, isLoading, error } = useQuery(permitDetailQuery(permitId));
+  const {
+    data: permit,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useQuery(permitDetailQuery(permitId));
   const { resendEmail } = usePermitMutations();
 
   const [isCancelOpen, setIsCancelOpen] = useState(false);
@@ -81,10 +89,33 @@ export const PermitDetailPage = () => {
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-semibold tracking-tight tabular-nums text-foreground font-mono">
+            <h1 className="font-mono text-xl font-semibold tracking-tight text-foreground tabular-nums">
               {permit.permit_no}
             </h1>
+
             <PermitStatusBadge status={permit.status} />
+
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label="Refresh detail izin"
+                    disabled={isFetching}
+                    onClick={() => refetch()}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <HugeiconsIcon
+                      icon={RefreshIcon}
+                      strokeWidth={2}
+                      className={isFetching ? "animate-spin" : undefined}
+                    />
+                  </Button>
+                }
+              />
+              <TooltipContent side="top">Perbarui data</TooltipContent>
+            </Tooltip>
           </div>
 
           <p className="text-xs text-muted-foreground sm:text-sm">
@@ -96,11 +127,12 @@ export const PermitDetailPage = () => {
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={handleBack}>
             <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
             Kembali
           </Button>
+
           {permit.status === "PENDING" && (
             <Button
               variant="outline"
@@ -110,6 +142,15 @@ export const PermitDetailPage = () => {
             >
               {resendEmail.isPending ? "Mengirim..." : "Kirim Ulang Email"}
             </Button>
+          )}
+
+          {permit.verify_token && (
+            <PrintPermitButton
+              permitId={permit.id}
+              token={permit.verify_token}
+              permitNo={permit.permit_no}
+              variant="outline"
+            />
           )}
           {permit.can_cancel && (
             <Button variant="destructive" size="sm" onClick={openCancelDialog}>

@@ -156,3 +156,11 @@ export const PERMIT_TOAST = {
     type: "error",
   }),
 };
+
+export const COMPANY = { name: "PT. FOODEX INTI INGREDIENTS", department: "HRD Department" };
+
+export const PERMIT_NOTES = [
+  "Harus seizin level Manager.",
+  "Harus sesuai quantity surat jalan; pengeluaran barang dilarang parsial.",
+  "Barang pribadi pada saat masuk dilaporkan terlebih dahulu di bagian security.",
+];

@@ -5,13 +5,18 @@ import { QRCodeCanvas } from "qrcode.react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { PrintPermitButtonProps } from "@/features/verify/types";
 import { toast } from "@/lib/toast";
 import { toErrorMessage } from "@/lib/utils/api";
-import { verifyService } from "../services";
-import type { PrintPermitButtonProps } from "../types";
+import { permitService } from "../services";
 import { PermitDocument } from "./permit-document";
 
-export const PrintPermitButton = ({ token, permitNo }: PrintPermitButtonProps) => {
+export const PrintPermitButton = ({
+  permitId,
+  token,
+  permitNo,
+  variant = "ghost",
+}: PrintPermitButtonProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isPending, setIsPending] = useState(false);
 
@@ -26,7 +31,7 @@ export const PrintPermitButton = ({ token, permitNo }: PrintPermitButtonProps) =
     setIsPending(true);
 
     try {
-      const { data } = await verifyService.detail(token);
+      const data = await permitService.print(permitId);
       const qrImage = canvasRef.current?.toDataURL("image/png") ?? "";
       const blob = await pdf(<PermitDocument permit={data} qrImage={qrImage} />).toBlob();
 
@@ -45,7 +50,7 @@ export const PrintPermitButton = ({ token, permitNo }: PrintPermitButtonProps) =
         <TooltipTrigger
           render={
             <Button
-              variant="ghost"
+              variant={variant}
               size="icon-sm"
               disabled={isPending}
               aria-label={`Cetak surat ${permitNo}`}
@@ -59,7 +64,7 @@ export const PrintPermitButton = ({ token, permitNo }: PrintPermitButtonProps) =
             </Button>
           }
         />
-        <TooltipContent side="top">Cetak surat</TooltipContent>
+        <TooltipContent>Cetak surat</TooltipContent>
       </Tooltip>
       <QRCodeCanvas
         ref={canvasRef}
