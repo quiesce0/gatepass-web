@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import type { Input } from "@/components/ui/input";
 import type { Textarea } from "@/components/ui/textarea";
+import type { VerifyPermit } from "@/features/verify/types";
 import type { EmployeeLevel } from "../master/employees/types";
 
 export type PermitType = "EMPLOYEE" | "GOODS";
@@ -287,4 +288,28 @@ export interface PermitHistorySearch extends Pick<PermitListParams, "q" | "statu
 
 export interface PermitQrProps {
   token: string;
+}
+
+export interface PermitDocumentProps {
+  permit: VerifyPermit;
+  qrImage: string;
+}
+
+export interface PdfCheckProps {
+  checked: boolean;
+  label: string;
+  hint?: string | null;
+}
+
+export interface PdfStampProps {
+  title: string;
+  role: string;
+  tone: "blue" | "green";
+  name?: string | null;
+  time?: string | null;
+}
+
+export interface PdfLineProps {
+  label: string;
+  value?: string | null;
 }

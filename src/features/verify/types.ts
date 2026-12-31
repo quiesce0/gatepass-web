@@ -15,6 +15,7 @@ export interface VerifyPermit {
   requester_name: string | null;
   department_name: string | null;
   category_name: string | null;
+  category_color: string | null;
   vehicle_plate_no: string | null;
   vehicle_driver: string | null;
   items: { id: string; item_name: string; qty: string }[];
@@ -60,6 +61,8 @@ export interface PdfLineProps {
 }
 
 export interface PrintPermitButtonProps {
+  permitId: string;
   token: string;
   permitNo: string;
+  variant?: "ghost" | "outline";
 }

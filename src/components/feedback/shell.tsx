@@ -49,7 +49,7 @@ export const ErrorShell = ({
 
             {details}
 
-            <div className="flex flex-wrap gap-3">{actions}</div>
+            {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
           </div>
 
           {meta && (

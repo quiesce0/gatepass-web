@@ -1,3 +1,4 @@
+import type { VerifyPermit } from "@/features/verify/types";
 import { http } from "@/lib/http";
 import { getData, toSearchParams } from "@/lib/utils/api";
 import type {
@@ -33,6 +34,9 @@ export const permitService = {
 
   detail: (id: string, signal?: AbortSignal): Promise<Permit> =>
     getData<Permit>(http.get(`permits/${id}`, { signal })),
+
+  print: (id: string): Promise<VerifyPermit> =>
+    getData<VerifyPermit>(http.get(`permits/${id}/print`)),
 
   cancel: (id: string): Promise<Permit> => getData<Permit>(http.post(`permits/${id}/cancel`)),
 

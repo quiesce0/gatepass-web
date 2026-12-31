@@ -297,7 +297,9 @@ export const EmployeesPage = () => {
           "min-w-245 table-fixed transition-opacity",
           isFetching && !isLoading && "opacity-70",
         )}
-        data={employees?.data ?? []}
+        data={[...(employees?.data ?? [])].sort(
+          (a, b) => Number(isCurrentEmployee(b)) - Number(isCurrentEmployee(a)),
+        )}
         isLoading={isFetching}
         getRowKey={(employee) => employee.id}
         toolbar={toolbar}
@@ -413,7 +415,10 @@ export const EmployeesPage = () => {
               const isActive = isActiveOf(employee);
 
               return (
-                <div className="flex items-center gap-2" onClick={(event) => event.stopPropagation()}>
+                <div
+                  className="flex items-center gap-2"
+                  onClick={(event) => event.stopPropagation()}
+                >
                   <Tooltip>
                     <TooltipTrigger
                       render={

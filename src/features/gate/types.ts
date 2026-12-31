@@ -61,3 +61,10 @@ export interface GatePhotoProps {
   attachmentId: string;
   name: string;
 }
+
+export interface GatePermitDialogProps {
+  permit: GatePermit | null;
+  isPending: boolean;
+  onClose: () => void;
+  onRecord: (permit: GatePermit) => void;
+}

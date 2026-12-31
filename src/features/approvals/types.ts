@@ -41,3 +41,23 @@ export interface ApprovalCardProps {
   onOpen: (permit: Permit) => void;
   onSubmit: (permit: Permit, action: ApprovalAction) => void;
 }
+
+export interface EmailApprovalDetail {
+  permit_no: string;
+  permit_type: "GOODS" | "EMPLOYEE";
+  permit_status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+  step_status: "WAITING" | "PENDING" | "APPROVED" | "REJECTED" | "SKIPPED" | "CANCELLED";
+  can_decide: boolean;
+  stage: "DEPARTMENT" | "HR";
+  approver_name: string | null;
+  requester_name: string | null;
+  department: string | null;
+  purpose: string;
+  planned_out_at: string | null;
+  planned_return_at: string | null;
+  category: string | null;
+  items: Array<{
+    name: string;
+    qty: number;
+  }>;
+}

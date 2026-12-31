@@ -1,5 +1,13 @@
 import { http } from "@/lib/http";
-import type { ApprovalList, ApprovalSearch, DecisionInput, DecisionResponse } from "./types";
+import { getData } from "@/lib/utils/api";
+import type {
+  ApprovalAction,
+  ApprovalList,
+  ApprovalSearch,
+  DecisionInput,
+  DecisionResponse,
+  EmailApprovalDetail,
+} from "./types";
 
 export const approvalService = {
   list: ({ q, page = 1 }: ApprovalSearch) =>
@@ -11,4 +19,7 @@ export const approvalService = {
     http
       .post(`permits/${permitId}/${action}`, { json: { step_no: stepNo } })
       .json<DecisionResponse>(),
+  emailDetail: (token: string) => getData<EmailApprovalDetail>(http.get(`decide/${token}`)),
+  emailDecide: (token: string, action: ApprovalAction) =>
+    http.post(`decide/${token}`, { json: { action } }).json<{ message: string }>(),
 };
