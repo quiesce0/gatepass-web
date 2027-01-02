@@ -116,7 +116,9 @@ export interface PermitListParams {
   page?: number;
   per_page?: number;
   q?: string;
+  requester_name?: string;
   status?: PermitStatus;
+  permit_type?: PermitType;
   scope?: "mine";
 }
 
@@ -284,7 +286,11 @@ export interface PhotoFile {
   file: File;
 }
 
-export interface PermitHistorySearch extends Pick<PermitListParams, "q" | "status" | "page"> {}
+export interface PermitHistorySearch
+  extends Pick<
+    PermitListParams,
+    "q" | "requester_name" | "status" | "page"
+  > { }
 
 export interface PermitQrProps {
   token: string;

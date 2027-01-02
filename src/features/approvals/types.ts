@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import type { Pagination } from "@/components/shared/table-pagination";
 import type { Permit } from "@/features/permits/types";
+import type { ApprovalFlow } from "../permits/components/approval-flow";
 
 export type ApprovalAction = "approve" | "reject";
 
@@ -56,8 +57,17 @@ export interface EmailApprovalDetail {
   planned_out_at: string | null;
   planned_return_at: string | null;
   category: string | null;
+  category_color: string | null;
+  approvals: ComponentProps<typeof ApprovalFlow>["steps"];
   items: Array<{
     name: string;
     qty: number;
+  }>;
+  attachments: Array<{
+    id: string;
+    original_name: string;
+    mime: string;
+    size_bytes: number;
+    url: string;
   }>;
 }

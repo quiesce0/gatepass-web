@@ -36,12 +36,19 @@ export const PermitHistoryPage = () => {
     isFetching,
     refetch,
   } = useQuery({
-    ...permitListQuery({ ...search, scope: "mine", per_page: PERMIT_PAGE_SIZE }),
+    ...permitListQuery({
+      ...search,
+      scope: "mine",
+      per_page: PERMIT_PAGE_SIZE,
+    }),
     placeholderData: keepPreviousData,
   });
 
   const openDetail = (permit: Permit) =>
-    navigate({ to: "/permits/$permitId", params: { permitId: permit.id } });
+    navigate({
+      to: "/permits/$permitId",
+      params: { permitId: permit.id },
+    });
 
   const toolbar = (
     <div className="flex min-w-0 flex-col gap-2.5 p-3 xl:flex-row xl:items-center">
@@ -50,9 +57,9 @@ export const PermitHistoryPage = () => {
         type="search"
         defaultValue={search.q}
         onChange={(event) => onSearch(event.target.value)}
-        placeholder="Cari nomor izin"
-        aria-label="Cari riwayat pengajuan"
-        className="w-full min-w-0 xl:max-w-xs"
+        placeholder="Cari nomor izin atau nama pemohon"
+        aria-label="Cari nomor izin atau nama pemohon"
+        className="w-full min-w-0 xl:max-w-sm"
       />
 
       <div className="flex min-w-0 items-center justify-end gap-2 xl:flex-1">
@@ -60,8 +67,15 @@ export const PermitHistoryPage = () => {
           label="Filter status"
           className="w-full min-w-0 xl:w-40 xl:shrink-0"
           value={search.status ?? ALL}
-          options={[{ value: ALL, label: "Semua status" }, ...PERMIT_STATUS_OPTIONS]}
-          onChange={(value) => setParams({ status: fromFilterValue<PermitStatus>(value) })}
+          options={[
+            { value: ALL, label: "Semua status" },
+            ...PERMIT_STATUS_OPTIONS,
+          ]}
+          onChange={(value) =>
+            setParams({
+              status: fromFilterValue<PermitStatus>(value),
+            })
+          }
         />
 
         <TableActions
@@ -78,9 +92,12 @@ export const PermitHistoryPage = () => {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="min-w-0">
-        <h1 className="text-lg font-semibold tracking-tight">Riwayat Pengajuan</h1>
+        <h1 className="text-lg font-semibold tracking-tight">
+          Riwayat Pengajuan
+        </h1>
         <p className="text-sm text-muted-foreground">
-          Izin yang Anda ajukan atau yang atas nama Anda. Klik baris untuk melihat detail.
+          Izin yang Anda ajukan atau yang atas nama Anda. Klik baris untuk
+          melihat detail.
         </p>
       </div>
 
@@ -98,7 +115,9 @@ export const PermitHistoryPage = () => {
           permits && (
             <Pagination
               meta={permits.meta}
-              onPageChange={(page) => setParams({ page }, { resetPage: false })}
+              onPageChange={(page) =>
+                setParams({ page }, { resetPage: false })
+              }
             />
           )
         }
@@ -124,7 +143,9 @@ export const PermitHistoryPage = () => {
             colClassName: "w-[13.75rem]",
             cell: (permit) => {
               const creator = permit.created_by;
-              const isProxy = creator?.employee_id && creator.employee_id !== permit.requester?.id;
+              const isProxy =
+                creator?.employee_id &&
+                creator.employee_id !== permit.requester?.id;
 
               return (
                 <div className="min-w-0">
@@ -134,9 +155,12 @@ export const PermitHistoryPage = () => {
                   <p className="truncate text-tiny leading-4 text-muted-foreground">
                     {isProxy
                       ? `Diajukan oleh ${creator.full_name ?? "-"}`
-                      : [permit.requester?.employee_number, permit.department?.name]
-                          .filter(Boolean)
-                          .join(" · ")}
+                      : [
+                        permit.requester?.employee_number,
+                        permit.department?.name,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                   </p>
                 </div>
               );
@@ -177,7 +201,9 @@ export const PermitHistoryPage = () => {
             id: "status",
             header: "Status",
             colClassName: "w-32",
-            cell: (permit) => <PermitStatusBadge status={permit.status} />,
+            cell: (permit) => (
+              <PermitStatusBadge status={permit.status} />
+            ),
           },
         ]}
       />

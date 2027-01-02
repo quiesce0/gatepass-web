@@ -9,6 +9,7 @@ import { Pagination } from "@/components/shared/table-pagination";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
 import { useTableFilters } from "@/hooks/use-table-filters";
@@ -90,17 +91,19 @@ export const GatePage = () => {
           isXl && "xl:flex xl:flex-1 xl:items-center xl:justify-end",
         )}
       >
-        <div className="col-span-2 flex min-w-0 items-center gap-1.5">
-          {GATE_TABS.map((option) => (
-            <Button
-              key={option.value}
-              variant={tab === option.value ? "default" : "outline"}
-              onClick={() => setParams({ tab: option.value })}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
+        <Tabs
+          value={tab}
+          onValueChange={(value) => setParams({ tab: value as GateListParams["tab"] })}
+          className="col-span-2 min-w-0"
+        >
+          <TabsList aria-label="Status verifikasi" className="w-full xl:w-fit">
+            {GATE_TABS.map((option) => (
+              <TabsTrigger key={option.value} value={option.value} className="text-xsm">
+                {option.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
 
         <div className={cn("col-span-1 flex items-center justify-end gap-1.5", isXl && "xl:ml-1")}>
           {hasFilter && (

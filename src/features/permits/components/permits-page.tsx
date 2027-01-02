@@ -1,24 +1,28 @@
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { cn } from "cn";
+import { LoaderCircleIcon, MailSend01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { DataTable } from "@/components/shared/data-table";
 import { OptionSelect } from "@/components/shared/option-select";
 import { TableActions } from "@/components/shared/table-actions";
 import { Pagination } from "@/components/shared/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useTableFilters } from "@/hooks/use-table-filters";
 import { fromFilterValue } from "@/lib/utils/filter";
 import { PERMIT_PAGE_SIZE, PERMIT_STATUS_OPTIONS } from "../constants";
+import { usePermitMutations } from "../hooks/use-permit-mutations";
 import { permitListQuery } from "../queries";
 import type { Permit, PermitListParams, PermitStatus } from "../types";
 import { formatPermitDateTime } from "../utils";
 import { PermitStatusBadge } from "./permit-status-badge";
-import { LoaderCircleIcon, MailSend01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PrintPermitButton } from "./print-permit-button";
-import { usePermitMutations } from "../hooks/use-permit-mutations";
 
 const routeApi = getRouteApi("/_authenticated/permits/");
 
@@ -65,10 +69,10 @@ export const PermitsPage = () => {
         key={inputKey}
         type="search"
         defaultValue={search.q}
-        onChange={(e) => onSearch(e.target.value)}
-        placeholder="Cari nomor izin"
-        aria-label="Cari izin"
-        className="w-full min-w-0 xl:max-w-xs"
+        onChange={(event) => onSearch(event.target.value)}
+        placeholder="Cari nomor izin atau nama pemohon"
+        aria-label="Cari nomor izin atau nama pemohon"
+        className="w-full min-w-0 xl:max-w-sm"
       />
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] gap-2 xl:flex xl:flex-1 xl:items-center xl:justify-end">
@@ -76,7 +80,10 @@ export const PermitsPage = () => {
           label="Filter status"
           className="w-full min-w-0 xl:w-40 xl:shrink-0"
           value={search.status ?? ALL}
-          options={[{ value: ALL, label: "Semua status" }, ...PERMIT_STATUS_OPTIONS]}
+          options={[
+            { value: ALL, label: "Semua status" },
+            ...PERMIT_STATUS_OPTIONS,
+          ]}
           onChange={(value) =>
             setParams({
               status: fromFilterValue<PermitStatus>(value),
@@ -101,13 +108,18 @@ export const PermitsPage = () => {
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-lg font-semibold tracking-tight">Semua Pengajuan</h1>
+          <h1 className="text-lg font-semibold tracking-tight">
+            Semua Pengajuan
+          </h1>
           <p className="text-sm text-muted-foreground">
             Daftar seluruh izin yang telah dibuat. Klik baris untuk melihat detail.
           </p>
         </div>
 
-        <Button className="w-full sm:w-auto" onClick={() => navigate({ to: "/permits/create" })}>
+        <Button
+          className="w-full sm:w-auto"
+          onClick={() => navigate({ to: "/permits/create" })}
+        >
           Ajukan izin
         </Button>
       </div>
@@ -126,7 +138,9 @@ export const PermitsPage = () => {
           permits && (
             <Pagination
               meta={permits.meta}
-              onPageChange={(page) => setParams({ page }, { resetPage: false })}
+              onPageChange={(page) =>
+                setParams({ page }, { resetPage: false })
+              }
             />
           )
         }
@@ -156,7 +170,10 @@ export const PermitsPage = () => {
                   {permit.requester?.full_name ?? "-"}
                 </p>
                 <p className="truncate text-tiny leading-4 text-muted-foreground">
-                  {[permit.requester?.employee_number, permit.department?.name]
+                  {[
+                    permit.requester?.employee_number,
+                    permit.department?.name,
+                  ]
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
@@ -198,7 +215,9 @@ export const PermitsPage = () => {
             id: "status",
             header: "Status",
             colClassName: "w-32",
-            cell: (permit) => <PermitStatusBadge status={permit.status} />,
+            cell: (permit) => (
+              <PermitStatusBadge status={permit.status} />
+            ),
           },
           {
             id: "actions",
@@ -222,16 +241,27 @@ export const PermitsPage = () => {
                             onClick={() => resendEmail.mutate(permit.id)}
                           >
                             <HugeiconsIcon
-                              icon={resendEmail.isPending ? LoaderCircleIcon : MailSend01Icon}
+                              icon={
+                                resendEmail.isPending
+                                  ? LoaderCircleIcon
+                                  : MailSend01Icon
+                              }
                               strokeWidth={2}
-                              className={resendEmail.isPending ? "animate-spin" : undefined}
+                              className={
+                                resendEmail.isPending
+                                  ? "animate-spin"
+                                  : undefined
+                              }
                             />
                           </Button>
                         }
                       />
-                      <TooltipContent>Kirim ulang email</TooltipContent>
+                      <TooltipContent>
+                        Kirim ulang email
+                      </TooltipContent>
                     </Tooltip>
                   )}
+
                   {permit.verify_token && (
                     <PrintPermitButton
                       permitId={permit.id}

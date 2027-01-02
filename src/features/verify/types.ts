@@ -19,6 +19,13 @@ export interface VerifyPermit {
   vehicle_plate_no: string | null;
   vehicle_driver: string | null;
   items: { id: string; item_name: string; qty: string }[];
+  attachments: {
+    id: string;
+    original_name: string;
+    mime: string;
+    size_bytes: number;
+    url: string;
+  }[];
   approvals: Extract<ApprovalStep, { decided_by: unknown }>[];
   requester_number: string | null;
   ownership_status: string | null;

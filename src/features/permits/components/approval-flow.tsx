@@ -25,6 +25,8 @@ const getApproverSummary = (step: ApprovalStep) => {
   const decidedBy = "decided_by" in step ? step.decided_by : null;
   if (decidedBy) return decidedBy;
 
+  if (!("approvers" in step) || !step.approvers) return null;
+
   const names = step.approvers.map((approver) => approver.full_name);
 
   if (names.length === 0) {

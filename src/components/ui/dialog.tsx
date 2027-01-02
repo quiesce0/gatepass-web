@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useState, type ComponentProps } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ComponentProps,
+} from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import * as m from "motion/react-m";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -32,13 +38,18 @@ function useDialogContext() {
   const context = useContext(DialogContext);
 
   if (!context) {
-    throw new Error("DialogOverlay and DialogContent must be used within <Dialog>");
+    throw new Error("Dialog components must be used within <Dialog>");
   }
 
   return context;
 }
 
-function Dialog({ open: openProp, defaultOpen = false, onOpenChange, ...props }: RootProps) {
+function Dialog({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...props
+}: RootProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const [exiting, setExiting] = useState(false);
   const [prevOpen, setPrevOpen] = useState(openProp ?? defaultOpen);
@@ -53,19 +64,31 @@ function Dialog({ open: openProp, defaultOpen = false, onOpenChange, ...props }:
   useEffect(() => {
     if (!exiting) return;
 
-    const timer = window.setTimeout(() => setExiting(false), EXIT_FALLBACK_MS);
+    const timer = window.setTimeout(() => {
+      setExiting(false);
+    }, EXIT_FALLBACK_MS);
 
     return () => window.clearTimeout(timer);
   }, [exiting]);
 
-  const context = { open, onExitComplete: () => setExiting(false) };
+  const handleExitComplete = () => {
+    setExiting(false);
+  };
 
-  const handleOpenChange: NonNullable<RootProps["onOpenChange"]> = (nextOpen, eventDetails) => {
+  const handleOpenChange: NonNullable<RootProps["onOpenChange"]> = (
+    nextOpen,
+    eventDetails,
+  ) => {
     if (openProp === undefined) {
       setUncontrolledOpen(nextOpen);
     }
 
     onOpenChange?.(nextOpen, eventDetails);
+  };
+
+  const context: DialogContextValue = {
+    open,
+    onExitComplete: handleExitComplete,
   };
 
   return (
@@ -80,25 +103,49 @@ function Dialog({ open: openProp, defaultOpen = false, onOpenChange, ...props }:
   );
 }
 
-function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
+function DialogTrigger(props: DialogPrimitive.Trigger.Props) {
+  return (
+    <DialogPrimitive.Trigger
+      data-slot="dialog-trigger"
+      {...props}
+    />
+  );
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
+function DialogPortal(props: DialogPrimitive.Portal.Props) {
+  return (
+    <DialogPrimitive.Portal
+      data-slot="dialog-portal"
+      {...props}
+    />
+  );
 }
 
-function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
+function DialogClose(props: DialogPrimitive.Close.Props) {
+  return (
+    <DialogPrimitive.Close
+      data-slot="dialog-close"
+      {...props}
+    />
+  );
 }
 
-function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
+function DialogOverlay({
+  className,
+  ...props
+}: DialogPrimitive.Backdrop.Props) {
   const { open } = useDialogContext();
 
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      render={<m.div variants={backdrop} initial="hidden" animate={open ? "visible" : "exit"} />}
+      render={
+        <m.div
+          variants={backdrop}
+          initial="hidden"
+          animate={open ? "visible" : "exit"}
+        />
+      }
       className={cn(
         "fixed inset-0 z-100 bg-black/40",
         "supports-backdrop-filter:backdrop-blur-xs transform-gpu",
@@ -141,13 +188,15 @@ function DialogContent({
           />
         }
         className={cn(
-          "fixed top-1/2 left-1/2 z-101 grid w-[calc(100%-1.5rem)]",
-          "-translate-x-1/2 -translate-y-1/2",
-          "gap-4 rounded-lg",
+          "fixed inset-0 z-101 m-auto",
+          "grid h-fit max-h-[calc(100dvh-1.5rem)]",
+          "w-[calc(100%-1.5rem)]",
+          "gap-4 overflow-y-auto overscroll-contain",
+          "rounded-lg",
           "bg-background p-4 text-sm text-popover-foreground",
           "shadow-lg ring-1 ring-foreground/10 outline-none",
           "backdrop-blur-none",
-          "will-change-transform sm:w-full",
+          "sm:w-full",
           DIALOG_SIZE_CLASSES[size],
           "dark:ring-foreground/15",
           "dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.08)]",
@@ -169,7 +218,10 @@ function DialogContent({
               />
             }
           >
-            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+            <HugeiconsIcon
+              icon={Cancel01Icon}
+              strokeWidth={2}
+            />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}
@@ -178,11 +230,17 @@ function DialogContent({
   );
 }
 
-function DialogHeader({ className, ...props }: ComponentProps<"div">) {
+function DialogHeader({
+  className,
+  ...props
+}: ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-1.5 pe-6", className)}
+      className={cn(
+        "flex flex-col gap-1.5 pe-6",
+        className,
+      )}
       {...props}
     />
   );
@@ -200,7 +258,12 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-lg border-t border-border/60 bg-muted/40 p-4 sm:flex-row sm:justify-end dark:border-foreground/10 dark:bg-muted/25",
+        "-mx-4 -mb-4",
+        "flex flex-col-reverse gap-2",
+        "rounded-b-lg border-t border-border/60",
+        "bg-muted/40 p-4",
+        "sm:flex-row sm:justify-end",
+        "dark:border-foreground/10 dark:bg-muted/25",
         className,
       )}
       {...props}
@@ -208,28 +271,43 @@ function DialogFooter({
       {children}
 
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>Close</DialogPrimitive.Close>
+        <DialogPrimitive.Close
+          render={<Button variant="outline" />}
+        >
+          Close
+        </DialogPrimitive.Close>
       )}
     </div>
   );
 }
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+function DialogTitle({
+  className,
+  ...props
+}: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("font-heading text-base leading-none font-medium tracking-tight", className)}
+      className={cn(
+        "font-heading text-base leading-none font-medium tracking-tight",
+        className,
+      )}
       {...props}
     />
   );
 }
 
-function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
+function DialogDescription({
+  className,
+  ...props
+}: DialogPrimitive.Description.Props) {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-sm text-muted-foreground",
+        "*:[a]:underline *:[a]:underline-offset-3",
+        "*:[a]:hover:text-foreground",
         className,
       )}
       {...props}

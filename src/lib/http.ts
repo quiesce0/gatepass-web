@@ -1,6 +1,6 @@
 import ky from "ky";
 
-const API_ORIGIN: string = import.meta.env.VITE_API_ORIGIN || window.location.origin;
+export const API_ORIGIN: string = import.meta.env.VITE_API_ORIGIN || window.location.origin;
 
 const getCookie = (name: string): string | null => {
   const match = document.cookie.split("; ").find((row) => row.startsWith(`${name}=`));

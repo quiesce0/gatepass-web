@@ -1,8 +1,24 @@
 import type { Transition, Variants } from "motion/react";
 
-export type Side = "top" | "bottom" | "left" | "right" | "inline-start" | "inline-end";
+export type Side =
+  | "top"
+  | "bottom"
+  | "left"
+  | "right"
+  | "inline-start"
+  | "inline-end";
 
-export const loadMotionFeatures = () => import("./features").then((module) => module.default);
+export type TabsDirection = "left" | "right" | "up" | "down" | "none";
+
+export type SidebarMotionState = "expanded" | "icon" | "offcanvas";
+
+export type SidebarMotionCustom = {
+  side: "left" | "right";
+  padded: boolean;
+};
+
+export const loadMotionFeatures = () =>
+  import("./features").then((module) => module.default);
 
 export const ease = [0.16, 1, 0.3, 1] as const;
 export const easeIn = [0.7, 0, 0.84, 0] as const;
@@ -16,40 +32,105 @@ const T = {
   scaleOut: 0.98,
 } as const;
 
-export const enter: Transition = { duration: T.enter, ease };
-export const exit: Transition = { duration: T.exit, ease: easeIn };
+export const enter: Transition = {
+  duration: T.enter,
+  ease,
+};
+
+export const exit: Transition = {
+  duration: T.exit,
+  ease: easeIn,
+};
+
+export const sidebarTransition: Transition = {
+  duration: T.enter,
+  ease,
+};
+
+export const tabsIndicatorTransition: Transition = {
+  duration: T.enter,
+  ease,
+};
 
 const shift = (side: Side = "bottom") => {
   switch (side) {
     case "top":
       return { x: 0, y: 4 };
+
     case "left":
     case "inline-start":
       return { x: 4, y: 0 };
+
     case "right":
     case "inline-end":
       return { x: -4, y: 0 };
+
     default:
       return { x: 0, y: -4 };
   }
 };
 
+const tabsPanelShift = (direction: TabsDirection = "none") => {
+  switch (direction) {
+    case "left":
+      return { x: -8, y: 0 };
+
+    case "right":
+      return { x: 8, y: 0 };
+
+    case "up":
+      return { x: 0, y: -8 };
+
+    case "down":
+      return { x: 0, y: 8 };
+
+    default:
+      return { x: 0, y: 0 };
+  }
+};
+
 const reveal = {
-  clipPath: { duration: T.enter + 0.02, ease },
-  scale: { duration: T.enter, ease },
-  x: { duration: T.enter, ease },
-  y: { duration: T.enter, ease },
-  opacity: { duration: T.fadeIn, ease: "easeOut" as const },
+  clipPath: {
+    duration: T.enter + 0.02,
+    ease,
+  },
+  scale: {
+    duration: T.enter,
+    ease,
+  },
+  x: {
+    duration: T.enter,
+    ease,
+  },
+  y: {
+    duration: T.enter,
+    ease,
+  },
+  opacity: {
+    duration: T.fadeIn,
+    ease: "easeOut" as const,
+  },
 };
 
 const conceal = {
-  clipPath: { duration: T.exit, ease: easeIn },
-  scale: { duration: T.exit, ease: easeIn },
-  opacity: { duration: T.fadeOut, ease: "linear" as const },
+  clipPath: {
+    duration: T.exit,
+    ease: easeIn,
+  },
+  scale: {
+    duration: T.exit,
+    ease: easeIn,
+  },
+  opacity: {
+    duration: T.fadeOut,
+    ease: "linear" as const,
+  },
 };
 
 export const themeOverlay: Variants = {
-  initial: { opacity: 0 },
+  initial: {
+    opacity: 0,
+  },
   animate: {
     opacity: [0, 0.65, 0.65, 0],
     transition: {
@@ -60,45 +141,86 @@ export const themeOverlay: Variants = {
   },
 };
 
-const checkboxIn: Transition = {
-  opacity: {
-    duration: T.fadeIn,
-    ease: "easeOut",
-  },
-  scale: {
-    duration: 0.2,
-    ease,
-  },
-};
-
-const checkboxOut: Transition = {
-  opacity: {
-    duration: 0.1,
-    ease: "easeIn",
-  },
-  scale: {
-    duration: 0.12,
-    ease: easeIn,
-  },
-};
-
-export const checkboxIndicator: Variants = {
-  unchecked: {
+export const backdrop: Variants = {
+  hidden: {
     opacity: 0,
-    scale: 0.65,
-    transition: checkboxOut,
   },
-  checked: {
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: 0.24,
+      ease: "easeOut",
+    },
+  },
+  exit: {
+    opacity: 0,
+    transition: {
+      duration: T.exit,
+      ease: "easeIn",
+    },
+  },
+};
+
+export const fade: Variants = backdrop;
+
+export const popupFade: Variants = {
+  hidden: {
+    opacity: 0,
+  },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: 0.16,
+      ease: "easeOut",
+    },
+  },
+  exit: {
+    opacity: 0,
+    transition: {
+      duration: T.fadeOut,
+      ease: "linear",
+    },
+  },
+};
+
+export const scaleFade: Variants = {
+  hidden: {
+    opacity: 0,
+    scale: T.scale,
+  },
+  visible: {
     opacity: 1,
     scale: 1,
-    transition: checkboxIn,
+    transition: enter,
+  },
+  exit: {
+    opacity: 0,
+    scale: T.scaleOut,
+    transition: exit,
   },
 };
 
-export const checkboxTap = {
-  scale: 0.92,
-  transition: { duration: 0.1, ease },
-} as const;
+const makeDirectionalTransition = (
+  hidden: { x: string } | { y: string },
+  shown: { x: number } | { y: number },
+): Variants => ({
+  hidden,
+  visible: {
+    ...shown,
+    transition: sidebarTransition,
+  },
+  exit: {
+    ...hidden,
+    transition: exit,
+  },
+});
+
+export const slide = {
+  right: makeDirectionalTransition({ x: "100%" }, { x: 0 }),
+  left: makeDirectionalTransition({ x: "-100%" }, { x: 0 }),
+  top: makeDirectionalTransition({ y: "-100%" }, { y: 0 }),
+  bottom: makeDirectionalTransition({ y: "100%" }, { y: 0 }),
+} satisfies Record<string, Variants>;
 
 const dropdownIn: Transition = {
   opacity: {
@@ -106,11 +228,11 @@ const dropdownIn: Transition = {
     delay: 0.025,
     ease: "easeOut",
   },
-  y: {
+  x: {
     duration: 0.38,
     ease,
   },
-  x: {
+  y: {
     duration: 0.38,
     ease,
   },
@@ -125,11 +247,11 @@ const dropdownOut: Transition = {
     duration: 0.14,
     ease: "easeIn",
   },
-  y: {
+  x: {
     duration: 0.18,
     ease: easeIn,
   },
-  x: {
+  y: {
     duration: 0.18,
     ease: easeIn,
   },
@@ -142,10 +264,9 @@ const dropdownOut: Transition = {
 export const dropdown: Variants = {
   hidden: (side: Side) => ({
     opacity: 0,
-    scale: 0.97,
+    scale: T.scale,
     ...shift(side),
   }),
-
   visible: {
     opacity: 1,
     scale: 1,
@@ -153,10 +274,9 @@ export const dropdown: Variants = {
     y: 0,
     transition: dropdownIn,
   },
-
   exit: (side: Side) => ({
     opacity: 0,
-    scale: 0.98,
+    scale: T.scaleOut,
     ...shift(side),
     transition: dropdownOut,
   }),
@@ -168,11 +288,11 @@ const selectIn: Transition = {
     delay: 0.02,
     ease: "easeOut",
   },
-  y: {
+  x: {
     duration: 0.28,
     ease,
   },
-  x: {
+  y: {
     duration: 0.28,
     ease,
   },
@@ -184,14 +304,14 @@ const selectIn: Transition = {
 
 const selectOut: Transition = {
   opacity: {
-    duration: 0.12,
+    duration: T.fadeOut,
     ease: "easeIn",
   },
-  y: {
+  x: {
     duration: 0.14,
     ease: easeIn,
   },
-  x: {
+  y: {
     duration: 0.14,
     ease: easeIn,
   },
@@ -204,10 +324,9 @@ const selectOut: Transition = {
 export const select: Variants = {
   hidden: (side: Side) => ({
     opacity: 0,
-    scale: 0.98,
+    scale: T.scaleOut,
     ...shift(side),
   }),
-
   visible: {
     opacity: 1,
     scale: 1,
@@ -215,13 +334,32 @@ export const select: Variants = {
     y: 0,
     transition: selectIn,
   },
-
   exit: (side: Side) => ({
     opacity: 0,
-    scale: 0.98,
+    scale: T.scaleOut,
     ...shift(side),
     transition: selectOut,
   }),
+};
+
+export const tooltip: Variants = {
+  hidden: (side: Side) => ({
+    opacity: 0,
+    scale: T.scale,
+    ...shift(side),
+  }),
+  visible: {
+    opacity: 1,
+    scale: 1,
+    x: 0,
+    y: 0,
+    transition: reveal,
+  },
+  exit: {
+    opacity: 0,
+    scale: T.scaleOut,
+    transition: conceal,
+  },
 };
 
 const dialogIn: Transition = {
@@ -259,135 +397,113 @@ export const dialog: Variants = {
   hidden: {
     opacity: 0,
     y: 8,
-    scale: 0.97,
+    scale: T.scale,
   },
-
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
     transition: dialogIn,
   },
-
   exit: {
     opacity: 0,
     y: 4,
-    scale: 0.98,
+    scale: T.scaleOut,
     transition: dialogOut,
   },
 };
 
-export const backdrop: Variants = {
-  hidden: {
-    opacity: 0,
+const checkboxIn: Transition = {
+  opacity: {
+    duration: T.fadeIn,
+    ease: "easeOut",
   },
+  scale: {
+    duration: 0.2,
+    ease,
+  },
+};
 
-  visible: {
+const checkboxOut: Transition = {
+  opacity: {
+    duration: 0.1,
+    ease: "easeIn",
+  },
+  scale: {
+    duration: T.fadeIn - 0.02,
+    ease: easeIn,
+  },
+};
+
+export const checkboxIndicator: Variants = {
+  unchecked: {
+    opacity: 0,
+    scale: 0.65,
+    transition: checkboxOut,
+  },
+  checked: {
     opacity: 1,
-    transition: {
-      duration: 0.24,
-      ease: "easeOut",
-    },
+    scale: 1,
+    transition: checkboxIn,
   },
+};
 
-  exit: {
+export const checkboxTap = {
+  scale: 0.92,
+  transition: {
+    duration: 0.1,
+    ease,
+  },
+} as const;
+
+export const tabsTap = {
+  scale: 0.97,
+  transition: {
+    duration: 0.1,
+    ease,
+  },
+} as const;
+
+export const tabsPanel: Variants = {
+  hidden: (direction: TabsDirection) => ({
     opacity: 0,
-    transition: {
-      duration: 0.16,
-      ease: "easeIn",
-    },
-  },
-};
-
-export const fade: Variants = backdrop;
-
-export const scaleFade: Variants = {
-  hidden: { opacity: 0, scale: T.scale },
-  visible: { opacity: 1, scale: 1, transition: enter },
-  exit: { opacity: 0, scale: T.scaleOut, transition: exit },
-};
-
-const sheetIn: Transition = {
-  duration: T.enter,
-  ease,
-};
-
-const sheetOut: Transition = {
-  duration: T.exit,
-  ease: easeIn,
-};
-
-const makeSlide = (
-  hidden: { x: string } | { y: string },
-  shown: { x: number } | { y: number },
-): Variants => ({
-  hidden,
-  visible: {
-    ...shown,
-    transition: sheetIn,
-  },
-  exit: {
-    ...hidden,
-    transition: sheetOut,
-  },
-});
-
-export const slide = {
-  right: makeSlide({ x: "100%" }, { x: 0 }),
-  left: makeSlide({ x: "-100%" }, { x: 0 }),
-  top: makeSlide({ y: "-100%" }, { y: 0 }),
-  bottom: makeSlide({ y: "100%" }, { y: 0 }),
-} satisfies Record<string, Variants>;
-
-export const popupFade: Variants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.16, ease: "easeOut" } },
-  exit: { opacity: 0, transition: { duration: 0.12, ease: "linear" } },
-};
-
-export const tooltip: Variants = {
-  hidden: (side: Side) => ({
-    opacity: 0,
-    scale: T.scale,
-    ...shift(side),
+    ...tabsPanelShift(direction),
   }),
   visible: {
     opacity: 1,
-    scale: 1,
     x: 0,
     y: 0,
-    transition: reveal,
-  },
-  exit: {
-    opacity: 0,
-    scale: T.scaleOut,
-    transition: conceal,
+    transition: enter,
   },
 };
 
 export const toast: Variants = {
-  hidden: { opacity: 0, y: -6 },
+  hidden: {
+    opacity: 0,
+    y: -6,
+  },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      opacity: { duration: 0.28, delay: 0.05, ease: "easeOut" },
-      y: { duration: 0.45, delay: 0.03, ease },
+      opacity: {
+        duration: 0.28,
+        delay: 0.05,
+        ease: "easeOut",
+      },
+      y: {
+        duration: 0.45,
+        delay: 0.03,
+        ease,
+      },
     },
   },
 };
 
-export type SidebarMotionState = "expanded" | "icon" | "offcanvas";
-
-export type SidebarMotionCustom = {
-  side: "left" | "right";
-  padded: boolean;
-};
-
-export const sidebarTransition: Transition = { duration: 0.3, ease };
-
 const sidebarIconWidth = (padded: boolean) =>
-  padded ? "calc(var(--sidebar-width-icon) + 1rem + 2px)" : "var(--sidebar-width-icon)";
+  padded
+    ? "calc(var(--sidebar-width-icon) + 1rem + 2px)"
+    : "var(--sidebar-width-icon)";
 
 export const sidebarGap: Variants = {
   expanded: {
@@ -417,18 +533,27 @@ export const sidebarContainer: Variants = {
 };
 
 export const loadingBarContainer: Variants = {
-  hidden: { opacity: 0 },
+  hidden: {
+    opacity: 0,
+  },
   visible: {
     opacity: 1,
-    transition: { duration: 0.15, ease: "easeOut" },
+    transition: {
+      duration: 0.15,
+      ease: "easeOut",
+    },
   },
   exit: {
     opacity: 0,
-    transition: { duration: 0.25, delay: 0.15, ease: easeIn },
+    transition: {
+      duration: 0.25,
+      delay: 0.15,
+      ease: easeIn,
+    },
   },
 };
 
 export const loadingBarProgress: Transition = {
-  duration: 0.3,
+  duration: T.enter,
   ease,
 };

@@ -11,12 +11,17 @@ import { toErrorMessage } from "@/lib/utils/api";
 import { permitService } from "../services";
 import { PermitDocument } from "./permit-document";
 
+type Props = PrintPermitButtonProps & {
+  iconOnly?: boolean;
+};
+
 export const PrintPermitButton = ({
   permitId,
   token,
   permitNo,
   variant = "ghost",
-}: PrintPermitButtonProps) => {
+  iconOnly = false,
+}: Props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isPending, setIsPending] = useState(false);
 
@@ -24,7 +29,10 @@ export const PrintPermitButton = ({
     const tab = window.open("", "_blank");
 
     if (!tab) {
-      toast.add({ title: "Izinkan pop-up untuk mencetak surat.", type: "error" });
+      toast.add({
+        title: "Izinkan pop-up untuk mencetak surat.",
+        type: "error",
+      });
       return;
     }
 
@@ -33,12 +41,17 @@ export const PrintPermitButton = ({
     try {
       const data = await permitService.print(permitId);
       const qrImage = canvasRef.current?.toDataURL("image/png") ?? "";
-      const blob = await pdf(<PermitDocument permit={data} qrImage={qrImage} />).toBlob();
+      const blob = await pdf(
+        <PermitDocument permit={data} qrImage={qrImage} />,
+      ).toBlob();
 
       tab.location.href = URL.createObjectURL(blob);
     } catch (error) {
       tab.close();
-      toast.add({ title: toErrorMessage(error), type: "error" });
+      toast.add({
+        title: toErrorMessage(error),
+        type: "error",
+      });
     } finally {
       setIsPending(false);
     }
@@ -51,7 +64,7 @@ export const PrintPermitButton = ({
           render={
             <Button
               variant={variant}
-              size="icon-sm"
+              size={iconOnly ? "icon" : "icon-sm"}
               disabled={isPending}
               aria-label={`Cetak surat ${permitNo}`}
               onClick={print}
@@ -64,8 +77,9 @@ export const PrintPermitButton = ({
             </Button>
           }
         />
-        <TooltipContent>Cetak surat</TooltipContent>
+        <TooltipContent side="top">Cetak surat</TooltipContent>
       </Tooltip>
+
       <QRCodeCanvas
         ref={canvasRef}
         value={`${window.location.origin}/verify/${token}`}

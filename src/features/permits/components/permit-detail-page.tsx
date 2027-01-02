@@ -2,6 +2,7 @@ import { ArrowLeft01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
+import { cn } from "cn";
 import { HTTPError } from "ky";
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -12,6 +13,15 @@ import { GatePhoto } from "@/features/gate/components/gate-photo";
 import { OWNERSHIP_LABELS } from "@/features/permits/constants";
 import { ApprovalFlow } from "@/features/permits/components/approval-flow";
 import { FormSection } from "@/features/permits/components/form-fields";
+import {
+  CategoryLabel,
+  DetailItem,
+  DetailList,
+  ItemsTable,
+  PERMIT_COLUMN,
+  PERMIT_GRID,
+  PERMIT_PAGE,
+} from "@/features/permits/components/permit-layout";
 import { PermitStatusBadge } from "@/features/permits/components/permit-status-badge";
 import { formatPermitDateTime } from "@/features/permits/utils";
 import { toErrorMessage } from "@/lib/utils/api";
@@ -50,7 +60,7 @@ export const PermitDetailPage = () => {
 
   if (isLoading) {
     return (
-      <div className="mx-auto flex min-h-60 w-full max-w-5xl items-center justify-center gap-2.5 text-sm text-muted-foreground">
+      <div className="mx-auto flex min-h-60 w-full max-w-7xl items-center justify-center gap-2.5 text-sm text-muted-foreground">
         <Spinner />
         <span>Memuat detail izin...</span>
       </div>
@@ -61,7 +71,7 @@ export const PermitDetailPage = () => {
     const notFound = error instanceof HTTPError && error.response.status === 404;
 
     return (
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+      <div className={PERMIT_PAGE}>
         <Alert variant="destructive">
           <AlertDescription>
             {notFound
@@ -70,8 +80,8 @@ export const PermitDetailPage = () => {
           </AlertDescription>
         </Alert>
 
-        <Button variant="outline" size="sm" className="self-start" onClick={handleBack}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={2} />
+        <Button variant="outline" className="self-start" onClick={handleBack}>
+          <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
           Kembali
         </Button>
       </div>
@@ -85,11 +95,11 @@ export const PermitDetailPage = () => {
   const approvalSteps = permit.approval_steps ?? [];
 
   return (
-    <main className="flex w-full min-w-0 flex-col gap-4 pb-6">
+    <main className={cn(PERMIT_PAGE, "pb-6")}>
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-mono text-xl font-semibold tracking-tight text-foreground tabular-nums">
+            <h1 className="font-mono text-xl font-semibold tracking-tight tabular-nums">
               {permit.permit_no}
             </h1>
 
@@ -128,7 +138,7 @@ export const PermitDetailPage = () => {
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handleBack}>
+          <Button variant="outline" onClick={handleBack}>
             <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
             Kembali
           </Button>
@@ -136,7 +146,6 @@ export const PermitDetailPage = () => {
           {permit.status === "PENDING" && (
             <Button
               variant="outline"
-              size="sm"
               disabled={resendEmail.isPending}
               onClick={() => resendEmail.mutate(permit.id)}
             >
@@ -150,158 +159,79 @@ export const PermitDetailPage = () => {
               token={permit.verify_token}
               permitNo={permit.permit_no}
               variant="outline"
+              iconOnly
             />
           )}
+
           {permit.can_cancel && (
-            <Button variant="destructive" size="sm" onClick={openCancelDialog}>
+            <Button variant="destructive" onClick={openCancelDialog}>
               Batalkan izin
             </Button>
           )}
         </div>
       </header>
 
-      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-4">
+      <div className={PERMIT_GRID}>
+        <div className={PERMIT_COLUMN}>
           <FormSection
             step={1}
-            title="Pemohon & Waktu"
-            description="Informasi pemohon dan jadwal izin."
+            title="Informasi Pengajuan"
+            description="Detail pemohon, waktu keluar, dan keperluan."
           >
-            <dl className="grid min-w-0 gap-x-6 gap-y-4 sm:grid-cols-2">
-              <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">Pemohon</dt>
-                <dd className="text-sm font-medium wrap-break-word">
-                  {permit.requester?.full_name ?? "-"}
-                </dd>
-              </div>
-
-              <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">NIK</dt>
-                <dd className="text-sm font-medium tabular-nums">
-                  {permit.requester?.employee_number ?? "-"}
-                </dd>
-              </div>
-
-              <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">Departemen</dt>
-                <dd className="text-sm font-medium">{permit.department?.name ?? "-"}</dd>
-              </div>
-
-              <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">Waktu keluar</dt>
-                <dd className="text-sm font-medium tabular-nums">
-                  {formatPermitDateTime(permit.planned_out_at)}
-                </dd>
-              </div>
-
-              {permit.planned_return_at && (
-                <div className="min-w-0">
-                  <dt className="text-xs text-muted-foreground">Waktu kembali</dt>
-                  <dd className="text-sm font-medium tabular-nums">
-                    {formatPermitDateTime(permit.planned_return_at)}
-                  </dd>
-                </div>
-              )}
-
-              <div className="min-w-0 sm:col-span-2">
-                <dt className="text-xs text-muted-foreground">Keperluan</dt>
-                <dd className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
-                  {permit.purpose}
-                </dd>
-              </div>
-            </dl>
+            <DetailList>
+              <DetailItem label="Pemohon">{permit.requester?.full_name ?? "-"}</DetailItem>
+              <DetailItem label="NIK">{permit.requester?.employee_number ?? "-"}</DetailItem>
+              <DetailItem label="Departemen">{permit.department?.name ?? "-"}</DetailItem>
+              <DetailItem label="Waktu Keluar">
+                {permit.planned_out_at
+                  ? `${formatPermitDateTime(permit.planned_out_at)} WIB`
+                  : "-"}
+              </DetailItem>
+              <DetailItem label="Waktu Kembali">
+                {permit.planned_return_at
+                  ? `${formatPermitDateTime(permit.planned_return_at)} WIB`
+                  : "Tidak kembali"}
+              </DetailItem>
+              <DetailItem label="Keperluan" className="sm:col-span-2">
+                {permit.purpose}
+              </DetailItem>
+            </DetailList>
           </FormSection>
 
           <FormSection
             step={2}
-            title="Barang"
+            title="Daftar Barang"
             description="Informasi kategori, kepemilikan, dan rincian barang."
           >
-            <dl className="grid min-w-0 gap-x-6 gap-y-4 sm:grid-cols-2">
-              <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">Kategori</dt>
-                <dd className="text-sm font-medium">
-                  {goods?.category ? (
-                    <span className="inline-flex items-center gap-2">
-                      <span
-                        className="size-2.5 shrink-0 rounded-full ring-1 ring-border"
-                        style={{ backgroundColor: goods.category.color }}
-                        aria-hidden="true"
-                      />
-                      {goods.category.name}
-                    </span>
-                  ) : (
-                    "-"
-                  )}
-                </dd>
-              </div>
-
-              <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">Status barang</dt>
-                <dd className="text-sm font-medium">
-                  {goods ? OWNERSHIP_LABELS[goods.ownership_status] : "-"}
-                </dd>
-              </div>
-
+            <DetailList>
+              <DetailItem label="Kategori Barang">
+                {goods?.category ? (
+                  <CategoryLabel name={goods.category.name} color={goods.category.color} />
+                ) : (
+                  "-"
+                )}
+              </DetailItem>
+              <DetailItem label="Status Barang">
+                {goods ? OWNERSHIP_LABELS[goods.ownership_status] : "-"}
+              </DetailItem>
               {hasVehicle && (
                 <>
-                  <div className="min-w-0">
-                    <dt className="text-xs text-muted-foreground">No. Pol</dt>
-                    <dd className="font-mono text-sm font-medium uppercase">
-                      {goods?.vehicle_plate_no}
-                    </dd>
-                  </div>
-
-                  <div className="min-w-0">
-                    <dt className="text-xs text-muted-foreground">Driver</dt>
-                    <dd className="text-sm font-medium">{goods?.vehicle_driver || "-"}</dd>
-                  </div>
+                  <DetailItem label="No. Pol">
+                    <span className="font-mono uppercase">{goods?.vehicle_plate_no}</span>
+                  </DetailItem>
+                  <DetailItem label="Driver">{goods?.vehicle_driver || "-"}</DetailItem>
                 </>
               )}
-
               {goods?.borrow_note && (
-                <div className="min-w-0 sm:col-span-2">
-                  <dt className="text-xs text-muted-foreground">Catatan peminjaman</dt>
-                  <dd className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">
-                    {goods.borrow_note}
-                  </dd>
-                </div>
+                <DetailItem label="Catatan Peminjaman" className="sm:col-span-2">
+                  {goods.borrow_note}
+                </DetailItem>
               )}
-            </dl>
+            </DetailList>
 
-            {items.length > 0 ? (
-              <div className="overflow-hidden rounded-lg border bg-background/20">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-80 text-left text-xs">
-                    <thead className="border-b bg-muted/40 text-muted-foreground">
-                      <tr>
-                        <th className="w-11 px-3.5 py-2.5 font-medium">No</th>
-                        <th className="px-3.5 py-2.5 font-medium">Nama barang</th>
-                        <th className="w-28 px-3.5 py-2.5 text-right font-medium">Qty</th>
-                      </tr>
-                    </thead>
-
-                    <tbody className="divide-y divide-border/60">
-                      {items.map((item, index) => (
-                        <tr key={item.id} className="transition-colors hover:bg-muted/30">
-                          <td className="px-3.5 py-2.5 tabular-nums text-muted-foreground">
-                            {index + 1}
-                          </td>
-                          <td className="px-3.5 py-2.5 font-medium text-foreground">
-                            {item.item_name}
-                          </td>
-                          <td className="px-3.5 py-2.5 text-right tabular-nums text-foreground">
-                            {item.qty}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">Tidak ada rincian barang.</p>
-            )}
+            <ItemsTable
+              items={items.map((item) => ({ key: item.id, name: item.item_name, qty: item.qty }))}
+            />
 
             {attachments.length > 0 && (
               <div className="flex flex-col gap-3">
@@ -327,27 +257,23 @@ export const PermitDetailPage = () => {
           </FormSection>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        <aside className={PERMIT_COLUMN}>
           {approvalSteps.length > 0 && (
-            <FormSection
-              step={3}
-              title="Riwayat persetujuan"
-              description="Alur dan pihak yang menyetujui izin."
-            >
+            <FormSection step={3} title="Persetujuan" description="Alur dan penyetuju.">
               <ApprovalFlow steps={approvalSteps} />
             </FormSection>
           )}
 
           {permit.verify_token && (
             <FormSection
-              step={4}
+              step={approvalSteps.length > 0 ? 4 : 3}
               title="QR Code"
               description="Pindai kode untuk membuka halaman verifikasi."
             >
               <PermitQr token={permit.verify_token} />
             </FormSection>
           )}
-        </div>
+        </aside>
       </div>
 
       <CancelPermitDialog

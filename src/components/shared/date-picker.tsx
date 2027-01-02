@@ -1,10 +1,10 @@
 import { Calendar03Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { cn } from "cn";
 import { format, isValid, parseISO, startOfDay } from "date-fns";
 import { id as indonesiaLocale } from "date-fns/locale";
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
-import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -56,6 +56,12 @@ const toDateString = (date: Date) => format(date, ISO_DATE_FORMAT);
 
 export const DatePicker = (props: DatePickerProps) => {
   const [open, setOpen] = useState(false);
+  const [draftFrom, setDraftFrom] = useState<Date>();
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    setDraftFrom(undefined);
+  };
 
   if (props.mode === "range") {
     const {
@@ -75,43 +81,37 @@ export const DatePicker = (props: DatePickerProps) => {
     const toDate = parseDate(to);
 
     const selected: DateRange | undefined =
-      fromDate || toDate
-        ? {
-            from: fromDate,
-            to: toDate,
-          }
-        : undefined;
+      fromDate || toDate ? { from: fromDate, to: toDate } : undefined;
 
     const hasValue = Boolean(from || to);
 
     const label = hasValue
       ? `${formatDateLabel(fromDate, RANGE_DATE_FORMAT, "...")} – ${formatDateLabel(
-          toDate,
-          RANGE_DATE_FORMAT,
-          "...",
-        )}`
+        toDate,
+        RANGE_DATE_FORMAT,
+        "...",
+      )}`
       : placeholder;
 
-    const handleSelect = (range: DateRange | undefined) => {
-      onChange({
-        from: range?.from ? toDateString(range.from) : undefined,
-        to: range?.to ? toDateString(range.to) : undefined,
-      });
-
-      if (range?.from && range?.to) {
-        setOpen(false);
+    const handleSelect = (_range: DateRange | undefined, day: Date) => {
+      if (!draftFrom) {
+        setDraftFrom(day);
+        return;
       }
+
+      const [start, end] = day < draftFrom ? [day, draftFrom] : [draftFrom, day];
+
+      onChange({ from: toDateString(start), to: toDateString(end) });
+      handleOpenChange(false);
     };
 
     const handleClear = () => {
-      onChange({
-        from: undefined,
-        to: undefined,
-      });
+      setDraftFrom(undefined);
+      onChange({ from: undefined, to: undefined });
     };
 
     return (
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger
           render={
             <Button
@@ -160,7 +160,7 @@ export const DatePicker = (props: DatePickerProps) => {
         <PopoverContent align="start" className="w-auto p-0">
           <Calendar
             mode="range"
-            selected={selected}
+            selected={draftFrom ? { from: draftFrom, to: undefined } : selected}
             onSelect={handleSelect}
             numberOfMonths={numberOfMonths}
             disabled={{ after: startOfDay(maxDate) }}

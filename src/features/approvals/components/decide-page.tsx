@@ -8,7 +8,19 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { ApprovalFlow } from "@/features/permits/components/approval-flow";
 import { FormSection } from "@/features/permits/components/form-fields";
+import {
+  AttachmentsGrid,
+  CategoryLabel,
+  DetailItem,
+  DetailList,
+  ItemsTable,
+  PERMIT_COLUMN,
+  PERMIT_GRID,
+  PERMIT_PAGE,
+  PERMIT_PUBLIC_PADDING,
+} from "@/features/permits/components/permit-layout";
 import { PermitStatusBadge } from "@/features/permits/components/permit-status-badge";
 import { formatPermitDateTime } from "@/features/permits/utils";
 import { toErrorMessage } from "@/lib/utils/api";
@@ -47,7 +59,7 @@ export const DecidePage = () => {
 
   if (isLoading) {
     return (
-      <div className="mx-auto flex min-h-60 w-full max-w-5xl items-center justify-center gap-2.5 px-4 text-sm text-muted-foreground sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-60 w-full max-w-7xl items-center justify-center gap-2.5 px-4 text-sm text-muted-foreground sm:px-6 lg:px-8">
         <Spinner />
         <span>{DECIDE_MESSAGES.loading}</span>
       </div>
@@ -69,33 +81,30 @@ export const DecidePage = () => {
   }
 
   const items = permit.items ?? [];
+  const approvals = permit.approvals ?? [];
   const isPending = decideMutation.isPending;
   const permitTypeLabel = PERMIT_TYPE_LABELS[permit.permit_type];
   const stageLabel = STAGE_LABELS[permit.stage];
 
   return (
-    <main className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-4 px-4 pt-4 pb-6 sm:gap-5 sm:px-6 sm:pt-6 sm:pb-8 lg:px-8 lg:pt-8 xl:pt-10">
+    <main className={cn(PERMIT_PAGE, PERMIT_PUBLIC_PADDING)}>
       <header className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-mono text-xl font-semibold tracking-tight tabular-nums">
             {permit.permit_no}
           </h1>
           <Badge variant="secondary">{stageLabel}</Badge>
-          {permit.can_decide ? (
-            <Badge variant="outline" className="w-fit shrink-0">
-              Menunggu keputusan
-            </Badge>
-          ) : (
-            <PermitStatusBadge
-              status={
-                permit.step_status === "APPROVED" ||
-                permit.step_status === "REJECTED" ||
-                permit.step_status === "CANCELLED"
+          <PermitStatusBadge
+            status={
+              permit.can_decide
+                ? "PENDING"
+                : permit.step_status === "APPROVED" ||
+                  permit.step_status === "REJECTED" ||
+                  permit.step_status === "CANCELLED"
                   ? permit.step_status
                   : permit.permit_status
-              }
-            />
-          )}
+            }
+          />
         </div>
 
         <p className="text-xs text-muted-foreground sm:text-sm">
@@ -105,162 +114,103 @@ export const DecidePage = () => {
         </p>
       </header>
 
-      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-4">
+      <div className={PERMIT_GRID}>
+        <div className={PERMIT_COLUMN}>
           <FormSection
             step={1}
             title="Informasi Pengajuan"
             description="Detail pemohon, waktu keluar, dan keperluan."
           >
-            <dl className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <dt className="text-xs text-muted-foreground">Pemohon</dt>
-                <dd className="text-sm font-medium wrap-break-word">
-                  {permit.requester_name ?? "-"}
-                </dd>
-              </div>
-
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <dt className="text-xs text-muted-foreground">Departemen</dt>
-                <dd className="text-sm font-medium wrap-break-word">{permit.department ?? "-"}</dd>
-              </div>
-
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <dt className="text-xs text-muted-foreground">Waktu Keluar</dt>
-                <dd className="text-sm font-medium tabular-nums">
-                  {permit.planned_out_at
-                    ? `${formatPermitDateTime(permit.planned_out_at)} WIB`
-                    : "-"}
-                </dd>
-              </div>
-
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <dt className="text-xs text-muted-foreground">Waktu Kembali</dt>
-                <dd className="text-sm font-medium tabular-nums">
-                  {permit.planned_return_at
-                    ? `${formatPermitDateTime(permit.planned_return_at)} WIB`
-                    : "Tidak kembali"}
-                </dd>
-              </div>
-
+            <DetailList>
+              <DetailItem label="Pemohon">{permit.requester_name ?? "-"}</DetailItem>
+              <DetailItem label="Departemen">{permit.department ?? "-"}</DetailItem>
+              <DetailItem label="Waktu Keluar">
+                {permit.planned_out_at
+                  ? `${formatPermitDateTime(permit.planned_out_at)} WIB`
+                  : "-"}
+              </DetailItem>
+              <DetailItem label="Waktu Kembali">
+                {permit.planned_return_at
+                  ? `${formatPermitDateTime(permit.planned_return_at)} WIB`
+                  : "Tidak kembali"}
+              </DetailItem>
               {permit.category && (
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <dt className="text-xs text-muted-foreground">Kategori Barang</dt>
-                  <dd className="text-sm font-medium wrap-break-word">{permit.category}</dd>
-                </div>
+                <DetailItem label="Kategori Barang">
+                  <CategoryLabel name={permit.category} color={permit.category_color} />
+                </DetailItem>
               )}
-
-              <div
-                className={cn("flex min-w-0 flex-col gap-0.5", !permit.category && "sm:col-span-2")}
-              >
-                <dt className="text-xs text-muted-foreground">Keperluan</dt>
-                <dd className="text-sm font-medium leading-relaxed whitespace-pre-wrap wrap-break-word">
-                  {permit.purpose}
-                </dd>
-              </div>
-            </dl>
+              <DetailItem label="Keperluan" className={cn(!permit.category && "sm:col-span-2")}>
+                {permit.purpose}
+              </DetailItem>
+            </DetailList>
           </FormSection>
 
-          {items.length > 0 && (
-            <FormSection
-              step={2}
-              title="Daftar Barang"
-              description={`${items.length} item barang yang diajukan.`}
-            >
-              <div className="overflow-hidden rounded-lg border bg-background/20">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-80 text-left text-xs">
-                    <thead className="border-b bg-muted/40 text-muted-foreground">
-                      <tr>
-                        <th className="w-11 px-3.5 py-2.5 font-medium">No</th>
-                        <th className="px-3.5 py-2.5 font-medium">Nama Barang</th>
-                        <th className="w-28 px-3.5 py-2.5 text-right font-medium">Jumlah</th>
-                      </tr>
-                    </thead>
-
-                    <tbody className="divide-y divide-border/60">
-                      {items.map((item, index) => (
-                        <tr
-                          key={`${item.name}-${index}`}
-                          className="transition-colors hover:bg-muted/30"
-                        >
-                          <td className="px-3.5 py-2.5 tabular-nums text-muted-foreground">
-                            {index + 1}
-                          </td>
-                          <td className="px-3.5 py-2.5 font-medium">{item.name}</td>
-                          <td className="px-3.5 py-2.5 text-right tabular-nums">{item.qty}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </FormSection>
-          )}
+          <FormSection
+            step={2}
+            title="Daftar Barang"
+            description={`${items.length} item barang yang diajukan.`}
+          >
+            <ItemsTable
+              items={items.map((item, index) => ({
+                key: `${item.name}-${index}`,
+                name: item.name,
+                qty: item.qty,
+              }))}
+            />
+            <AttachmentsGrid attachments={permit.attachments ?? []} />
+          </FormSection>
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">
+        <aside className={PERMIT_COLUMN}>
           <FormSection
-            step={items.length > 0 ? 3 : 2}
-            title="Keputusan"
-            description={
-              permit.can_decide
-                ? "Pastikan rincian pengajuan sudah sesuai."
-                : "Keputusan untuk tahap ini sudah tercatat."
-            }
+            step={3}
+            title="Persetujuan"
+            description="Alur dan penyetuju."
           >
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-3.5">
-                <p className="text-xs font-medium text-muted-foreground">Pengajuan</p>
-                <p className="text-sm font-semibold">{permit.permit_no}</p>
-                <p className="text-xs text-muted-foreground">
-                  {permitTypeLabel} · {stageLabel}
-                </p>
-              </div>
+            <ApprovalFlow steps={approvals} />
 
-              {permit.can_decide && (
-                <>
-                  {decideMutation.isError && (
-                    <Alert variant="destructive">
-                      <AlertDescription>{toErrorMessage(decideMutation.error)}</AlertDescription>
-                    </Alert>
-                  )}
+            {permit.can_decide && (
+              <>
+                {decideMutation.isError && (
+                  <Alert variant="destructive">
+                    <AlertDescription>{toErrorMessage(decideMutation.error)}</AlertDescription>
+                  </Alert>
+                )}
 
-                  <div className="flex flex-col gap-2 border-t pt-3">
-                    <Button
-                      className="w-full"
-                      disabled={isPending}
-                      onClick={() => handleDecision("approve")}
-                    >
-                      {pendingAction === "approve" ? (
-                        <>
-                          <Spinner />
-                          Memproses...
-                        </>
-                      ) : (
-                        "Setujui"
-                      )}
-                    </Button>
+                <div className="flex flex-col gap-2 border-t pt-3">
+                  <Button
+                    className="w-full"
+                    disabled={isPending}
+                    onClick={() => handleDecision("approve")}
+                  >
+                    {pendingAction === "approve" ? (
+                      <>
+                        <Spinner />
+                        Memproses...
+                      </>
+                    ) : (
+                      "Setujui"
+                    )}
+                  </Button>
 
-                    <Button
-                      variant="destructive"
-                      className="w-full"
-                      disabled={isPending}
-                      onClick={() => handleDecision("reject")}
-                    >
-                      {pendingAction === "reject" ? (
-                        <>
-                          <Spinner />
-                          Memproses...
-                        </>
-                      ) : (
-                        "Tolak"
-                      )}
-                    </Button>
-                  </div>
-                </>
-              )}
-            </div>
+                  <Button
+                    variant="destructive"
+                    className="w-full"
+                    disabled={isPending}
+                    onClick={() => handleDecision("reject")}
+                  >
+                    {pendingAction === "reject" ? (
+                      <>
+                        <Spinner />
+                        Memproses...
+                      </>
+                    ) : (
+                      "Tolak"
+                    )}
+                  </Button>
+                </div>
+              </>
+            )}
           </FormSection>
         </aside>
       </div>
